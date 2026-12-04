@@ -126,5 +126,32 @@ check("deleting a subject removes its topics", !topicsLeft.some((t) => t.subject
 // ── push key
 r = await call("GET", "/push/key"); check("push public key", r.status === 200 && typeof r.data.publicKey === "string" && r.data.publicKey.length > 40);
 
+// ── account: username, password, delete
+const NEWNAME = USER + "_r";
+r = await call("PUT", "/auth/username", { username: NEWNAME, password: "wrong-pass-xx" }); check("rename needs correct password (400)", r.status === 400, J(r));
+r = await call("PUT", "/auth/username", { username: "bad name!", password: "qa-password-123" }); check("rename rejects invalid name", r.status === 400, J(r));
+r = await call("PUT", "/auth/username", { username: NEWNAME, password: "qa-password-123" }); check("change username", r.status === 200 && r.data.user.username === NEWNAME, J(r));
+r = await call("GET", "/auth/me"); check("me shows new username", r.data?.user?.username === NEWNAME);
+// a second signed-in device
+const mainCookie = cookie; cookie = "";
+r = await call("POST", "/auth/login", { username: NEWNAME, password: "qa-password-123" }); check("login with new username", r.status === 200, J(r));
+const otherDevice = cookie; cookie = mainCookie;
+r = await call("PUT", "/auth/password", { current: "wrong-pass-xx", next: "qa-password-456" }); check("password change needs current password (400)", r.status === 400, J(r));
+r = await call("PUT", "/auth/password", { current: "qa-password-123", next: "short" }); check("password change rejects short password", r.status === 400, J(r));
+r = await call("PUT", "/auth/password", { current: "qa-password-123", next: "qa-password-456" }); check("change password", r.status === 200, J(r));
+r = await call("GET", "/auth/me"); check("this device stays signed in after password change", r.status === 200, J(r));
+const keep = cookie; cookie = otherDevice;
+r = await call("GET", "/auth/me"); check("other devices are signed out after password change", r.status === 401, J(r));
+cookie = "";
+r = await call("POST", "/auth/login", { username: NEWNAME, password: "qa-password-123" }); check("old password no longer works", r.status === 401, J(r));
+r = await call("POST", "/auth/login", { username: NEWNAME, password: "qa-password-456" }); check("new password works", r.status === 200, J(r));
+r = await call("DELETE", "/auth/account", { password: "qa-password-123" }); check("delete account needs correct password (400)", r.status === 400, J(r));
+r = await call("DELETE", "/auth/account", { password: "qa-password-456" }); check("delete account", r.status === 200, J(r));
+r = await call("GET", "/auth/me"); check("signed out after deleting", r.status === 401);
+cookie = keep; r = await call("GET", "/auth/me"); check("all sessions gone after deleting", r.status === 401);
+r = await call("POST", "/auth/login", { username: NEWNAME, password: "qa-password-456" }); check("deleted account can't log in", r.status === 401);
+r = await call("POST", "/auth/register", { username: NEWNAME, password: "qa-password-789" }); check("username is free again after delete", r.status === 200, J(r));
+await call("DELETE", "/auth/account", { password: "qa-password-789" });
+
 console.log(results.join("\n"));
 console.log(`\n${pass} passed, ${fail} failed  (user ${USER})`);

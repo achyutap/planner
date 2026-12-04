@@ -1,15 +1,14 @@
-import { Check, FileText, GraduationCap, LogOut, Monitor, Moon, Sun } from "lucide-react";
+import { Check, FileText, GraduationCap, Monitor, Moon, Sun } from "lucide-react";
 import { nowIn } from "../../shared/dates";
-import { useMe } from "../App";
 import { Button, Card, PageHeader, SectionLabel, Segmented, Spinner, cx } from "../ui";
 import { useSettings } from "../settings/useSettings";
 import { NotificationsCard, ScheduleCard } from "../settings/NotificationsCard";
 import { PhoneGuide } from "../settings/PhoneGuide";
 import { BackupCard } from "../settings/BackupCard";
 import { SettingRow } from "../settings/Row";
+import { AccountCard } from "../settings/AccountCard";
 
 export default function Settings() {
-  const { me, logout } = useMe();
   const { s, save, saving, savedAt } = useSettings();
   const today = nowIn(s.tz).date;
 
@@ -47,10 +46,6 @@ export default function Settings() {
         </SettingRow>
       </Card>
 
-      <SectionLabel>Notifications</SectionLabel>
-      <NotificationsCard s={s} save={save} />
-      <div className="mt-3"><PhoneGuide /></div>
-
       <SectionLabel>Help</SectionLabel>
       <Card className="divide-y divide-line p-0">
         <SettingRow title="Tutorial" description="A quick guided tour of subjects, topics, Today, deadlines and reminders.">
@@ -63,24 +58,15 @@ export default function Settings() {
         </SettingRow>
       </Card>
 
+      <SectionLabel>Notifications</SectionLabel>
+      <NotificationsCard s={s} save={save} />
+      <div className="mt-3"><PhoneGuide /></div>
+
       <SectionLabel>Backup & sharing</SectionLabel>
       <BackupCard today={today} />
 
       <SectionLabel>Account</SectionLabel>
-      <Card className="p-0">
-        <div className="flex items-center justify-between gap-3 px-5 py-4">
-          <div className="flex min-w-0 items-center gap-3">
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-accent/15 text-[13px] font-semibold uppercase text-accent">
-              {me.user.username.slice(0, 1)}
-            </span>
-            <div className="min-w-0">
-              <div className="truncate text-[13.5px] font-medium leading-snug text-fg">{me.user.username}</div>
-              <div className="text-[12.5px] text-muted">Signed in on this device</div>
-            </div>
-          </div>
-          <Button variant="secondary" onClick={logout}><LogOut size={14} strokeWidth={1.75} />Log out</Button>
-        </div>
-      </Card>
+      <AccountCard />
     </div>
   );
 }
