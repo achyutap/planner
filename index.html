@@ -7,7 +7,7 @@
     <script>
       // Apply the last-used look before first paint (App re-applies it from settings).
       try { var l = JSON.parse(localStorage.getItem("planner.look") || "{}"); var r = document.documentElement;
-        if (l.dark !== false) r.classList.add("dark"); r.dataset.style = l.satin ? "satin" : "mono"; } catch (e) {}
+        if (l.dark !== false) r.classList.add("dark"); r.dataset.style = l.satin === false ? "mono" : "satin"; } catch (e) {}
     </script>
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />

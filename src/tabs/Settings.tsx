@@ -23,10 +23,6 @@ export default function Settings() {
           </span>
         } />
 
-      <SectionLabel>Notifications</SectionLabel>
-      <NotificationsCard s={s} save={save} />
-      <div className="mt-3"><PhoneGuide /></div>
-
       <SectionLabel>Reminder schedule</SectionLabel>
       <ScheduleCard s={s} save={save} />
 
@@ -50,6 +46,10 @@ export default function Settings() {
           </div>
         </SettingRow>
       </Card>
+
+      <SectionLabel>Notifications</SectionLabel>
+      <NotificationsCard s={s} save={save} />
+      <div className="mt-3"><PhoneGuide /></div>
 
       <SectionLabel>Backup & sharing</SectionLabel>
       <BackupCard today={today} />

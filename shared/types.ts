@@ -88,7 +88,7 @@ export interface Settings {
   nagAfterMinutes: number; // default 10
   notify: NotifyToggles;   // all default true
   theme: "dark" | "light" | "system"; // default "dark"
-  style: "mono" | "satin";  // visual style, default "mono"
+  style: "mono" | "satin";  // visual style, default "satin"
 }
 
 export interface Subject {
@@ -240,7 +240,7 @@ export const DEFAULT_SETTINGS: Settings = {
   nagAfterMinutes: 10,
   notify: { master: true, digest: true, preTask: true, nag: true, checkin: true, events: true },
   theme: "dark",
-  style: "mono",
+  style: "satin",
 };
 
 /** Refined, slightly desaturated palette that reads well on dark and light surfaces. */

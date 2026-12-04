@@ -39,6 +39,19 @@ export async function mutate<T = any>(path: string, method: string, body?: unkno
   return r;
 }
 
+/** User-typed text fields shown with a capital first letter, whatever was typed. */
+const CAP_KEYS = new Set(["title", "name", "goal", "notes", "default_note", "prep_note", "text"]);
+const capFirst = (s: string) => s.replace(/^(\s*)(\p{Ll})/u, (_, sp: string, c: string) => sp + c.toUpperCase());
+function capitalize(v: any): any {
+  if (Array.isArray(v)) return v.map(capitalize);
+  if (v && typeof v === "object") {
+    const o: any = {};
+    for (const k in v) o[k] = CAP_KEYS.has(k) && typeof v[k] === "string" ? capFirst(v[k]) : capitalize(v[k]);
+    return o;
+  }
+  return v;
+}
+
 /** GET with auto-refetch on invalidate(). Keeps previous data while reloading (no flicker). */
 export function useApi<T>(path: string | null) {
   const v = useVersion();
@@ -50,7 +63,7 @@ export function useApi<T>(path: string | null) {
     let alive = true;
     setLoading(true);
     api<T>(path)
-      .then((d) => { if (alive) { setData(d); setError(null); } })
+      .then((d) => { if (alive) { setData(capitalize(d)); setError(null); } })
       .catch((e) => { if (alive) setError(e); })
       .finally(() => { if (alive) setLoading(false); });
     return () => { alive = false; };

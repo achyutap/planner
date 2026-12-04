@@ -1,10 +1,11 @@
 import { createContext, useContext, useEffect, useState, lazy, Suspense } from "react";
 import {
-  CalendarDays, ChartNoAxesColumn, Flag, Layers, LogOut, Settings2, SquareCheckBig, type LucideIcon,
+  CalendarDays, ChartNoAxesColumn, Flag, Layers, LogOut, Moon, Settings2, SquareCheckBig, Sun, type LucideIcon,
 } from "lucide-react";
 import type { Me } from "../shared/types";
 import { api } from "./api";
 import { Menu, Spinner, ToastProvider, cx } from "./ui";
+import { useSettings } from "./settings/useSettings";
 import Login from "./Login";
 
 const Today = lazy(() => import("./tabs/Today"));
@@ -49,7 +50,7 @@ export function useRoute(): { tab: TabId; param: string | undefined } {
 
 function applyTheme(theme: string | undefined, style: string | undefined) {
   const dark = theme === "light" ? false : theme === "system" ? matchMedia("(prefers-color-scheme: dark)").matches : true;
-  const satin = style === "satin";
+  const satin = style !== "mono";
   const root = document.documentElement;
   root.classList.toggle("dark", dark);
   root.dataset.style = satin ? "satin" : "mono";
@@ -116,6 +117,7 @@ function Shell() {
               <Icon size={16} strokeWidth={tab === id ? 1.9 : 1.6} className={tab === id ? "text-fg" : "text-subtle"} />{label}
             </a>
           ))}
+          <ModeToggle />
         </div>
         <button ref={setUserBtn} onClick={() => setMenu((m) => !m)}
           className="mt-auto flex h-10 items-center gap-2.5 rounded-[10px] px-2 text-left text-[13px] text-muted transition hover:bg-hover hover:text-fg">
@@ -148,5 +150,26 @@ function Shell() {
         ))}
       </nav>
     </div>
+  );
+}
+
+/** Sidebar dark/light switch (desktop). Flips the effective mode and saves it to settings. */
+function ModeToggle() {
+  const { s, save } = useSettings();
+  const dark = s.theme === "system" ? matchMedia("(prefers-color-scheme: dark)").matches : s.theme !== "light";
+  const flip = () => {
+    applyTheme(dark ? "light" : "dark", s.style); // instant, before the save round-trip
+    save({ theme: dark ? "light" : "dark" });
+  };
+  return (
+    <button onClick={flip} role="switch" aria-checked={dark} title={dark ? "Switch to light mode" : "Switch to dark mode"}
+      className="flex h-9 w-full items-center gap-3 rounded-[10px] px-2.5 text-left text-[13.5px] text-muted transition duration-200 hover:bg-hover hover:text-fg">
+      {dark ? <Moon size={16} strokeWidth={1.6} className="text-subtle" /> : <Sun size={16} strokeWidth={1.6} className="text-subtle" />}
+      <span className="flex-1">Dark mode</span>
+      <span className={cx("relative h-[18px] w-[30px] rounded-full transition-colors duration-200", dark ? "bg-ink" : "bg-line-strong")}>
+        <span className={cx("absolute top-[2px] h-[14px] w-[14px] rounded-full shadow-[0_1px_2px_rgb(0_0_0/.25)] transition-[left] duration-200 ease-calm",
+          dark ? "left-[14px] bg-ink-fg" : "left-[2px] bg-white")} />
+      </span>
+    </button>
   );
 }

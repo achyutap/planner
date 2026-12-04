@@ -184,8 +184,8 @@ export const TopicBlock = memo(function TopicBlock(p: Props) {
     const date = addDays(from, i);
     const k = dayIndex.get(date);
     const isFirst = i === s;
-    const top = (i - s) * ROW_H - 2; // the block is inset 2px from its first row
-    const divider = !isFirst && <div className="pointer-events-none absolute inset-x-2.5 top-0 h-px" style={{ background: tint(color, 14) }} />;
+    const top = (i - s) * ROW_H - 4; // block is inset 2px + 1px border: this puts each divider exactly on the grid line
+    const divider = !isFirst && <div className="pointer-events-none absolute inset-x-2.5 top-0 h-px" style={{ background: `color-mix(in srgb, ${color} 26%, var(--surface))` }} />;
 
     if (k === undefined) {
       const shifted = extra?.has(date);
@@ -232,11 +232,11 @@ export const TopicBlock = memo(function TopicBlock(p: Props) {
               onClick={date <= today ? () => p.onToggle(topic, date, entry) : undefined} />
             <span className={cx(
               "min-w-0 flex-1 truncate text-[12.5px] leading-4",
-              isDefault ? "italic text-subtle" : "text-fg",
+              isDefault ? "text-muted" : "text-fg",
               status === "done" && "text-muted line-through decoration-[color-mix(in_srgb,var(--muted)_50%,transparent)]",
               status === "skipped" && "text-subtle",
             )}>
-              {text || <span className="not-italic text-subtle opacity-0 transition group-hover/cell:opacity-100">Add a goal</span>}
+              {text || <span className="text-subtle opacity-0 transition group-hover/cell:opacity-100">Add a goal</span>}
             </span>
             <span className="shrink-0 text-[10.5px] tabular-nums text-subtle">{isFirst ? `Day ${k}/${n}` : `${k}/${n}`}</span>
           </div>
@@ -268,8 +268,10 @@ export const TopicBlock = memo(function TopicBlock(p: Props) {
           top: s * ROW_H + 2,
           height: (e - s + 1) * ROW_H - 4,
           // Soft tinted card: slightly stronger at the top (title), fading down; hairline tinted border + inner top highlight.
-          background: tint(color, 11),
-          borderColor: tint(color, 22),
+          // Solid (non-transparent) card: subject colour mixed into the surface, a touch stronger at the title.
+          background: `linear-gradient(180deg, color-mix(in srgb, ${color} 24%, var(--surface)), color-mix(in srgb, ${color} 16%, var(--surface)) 64px)`,
+          borderColor: `color-mix(in srgb, ${color} 38%, var(--surface))`,
+          boxShadow: "var(--sh-card)",
         }}
       >
 
@@ -281,7 +283,7 @@ export const TopicBlock = memo(function TopicBlock(p: Props) {
           className={cx("relative z-[2] flex h-6 items-center gap-2 pl-3 pr-2.5 transition-colors", canMove ? "cursor-grab active:cursor-grabbing" : "cursor-pointer")}
         >
           <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: color }} />
-          <span className="min-w-0 flex-1 truncate text-[12.5px] font-medium" style={{ color: `color-mix(in srgb, ${color} 60%, var(--fg))` }}>{topic.title}</span>
+          <span className="min-w-0 flex-1 truncate text-[12.5px] font-medium" style={{ color: `color-mix(in srgb, ${color} 45%, var(--fg))` }}>{topic.title}</span>
           {slot && <span className="shrink-0 text-[11px] font-medium tabular-nums" style={{ color: `color-mix(in srgb, ${color} 45%, var(--muted))` }}>{slot}</span>}
         </div>
 
