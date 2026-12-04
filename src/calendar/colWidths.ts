@@ -38,8 +38,10 @@ export function useColWidths() {
 /** CSS grid template: gutter | subjects (fixed px when resized, else flexible) | "+ Subject". */
 export function gridTemplate(ids: number[], widths: ColWidths, gutter: number, colMin: number, addW: number) {
   const allFixed = ids.length > 0 && ids.every((id) => widths[id] != null);
-  const cols = ids.map((id) => (widths[id] != null ? `${widths[id]}px` : `minmax(${colMin}px, 1fr)`));
+  // A resized column can be wider than the minimum, never narrower (keeps the max-visible-columns rule).
+  const w = (id: number) => Math.max(widths[id] ?? colMin, colMin);
+  const cols = ids.map((id) => (widths[id] != null ? `${w(id)}px` : `minmax(${colMin}px, 1fr)`));
   const template = `${gutter}px ${cols.join(" ")} ${allFixed ? `minmax(${addW}px, 1fr)` : `${addW}px`}`;
-  const minWidth = gutter + ids.reduce((s, id) => s + (widths[id] ?? colMin), 0) + addW;
+  const minWidth = gutter + ids.reduce((s, id) => s + w(id), 0) + addW;
   return { template, minWidth };
 }
