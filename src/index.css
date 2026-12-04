@@ -184,14 +184,17 @@ input[type="time"]::-webkit-calendar-picker-indicator { opacity: .55; cursor: po
 .animate-rise { animation: rise .32s var(--ease-calm) both; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
 
-/* Calendar topic cards: the same solid subject-tinted card in both modes (no glow).
-   Light mixes in oklab over the surface so the tint stays muted rather than candy pastel. --c = subject colour. */
+/* Calendar topic cards. Light = the theme-preview block exactly: diagonal 20%→8% subject tint, 28% colour hairline,
+   faint white top highlight, title at 70% colour (mixed over the page colour so it stays opaque).
+   Dark: solid subject-tinted card. --c = subject colour (set inline). */
 .topic-card {
-  --tc-div: color-mix(in oklab, var(--c) 22%, var(--surface));
-  --tc-title: color-mix(in oklab, var(--c) 60%, var(--fg));
-  background: linear-gradient(180deg, color-mix(in oklab, var(--c) 20%, var(--surface)), color-mix(in oklab, var(--c) 13%, var(--surface)) 64px);
-  border-color: color-mix(in oklab, var(--c) 32%, var(--surface));
-  box-shadow: 0 1px 2px rgb(15 20 30 / .06);
+  /* light mode uses a deeper version of the subject colour, like the preview's light palette */
+  --cc: oklch(from var(--c) calc(l * .8) calc(c * 1.3) h);
+  --tc-div: color-mix(in srgb, var(--cc) 14%, #fff);
+  --tc-title: color-mix(in srgb, var(--cc) 70%, var(--fg));
+  background: linear-gradient(170deg, color-mix(in srgb, var(--cc) 20%, #fff), color-mix(in srgb, var(--cc) 8%, #fff));
+  border-color: color-mix(in srgb, var(--cc) 28%, #fff);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 18%, transparent);
 }
 .dark .topic-card {
   --tc-div: color-mix(in srgb, var(--c) 26%, var(--surface));
