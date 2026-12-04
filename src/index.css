@@ -190,10 +190,10 @@ input[type="time"]::-webkit-calendar-picker-indicator { opacity: .55; cursor: po
 .topic-card {
   /* light mode uses a deeper version of the subject colour, like the preview's light palette */
   --cc: oklch(from var(--c) calc(l * .8) calc(c * 1.3) h);
-  --tc-div: color-mix(in srgb, var(--cc) 14%, #fff);
+  --tc-div: color-mix(in srgb, var(--cc) 30%, #fff);
   --tc-title: color-mix(in srgb, var(--cc) 70%, var(--fg));
-  background: linear-gradient(170deg, color-mix(in srgb, var(--cc) 20%, #fff), color-mix(in srgb, var(--cc) 8%, #fff));
-  border-color: color-mix(in srgb, var(--cc) 28%, #fff);
+  background: color-mix(in srgb, var(--cc) 18%, #fff);
+  border-color: color-mix(in srgb, var(--cc) 50%, #fff);
   box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 18%, transparent);
 }
 .dark .topic-card {
