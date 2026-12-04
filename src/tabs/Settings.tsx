@@ -48,13 +48,13 @@ export default function Settings() {
 
       <SectionLabel>Account</SectionLabel>
       <Card className="p-0">
-        <div className="flex items-center justify-between gap-3 px-4 py-3.5">
+        <div className="flex items-center justify-between gap-3 px-5 py-4">
           <div className="flex min-w-0 items-center gap-3">
             <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-accent/15 text-[13px] font-semibold uppercase text-accent">
               {me.user.username.slice(0, 1)}
             </span>
             <div className="min-w-0">
-              <div className="truncate text-[13.5px] font-medium">{me.user.username}</div>
+              <div className="truncate text-[13.5px] font-medium leading-snug text-fg">{me.user.username}</div>
               <div className="text-[12.5px] text-muted">Signed in on this device</div>
             </div>
           </div>

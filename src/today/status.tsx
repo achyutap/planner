@@ -26,7 +26,7 @@ export const dayStateLabel = (s: DayState) => META[s].label;
 /** Small lucide status icon (done / partial / skipped / missed / pending). */
 export function StatusIcon({ state, size = 14, className }: { state: DayState; size?: number; className?: string }) {
   const { Icon, cls, label } = META[state];
-  return <Icon size={size} strokeWidth={1.75} aria-label={label} className={cx("shrink-0", cls, className)} />;
+  return <Icon size={size} strokeWidth={1.6} aria-label={label} className={cx("shrink-0", cls, className)} />;
 }
 
 /** Icon + label, e.g. for journal rows and search results. */

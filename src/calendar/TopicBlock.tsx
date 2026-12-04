@@ -185,7 +185,7 @@ export const TopicBlock = memo(function TopicBlock(p: Props) {
     const k = dayIndex.get(date);
     const isFirst = i === s;
     const top = (i - s) * ROW_H - 2; // the block is inset 2px from its first row
-    const divider = !isFirst && <div className="pointer-events-none absolute inset-x-2.5 top-0 h-px" style={{ background: tint(color, 16) }} />;
+    const divider = !isFirst && <div className="pointer-events-none absolute inset-x-2.5 top-0 h-px" style={{ background: tint(color, 14) }} />;
 
     if (k === undefined) {
       const shifted = extra?.has(date);
@@ -261,16 +261,15 @@ export const TopicBlock = memo(function TopicBlock(p: Props) {
         onPointerDown={onPointerDown}
         onContextMenu={(ev) => ev.preventDefault()}
         className={cx(
-          "group/block absolute inset-x-1 overflow-clip rounded-[10px] border transition-[opacity,box-shadow] [-webkit-touch-callout:none] hover:shadow-[0_8px_24px_-10px_rgb(0_0_0/.45)]",
+          "group/block absolute inset-x-1 overflow-clip rounded-[12px] border transition-[opacity,border-color] duration-200 [-webkit-touch-callout:none]",
           drag && "opacity-35",
         )}
         style={{
           top: s * ROW_H + 2,
           height: (e - s + 1) * ROW_H - 4,
           // Soft tinted card: slightly stronger at the top (title), fading down; hairline tinted border + inner top highlight.
-          background: `linear-gradient(180deg, ${tint(color, 17)} 0, ${tint(color, 10)} ${ROW_H}px, ${tint(color, 8)} 100%)`,
-          borderColor: tint(color, 26),
-          boxShadow: "inset 0 1px 0 rgb(255 255 255 / .05)",
+          background: tint(color, 11),
+          borderColor: tint(color, 22),
         }}
       >
 
@@ -281,8 +280,8 @@ export const TopicBlock = memo(function TopicBlock(p: Props) {
           title={tip}
           className={cx("relative z-[2] flex h-6 items-center gap-2 pl-3 pr-2.5 transition-colors", canMove ? "cursor-grab active:cursor-grabbing" : "cursor-pointer")}
         >
-          <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: color, boxShadow: `0 0 0 3px ${tint(color, 22)}` }} />
-          <span className="min-w-0 flex-1 truncate text-[12.5px] font-semibold tracking-[-0.005em]" style={{ color: `color-mix(in srgb, ${color} 55%, var(--fg))` }}>{topic.title}</span>
+          <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: color }} />
+          <span className="min-w-0 flex-1 truncate text-[12.5px] font-medium" style={{ color: `color-mix(in srgb, ${color} 60%, var(--fg))` }}>{topic.title}</span>
           {slot && <span className="shrink-0 text-[11px] font-medium tabular-nums" style={{ color: `color-mix(in srgb, ${color} 45%, var(--muted))` }}>{slot}</span>}
         </div>
 
@@ -290,7 +289,7 @@ export const TopicBlock = memo(function TopicBlock(p: Props) {
 
         {canStart && (
           <div data-drag="start" className="group/h absolute inset-x-0 top-0 z-[4] hidden h-2 cursor-ns-resize md:block" title="Drag to change the start date">
-            <div className="mx-auto mt-[2px] h-[3px] w-8 rounded-full opacity-0 transition group-hover/h:opacity-100" style={{ background: color }} />
+            <div className="mx-auto mt-[2px] h-[3px] w-8 rounded-full opacity-0 transition group-hover/block:opacity-30 group-hover/h:!opacity-100" style={{ background: color }} />
           </div>
         )}
         {canEnd && (
@@ -312,7 +311,7 @@ function Ghost({ drag, from, color, live }: { drag: DragState; from: string; col
   return (
     <div
       data-ghost
-      className={cx("pointer-events-none absolute inset-x-1 z-[5] rounded-lg border-[1.5px] border-dashed", !live && "animate-pulse")}
+      className={cx("pointer-events-none absolute inset-x-1 z-[5] rounded-[12px] border border-dashed", !live && "animate-pulse")}
       style={{ top: s * ROW_H + 2, height: (e - s + 1) * ROW_H - 4, borderColor: c, background: `color-mix(in srgb, ${c} 13%, var(--app))` }}
     >
       <div className={cx("sticky flex justify-center px-1.5 pt-1.5", drag.mode === "end" && "h-full items-end pb-1.5")} style={{ top: HEAD_H }}>

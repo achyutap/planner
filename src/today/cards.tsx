@@ -8,7 +8,7 @@ import { diffDays, time12 } from "../../shared/dates";
 import { Badge, Check, IconButton, Menu, MenuItem, SubjectChip, cx } from "../ui";
 import { WEEKDAYS, fmtMinutes, shortDate } from "./format";
 
-const I = { size: 14, strokeWidth: 1.75 } as const;
+const I = { size: 14, strokeWidth: 1.6 } as const;
 
 /* ───────────────────────── shared bits ───────────────────────── */
 
@@ -21,9 +21,9 @@ function InlineActions({ actions, className }: { actions: RowAction[]; className
       {actions.map((a) => (
         <button key={a.label} type="button" onClick={a.onSelect} aria-pressed={a.active}
           aria-label={a.iconOnly ? a.label : undefined} title={a.iconOnly ? a.label : undefined}
-          className={cx("inline-flex h-7 items-center gap-1.5 rounded-md text-[12px] font-medium transition hover:bg-hover hover:text-fg [&_svg]:shrink-0",
+          className={cx("inline-flex h-7 items-center gap-1.5 rounded-md text-[12px] font-medium transition duration-200 hover:bg-hover hover:text-fg [&_svg]:shrink-0",
             a.iconOnly ? "w-7 justify-center" : "px-2",
-            a.active ? "bg-active text-fg" : a.tone === "success" ? "text-success" : "text-subtle")}>
+            a.active ? "bg-active text-fg" : a.tone === "success" ? "text-success/80 hover:text-success" : "text-subtle/80")}>
           {a.icon}{!a.iconOnly && a.label}
         </button>
       ))}
@@ -38,7 +38,7 @@ function MobileMenu({ actions, extra = [] }: { actions: RowAction[]; extra?: Men
   return (
     <div ref={setAnchor} className="-mr-1.5 -mt-1 md:hidden">
       <IconButton label="More actions" onClick={() => setOpen((o) => !o)} active={open}>
-        <MoreHorizontal size={16} strokeWidth={1.75} />
+        <MoreHorizontal size={16} strokeWidth={1.6} />
       </IconButton>
       <Menu anchor={anchor} open={open} onClose={() => setOpen(false)} align="end"
         items={[...actions.map((a) => ({ label: a.label, icon: a.icon, onSelect: a.onSelect })), ...extra]} />
@@ -54,8 +54,8 @@ const Dot = () => <span aria-hidden className="text-line-strong">·</span>;
 function Goal({ text, isDefault, struck }: { text: string; isDefault: boolean; struck?: boolean }) {
   if (!text) return null;
   return (
-    <p className={cx("mt-1.5 whitespace-pre-wrap text-[13px] leading-relaxed", isDefault ? "text-subtle" : "text-muted", struck && "line-through decoration-line-strong")}>
-      {isDefault && <span className="mr-1.5 inline-flex h-4 items-center rounded bg-active px-1 align-[1px] text-[10px] font-medium uppercase tracking-[.04em] text-subtle">Default</span>}
+    <p className={cx("mt-2 whitespace-pre-wrap text-[13px] leading-relaxed", isDefault ? "text-subtle" : "text-muted", struck && "line-through decoration-line-strong")}>
+      {isDefault && <span className="mr-1.5 font-display text-[13px] italic text-subtle">default ·</span>}
       {text}
     </p>
   );
@@ -65,8 +65,8 @@ function Logged({ notes, minutes }: { notes: string; minutes: number }) {
   if (!notes && !minutes) return null;
   return (
     <div className="mt-1.5 flex items-start gap-3 text-[12px] text-subtle">
-      {minutes > 0 && <span className="inline-flex shrink-0 items-center gap-1 tabular-nums"><Clock size={12} strokeWidth={1.75} />{fmtMinutes(minutes)}</span>}
-      {notes && <span className="inline-flex min-w-0 items-start gap-1"><NotebookPen size={12} strokeWidth={1.75} className="mt-[3px] shrink-0" /><span className="line-clamp-2">{notes}</span></span>}
+      {minutes > 0 && <span className="inline-flex shrink-0 items-center gap-1 tabular-nums"><Clock size={12} strokeWidth={1.6} />{fmtMinutes(minutes)}</span>}
+      {notes && <span className="inline-flex min-w-0 items-start gap-1"><NotebookPen size={12} strokeWidth={1.6} className="mt-[3px] shrink-0" /><span className="line-clamp-2">{notes}</span></span>}
     </div>
   );
 }
@@ -74,14 +74,14 @@ function Logged({ notes, minutes }: { notes: string; minutes: number }) {
 /** Left "agenda" column: start time over end time (or a short label), aligned with the title. */
 function TimeCol({ top, bottom, accent, faded }: { top: ReactNode; bottom?: ReactNode; accent?: boolean; faded?: boolean }) {
   return (
-    <div className={cx("w-[52px] shrink-0 pt-[1px] text-right tabular-nums leading-tight sm:w-[58px]", faded && "opacity-50")}>
-      <div className={cx("text-[12.5px] font-medium", accent ? "text-accent" : "text-fg")}>{top}</div>
-      {bottom && <div className="mt-0.5 text-[11px] text-subtle">{bottom}</div>}
+    <div className={cx("w-[52px] shrink-0 pt-[1px] text-right tabular-nums leading-tight sm:w-[60px]", faded && "opacity-50")}>
+      <div className={cx("text-[12.5px] font-medium", accent ? "text-accent" : "text-muted")}>{top}</div>
+      {bottom && <div className="mt-0.5 text-[11px] text-subtle/80">{bottom}</div>}
     </div>
   );
 }
 
-const ROW = "group relative flex gap-3 px-3.5 py-3.5 transition-colors hover:bg-hover/60 sm:gap-3.5 sm:px-4";
+const ROW = "group relative flex gap-3 px-4 py-4 transition-colors duration-200 hover:bg-hover/50 sm:gap-4 sm:px-5";
 
 /* ───────────────────────── task row ───────────────────────── */
 
@@ -105,7 +105,7 @@ export function TaskRow({ task, highlight, onUpdate, onOpen }: {
   const notesAction = { label: "Notes", icon: <NotebookPen {...I} />, onSelect: onOpen };
 
   return (
-    <div className={cx(ROW, "md:pr-2.5", highlight === "now" && !muted && "bg-accent/[.05] hover:bg-accent/[.07]")}>
+    <div className={cx(ROW, "md:pr-3", highlight === "now" && !muted && "bg-accent/[.06] hover:bg-accent/[.08]")}>
       <TimeCol
         top={task.start_time ? time12(task.start_time) : "Any time"}
         bottom={task.end_time ? time12(task.end_time) : undefined}
@@ -186,7 +186,7 @@ export function ExtraRow({ item, viewDate, resolved, onDone, onDismiss, onDayDon
           <Meta>
             <SubjectChip name={item.subject_name} color={item.color} muted={!!resolved} />
             <span className="tabular-nums">Day {item.day_index} of {item.day_count}</span>
-            <Dot /><span className="inline-flex items-center gap-1"><CornerDownRight size={12} strokeWidth={1.75} className="shrink-0" />{from}</span>
+            <Dot /><span className="inline-flex items-center gap-1"><CornerDownRight size={12} strokeWidth={1.6} className="shrink-0" />{from}</span>
           </Meta>
           {!resolved && <Goal text={item.text} isDefault={item.is_default} />}
           {!resolved && <Logged notes={item.entry.notes} minutes={0} />}
@@ -223,7 +223,7 @@ export function PrepRow({ item, onToggle }: { item: PrepItem; onToggle: () => vo
           {item.prep_note || `Prepare for ${item.title}`}
         </div>
         <Meta>
-          <span className="inline-flex items-center gap-1 text-muted"><KindIcon size={12} strokeWidth={1.75} className="shrink-0" />{item.title}</span>
+          <span className="inline-flex items-center gap-1 text-muted"><KindIcon size={12} strokeWidth={1.6} className="shrink-0" />{item.title}</span>
           <Dot /><span className={cx("font-medium", item.done ? "text-subtle" : when.tone)}>{when.text}</span>
           {item.subject_name && <><Dot /><SubjectChip name={item.subject_name} color={color} muted={item.done} /></>}
         </Meta>

@@ -174,7 +174,7 @@ function TopicFormInner({ onClose, topic, subjectId, startDate, days, endDate }:
         </>
       }
     >
-      <form className="space-y-4" noValidate onSubmit={(e) => { e.preventDefault(); save(); }}>
+      <form className="space-y-5" noValidate onSubmit={(e) => { e.preventDefault(); save(); }}>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
           <Field label="Subject">
             <Dropdown<number>
@@ -221,7 +221,7 @@ function TopicFormInner({ onClose, topic, subjectId, startDate, days, endDate }:
           </div>
         </Field>
 
-        <div className={cx("rounded-lg border px-3 py-2.5 text-[13px]", rangeError ? "border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[color-mix(in_srgb,var(--danger)_8%,transparent)]" : "border-line bg-sunken")}>
+        <div className={cx("rounded-[10px] px-3.5 py-2.5 text-[13px]", rangeError ? "bg-[color-mix(in_srgb,var(--danger)_8%,transparent)] ring-1 ring-inset ring-[color-mix(in_srgb,var(--danger)_22%,transparent)]" : "bg-sunken")}>
           {startError || endError || !end ? (
             <span className="text-subtle">{!end && !startError ? "Pick an end date to see how many study days this is." : "Pick a start and end date to see the plan."}</span>
           ) : rangeError ? (
@@ -289,7 +289,7 @@ function TopicFormInner({ onClose, topic, subjectId, startDate, days, endDate }:
         </Field>
 
         {error && (
-          <div role="alert" className="flex gap-2.5 rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[color-mix(in_srgb,var(--danger)_8%,transparent)] px-3 py-2.5 text-[13px]">
+          <div role="alert" className="flex gap-2.5 rounded-[10px] bg-[color-mix(in_srgb,var(--danger)_8%,transparent)] px-3.5 py-3 text-[13px] ring-1 ring-inset ring-[color-mix(in_srgb,var(--danger)_22%,transparent)]">
             <CircleAlert size={16} strokeWidth={1.75} className="mt-px shrink-0 text-danger" />
             <div className="min-w-0">
               {conflict && conflict.subject_id !== effectiveSubject ? (

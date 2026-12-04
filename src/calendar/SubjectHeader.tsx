@@ -219,7 +219,7 @@ export const SubjectHeader = memo(function SubjectHeader({ subject, current, ind
   return (
     <div ref={setCell} className="group/head relative flex h-full items-center gap-2 pl-3 pr-1.5"
       onContextMenu={(e) => { e.preventDefault(); openAt(e.clientX, e.clientY); }}>
-      <span className="h-2.5 w-2.5 shrink-0 rounded-[3px]" style={{ background: subject.color }} />
+      <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: subject.color }} />
       <button
         type="button" onDoubleClick={() => { setName(subject.name); setPanel("rename"); }}
         onClick={(e) => {
@@ -229,12 +229,12 @@ export const SubjectHeader = memo(function SubjectHeader({ subject, current, ind
         }}
         className="flex min-w-0 flex-1 cursor-pointer flex-col justify-center self-stretch text-left" title={current ? `${subject.name} · ${current}` : subject.name}
       >
-        <span className="block truncate text-[13px] font-semibold tracking-[-0.005em] text-fg">{subject.name}</span>
+        <span className="block truncate text-[13px] font-medium text-fg">{subject.name}</span>
         {current
           ? <span className="block truncate text-[11px] leading-[14px] text-subtle">{current}</span>
           : subject.default_start && (
             <span className="flex items-center gap-1 truncate text-[11px] leading-[14px] tabular-nums text-subtle">
-              <Clock size={10} strokeWidth={2} className="shrink-0" />{time12(subject.default_start)}–{time12(subject.default_end)}
+              <Clock size={10} strokeWidth={1.6} className="shrink-0" />{time12(subject.default_start)}–{time12(subject.default_end)}
             </span>
           )}
       </button>

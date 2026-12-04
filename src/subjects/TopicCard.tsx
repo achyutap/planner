@@ -38,12 +38,12 @@ export function TopicCard({ stat, subject, entries, today, onEdit, onOpenDay, la
           ["--tw-ring-color" as string]: `color-mix(in srgb, ${subject.color} 18%, transparent)`,
         }} />
 
-      <div className={cx("rounded-xl border bg-surface shadow-[0_1px_2px_rgb(0_0_0/.04)]", phase === "current" ? "border-line-strong" : "border-line")}>
-        <div className="px-4 pb-3.5 pt-3">
+      <div className={cx("rounded-[14px] bg-surface shadow-card", phase === "current" && "ring-1 ring-line-strong")}>
+        <div className="px-5 pb-4 pt-4">
           <div className="flex items-start gap-2">
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[14px] font-semibold tracking-tight">{topic.title}</span>
+                <span className="text-[14.5px] font-medium tracking-tight">{topic.title}</span>
                 <Badge tone={PHASE[phase].tone}>{PHASE[phase].label}</Badge>
               </div>
               <div className="mt-1 flex flex-wrap items-center gap-x-1.5 text-[12px] text-subtle">
@@ -54,27 +54,27 @@ export function TopicCard({ stat, subject, entries, today, onEdit, onOpenDay, la
                 )}
               </div>
             </div>
-            <IconButton label="Edit topic" onClick={onEdit} className="-mr-1.5 -mt-0.5"><Pencil size={14} strokeWidth={1.75} /></IconButton>
+            <IconButton label="Edit topic" onClick={onEdit} className="-mr-1.5 -mt-0.5"><Pencil size={14} strokeWidth={1.6} /></IconButton>
           </div>
 
           {/* progress */}
           <div className="mt-3">
-            <div className="relative h-1 overflow-hidden rounded-full bg-active">
+            <div className="relative h-[3px] overflow-hidden rounded-full bg-sunken">
               <div className="absolute inset-y-0 left-0 rounded-full bg-line-strong" style={{ width: `${elapsedFrac * 100}%` }} />
               <div className="absolute inset-y-0 left-0 rounded-full transition-[width] duration-500" style={{ width: `${doneFrac * 100}%`, background: subject.color }} />
             </div>
             <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[12px] text-subtle tabular-nums">
-              <span className="font-medium text-muted">{stat.done}/{total} days done</span>
+              <span className="text-muted">{stat.done}/{total} days done</span>
               {stat.partial > 0 && <span>{stat.partial} partial</span>}
               {stat.skipped > 0 && <span>{stat.skipped} skipped</span>}
               {stat.missed > 0 && <span className="text-warning">{stat.missed} missed</span>}
               {phase !== "past" && <span>{plural(stat.remaining, "day")} left</span>}
-              {stat.minutes > 0 && <span className="inline-flex items-center gap-1"><Clock size={12} strokeWidth={1.75} />{fmtMinutes(stat.minutes)}</span>}
+              {stat.minutes > 0 && <span className="inline-flex items-center gap-1"><Clock size={12} strokeWidth={1.6} />{fmtMinutes(stat.minutes)}</span>}
             </div>
           </div>
 
           {topic.default_note && (
-            <p className="mt-3 rounded-lg bg-sunken px-3 py-2 text-[12.5px] leading-relaxed text-muted"><span className="mr-1.5 text-[10.5px] font-medium uppercase tracking-[.05em] text-subtle">Default</span>{topic.default_note}</p>
+            <p className="mt-3 rounded-[10px] bg-sunken px-3 py-2 text-[12.5px] leading-relaxed text-muted"><span className="mr-1.5 text-[10.5px] font-medium uppercase tracking-[.14em] text-subtle">Default</span>{topic.default_note}</p>
           )}
         </div>
 
@@ -82,8 +82,8 @@ export function TopicCard({ stat, subject, entries, today, onEdit, onOpenDay, la
         {total > 0 && (
           <div className="border-t border-line">
             <button onClick={() => setOpen((v) => !v)} aria-expanded={open}
-              className={cx("flex w-full items-center gap-1.5 px-4 py-2.5 text-left text-[12.5px] font-medium text-muted transition hover:bg-hover hover:text-fg", !open && "rounded-b-xl")}>
-              <ChevronRight size={14} strokeWidth={1.75} className={cx("text-subtle transition", open && "rotate-90")} />
+              className={cx("flex w-full items-center gap-1.5 px-5 py-3 text-left text-[12.5px] text-muted transition hover:bg-hover hover:text-fg", !open && "rounded-b-[14px]")}>
+              <ChevronRight size={14} strokeWidth={1.6} className={cx("text-subtle transition", open && "rotate-90")} />
               Journal
               <span className="font-normal text-subtle">{pastDays.length ? `· ${plural(pastDays.length, "day")} so far` : `· starts ${shortDate(dates[0])}`}</span>
             </button>
@@ -98,7 +98,7 @@ export function TopicCard({ stat, subject, entries, today, onEdit, onOpenDay, la
                     defaultNote={topic.default_note} today={today} onOpen={onOpenDay} />
                 )) : (
                   <button onClick={() => setShowFuture(true)}
-                    className="block w-full rounded-b-xl px-4 py-2.5 text-left text-[12.5px] text-subtle transition hover:bg-hover hover:text-fg">
+                    className="block w-full rounded-b-[14px] px-5 py-3 text-left text-[12.5px] text-subtle transition hover:bg-hover hover:text-fg">
                     Show {plural(futureDays.length, "upcoming day")} to set goals ahead
                   </button>
                 ))}
@@ -119,7 +119,7 @@ function JournalRow({ date, index, entry, defaultNote, today, onOpen }: {
   const text = entry.goal || defaultNote;
   return (
     <button onClick={() => onOpen(date, entry)}
-      className="grid w-full grid-cols-[64px_16px_1fr] gap-x-3 px-4 py-2.5 text-left transition last:rounded-b-xl hover:bg-hover">
+      className="grid w-full grid-cols-[64px_16px_1fr] gap-x-3 px-5 py-3 text-left transition last:rounded-b-[14px] hover:bg-hover">
       <div className="pt-px">
         <div className={cx("text-[12.5px] font-medium tabular-nums", isToday ? "text-accent" : "text-fg")}>{isToday ? "Today" : dayMonth(date)}</div>
         <div className="text-[11px] text-subtle">{WEEKDAYS_SHORT[parse(date).getUTCDay()]} · Day {index}</div>
@@ -132,13 +132,13 @@ function JournalRow({ date, index, entry, defaultNote, today, onOpen }: {
           </span>
           {entry.minutes > 0 && (
             <span className="mt-[3px] inline-flex shrink-0 items-center gap-1 text-[11.5px] text-subtle tabular-nums">
-              <Clock size={11} strokeWidth={1.75} />{fmtMinutes(entry.minutes)}
+              <Clock size={11} strokeWidth={1.6} />{fmtMinutes(entry.minutes)}
             </span>
           )}
         </div>
         {entry.notes && (
           <div className="mt-1 flex gap-1.5 text-[12.5px] leading-relaxed text-muted">
-            <NotebookPen size={12} strokeWidth={1.75} className="mt-[3px] shrink-0 text-subtle" />
+            <NotebookPen size={12} strokeWidth={1.6} className="mt-[3px] shrink-0 text-subtle" />
             <span className="whitespace-pre-wrap">{entry.notes}</span>
           </div>
         )}

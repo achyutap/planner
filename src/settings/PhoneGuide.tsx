@@ -28,8 +28,8 @@ export function PhoneGuide() {
   return (
     <Card className="p-0">
       <button onClick={() => setOpen((v) => !v)} aria-expanded={open}
-        className={cx("flex w-full items-center gap-3 px-4 py-3.5 text-left transition hover:bg-hover", open ? "rounded-t-xl" : "rounded-xl")}>
-        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-line bg-sunken text-muted">
+        className={cx("flex w-full items-center gap-3.5 px-5 py-4 text-left transition hover:bg-hover", open ? "rounded-t-[14px]" : "rounded-[14px]")}>
+        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-sunken text-muted">
           <Smartphone size={16} strokeWidth={1.75} />
         </span>
         <span className="min-w-0 flex-1">
@@ -39,7 +39,7 @@ export function PhoneGuide() {
         <ChevronRight size={16} strokeWidth={1.75} className={cx("shrink-0 text-subtle transition", open && "rotate-90")} />
       </button>
       {open && (
-        <div className="space-y-5 border-t border-line px-4 py-4">
+        <div className="space-y-6 border-t border-line px-5 py-5">
           <div className="w-52">
             <Segmented size="sm" value={os} onChange={setOs} options={[{ value: "android", label: "Android" }, { value: "ios", label: "iPhone" }]} />
           </div>

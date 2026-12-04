@@ -6,11 +6,11 @@ export function SettingRow({ title, description, children, stack, disabled, clas
   title: ReactNode; description?: ReactNode; children?: ReactNode; stack?: boolean; disabled?: boolean; className?: string;
 }) {
   return (
-    <div className={cx("flex gap-x-6 gap-y-3 px-4 py-3.5", stack ? "flex-col sm:flex-row sm:items-center sm:justify-between" : "items-center justify-between",
+    <div className={cx("flex gap-x-6 gap-y-3 px-5 py-4", stack ? "flex-col sm:flex-row sm:items-center sm:justify-between" : "items-center justify-between",
       disabled && "pointer-events-none opacity-50", className)}>
       <div className="min-w-0">
-        <div className="text-[13.5px] font-medium text-fg">{title}</div>
-        {description && <div className="mt-0.5 text-[12.5px] leading-relaxed text-muted">{description}</div>}
+        <div className="text-[13.5px] font-medium leading-snug text-fg">{title}</div>
+        {description && <div className="mt-1 text-[12.5px] leading-relaxed text-muted">{description}</div>}
       </div>
       {children && <div className="flex shrink-0 items-center gap-2">{children}</div>}
     </div>

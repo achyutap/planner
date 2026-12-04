@@ -12,14 +12,14 @@ const useWeeks = () => {
   return wide ? 26 : 16;
 };
 /** Accent intensity per level (share of the day's study tasks done). Level 0 = planned, nothing done. */
-const LEVELS = [16, 34, 55, 77, 100];
+const LEVELS = [14, 30, 50, 72, 92];
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 const level = (a: DayAgg) => {
   const f = a.score / a.total;
   return f <= 0 ? 0 : f < 0.34 ? 1 : f < 0.67 ? 2 : f < 1 ? 3 : 4;
 };
-const fill = (l: number) => `color-mix(in srgb, var(--accent) ${LEVELS[l]}%, var(--active))`;
+const fill = (l: number) => `color-mix(in srgb, var(--accent) ${LEVELS[l]}%, var(--sunken))`;
 
 function describe(d: string, a: DayAgg | undefined, today: string) {
   if (d > today) return { date: shortDate(d), text: "Upcoming" };
@@ -64,8 +64,8 @@ export function Heatmap({ days, today }: { days: Map<string, DayAgg>; today: str
                   return (
                     <button key={d} type="button" aria-label={`${label.date}: ${label.text}`}
                       onMouseEnter={() => setFocus(d)} onFocus={() => setFocus(d)} onClick={() => setFocus(d)}
-                      className={cx("block aspect-square w-full min-w-0 rounded-[3px] p-0 outline-none transition-shadow",
-                        future ? "border border-dashed border-line" : !has && "bg-active",
+                      className={cx("block aspect-square w-full min-w-0 rounded-[4px] p-0 outline-none transition-shadow",
+                        future ? "border border-dashed border-line" : !has && "bg-sunken",
                         shown === d && "ring-[1.5px] ring-fg/70 ring-offset-1 ring-offset-surface",
                         d === today && shown !== d && "ring-1 ring-accent/70 ring-offset-1 ring-offset-surface")}
                       style={has ? { background: fill(level(a!)) } : undefined} />
@@ -82,10 +82,10 @@ export function Heatmap({ days, today }: { days: Map<string, DayAgg>; today: str
           <span className="mx-1.5 text-line-strong">·</span>{info.text}
         </span>
         <span className="flex items-center gap-1">
-          <span className="mr-0.5 inline-block h-2.5 w-2.5 rounded-[3px] bg-active" />
+          <span className="mr-0.5 inline-block h-2.5 w-2.5 rounded-[4px] bg-sunken" />
           <span className="mr-3">No study</span>
           <span className="mr-0.5">Less</span>
-          {LEVELS.map((_, l) => <span key={l} className="inline-block h-2.5 w-2.5 rounded-[3px]" style={{ background: fill(l) }} />)}
+          {LEVELS.map((_, l) => <span key={l} className="inline-block h-2.5 w-2.5 rounded-[4px]" style={{ background: fill(l) }} />)}
           <span className="ml-0.5">More</span>
         </span>
       </div>

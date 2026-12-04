@@ -22,14 +22,14 @@ export function Button({ variant = "primary", size = "md", className, ...p }:
       type="button"
       {...p}
       className={cx(
-        "inline-flex select-none items-center justify-center gap-1.5 whitespace-nowrap rounded-lg font-medium transition-[background,color,box-shadow,transform] duration-100 active:translate-y-px disabled:pointer-events-none disabled:opacity-45 [&_svg]:shrink-0",
+        "inline-flex select-none items-center justify-center gap-1.5 whitespace-nowrap rounded-[10px] font-medium tracking-[-0.005em] transition-[background,color,box-shadow,transform,border-color] duration-200 ease-calm active:scale-[.985] disabled:pointer-events-none disabled:opacity-45 [&_svg]:shrink-0",
         size === "sm" && "h-7 px-2.5 text-[12.5px]",
-        size === "md" && "h-8.5 px-3 text-[13px]",
-        size === "lg" && "h-10 px-4 text-sm",
-        v === "primary" && "bg-accent text-accent-fg shadow-[inset_0_1px_0_rgb(255_255_255/.12),0_1px_2px_rgb(0_0_0/.2)] hover:bg-accent-hover",
-        v === "secondary" && "border border-line bg-surface text-fg shadow-[0_1px_2px_rgb(0_0_0/.04)] hover:border-line-strong hover:bg-hover",
+        size === "md" && "h-9 px-3.5 text-[13px]",
+        size === "lg" && "h-11 px-5 text-[14px]",
+        v === "primary" && "bg-ink text-ink-fg shadow-[inset_0_1px_0_rgb(255_255_255/.08),0_1px_2px_rgb(0_0_0/.18)] hover:bg-ink-hover",
+        v === "secondary" && "border border-line-strong/70 bg-surface text-fg shadow-[0_1px_1px_rgb(58_46_30/.04)] hover:border-line-strong hover:bg-elevated",
         v === "ghost" && "text-muted hover:bg-hover hover:text-fg",
-        v === "danger" && "bg-danger text-white hover:brightness-110",
+        v === "danger" && "bg-danger text-white hover:brightness-105",
         className,
       )}
     />
@@ -43,7 +43,7 @@ export function IconButton({ label, className, size = "md", active, ...p }:
     <button
       type="button" aria-label={label} title={label} {...p}
       className={cx(
-        "inline-grid shrink-0 place-items-center rounded-md text-muted transition hover:bg-hover hover:text-fg disabled:pointer-events-none disabled:opacity-40",
+        "inline-grid shrink-0 place-items-center rounded-lg text-muted transition duration-200 hover:bg-hover hover:text-fg disabled:pointer-events-none disabled:opacity-40",
         size === "sm" ? "h-6.5 w-6.5" : "h-8 w-8",
         active && "bg-active text-fg",
         className,
@@ -55,7 +55,7 @@ export function IconButton({ label, className, size = "md", active, ...p }:
 /* ───────────────────────── Form fields ───────────────────────── */
 
 export const fieldClass =
-  "h-9 w-full rounded-lg border border-line bg-surface px-3 text-[13.5px] text-fg placeholder:text-subtle shadow-[0_1px_2px_rgb(0_0_0/.04)] outline-none transition hover:border-line-strong focus:border-accent/70 focus:ring-3 focus:ring-accent/15 disabled:opacity-50";
+  "h-9.5 w-full rounded-[10px] border border-line-strong/70 bg-surface px-3 text-[13.5px] text-fg placeholder:text-subtle shadow-[inset_0_1px_1px_rgb(58_46_30/.03)] outline-none transition duration-200 hover:border-line-strong focus:border-accent/60 focus:ring-[3px] focus:ring-accent/12 disabled:opacity-50";
 
 export function Input({ className, ...p }: React.InputHTMLAttributes<HTMLInputElement>) {
   return <input {...p} className={cx(fieldClass, className)} />;
@@ -544,7 +544,7 @@ export function Menu({ anchor, point, open, onClose, items, align = "start" }:
 
 export function Card({ className, children, ...p }: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div {...p} className={cx("rounded-xl border border-line bg-surface shadow-[0_1px_2px_rgb(0_0_0/.04)]", className ?? "p-4")}>
+    <div {...p} className={cx("rounded-[14px] bg-surface shadow-card", className ?? "p-4")}>
       {children}
     </div>
   );
@@ -553,11 +553,11 @@ export function Card({ className, children, ...p }: React.HTMLAttributes<HTMLDiv
 /** Page header used by every tab: title, optional description, actions on the right. */
 export function PageHeader({ title, description, actions, eyebrow }: { title: ReactNode; description?: ReactNode; actions?: ReactNode; eyebrow?: ReactNode }) {
   return (
-    <header className="mb-6 flex flex-wrap items-end justify-between gap-3">
+    <header className="mb-8 flex flex-wrap items-end justify-between gap-3 animate-rise">
       <div className="min-w-0">
-        {eyebrow && <div className="mb-1 text-xs font-medium text-accent">{eyebrow}</div>}
-        <h1 className="text-[22px] font-semibold tracking-tight">{title}</h1>
-        {description && <p className="mt-1 text-[13px] text-muted">{description}</p>}
+        {eyebrow && <div className="mb-1.5 text-[11px] font-medium uppercase tracking-[.14em] text-accent">{eyebrow}</div>}
+        <h1 className="font-display text-[38px] leading-[1.05] text-fg">{title}</h1>
+        {description && <p className="mt-2 max-w-[56ch] text-[13.5px] leading-relaxed text-muted">{description}</p>}
       </div>
       {actions && <div className="flex items-center gap-2">{actions}</div>}
     </header>
@@ -566,9 +566,9 @@ export function PageHeader({ title, description, actions, eyebrow }: { title: Re
 
 export function SectionLabel({ children, count, action }: { children: ReactNode; count?: number; action?: ReactNode }) {
   return (
-    <div className="mb-2 mt-7 flex items-center justify-between px-0.5 first:mt-0">
-      <h2 className="flex items-center gap-2 text-[12px] font-medium uppercase tracking-[.06em] text-subtle">
-        {children}{count != null && <span className="rounded-md bg-active px-1.5 py-px text-[11px] tracking-normal text-muted">{count}</span>}
+    <div className="mb-2.5 mt-9 flex items-center justify-between px-0.5 first:mt-0">
+      <h2 className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[.14em] text-subtle">
+        {children}{count != null && <span className="tabular-nums tracking-normal text-muted">{count}</span>}
       </h2>
       {action}
     </div>
@@ -581,9 +581,9 @@ export function Toggle({ checked, onChange, label, description, disabled }:
   const sw = (
     <button
       id={id} type="button" role="switch" aria-checked={checked} disabled={disabled} onClick={() => onChange(!checked)}
-      className={cx("relative h-5 w-9 shrink-0 rounded-full transition-colors disabled:opacity-45", checked ? "bg-accent" : "bg-line-strong")}
+      className={cx("relative h-5 w-9 shrink-0 rounded-full transition-colors disabled:opacity-45", checked ? "bg-ink" : "bg-line-strong")}
     >
-      <span className={cx("absolute top-0.5 h-4 w-4 rounded-full bg-white shadow-[0_1px_3px_rgb(0_0_0/.3)] transition-[left] duration-150", checked ? "left-[18px]" : "left-0.5")} />
+      <span className={cx("absolute top-0.5 h-4 w-4 rounded-full bg-elevated shadow-[0_1px_3px_rgb(0_0_0/.25)] transition-[left] duration-200 ease-calm", checked ? "left-[18px]" : "left-0.5")} />
     </button>
   );
   if (!label) return sw;
@@ -604,7 +604,7 @@ export function Check({ checked, onChange, color = "var(--accent)", partial, siz
   return (
     <button
       type="button" onClick={onChange} disabled={disabled} aria-label={checked ? "Mark not done" : "Mark done"} aria-pressed={checked}
-      className="group relative grid shrink-0 place-items-center rounded-[6px] border-[1.5px] transition-[background,border-color] duration-150 disabled:opacity-50"
+      className="group relative grid shrink-0 place-items-center rounded-full border-[1.5px] transition-[background,border-color,transform] duration-200 ease-calm active:scale-90 disabled:opacity-50"
       style={{
         width: size, height: size,
         borderColor: checked ? color : `color-mix(in srgb, ${color} 55%, var(--line-strong))`,
@@ -622,13 +622,13 @@ export function Check({ checked, onChange, color = "var(--accent)", partial, siz
 export function Segmented<T extends string>({ value, onChange, options, size = "md" }:
   { value: T; onChange: (v: T) => void; options: { value: T; label: ReactNode; icon?: ReactNode }[]; size?: "sm" | "md" }) {
   return (
-    <div className="inline-flex w-full rounded-lg border border-line bg-sunken p-0.5">
+    <div className="inline-flex w-full rounded-[10px] bg-sunken p-[3px]">
       {options.map((o) => (
         <button
           key={o.value} type="button" onClick={() => onChange(o.value)} aria-pressed={value === o.value}
-          className={cx("flex flex-1 items-center justify-center gap-1.5 rounded-md font-medium transition",
+          className={cx("flex flex-1 items-center justify-center gap-1.5 rounded-[8px] font-medium transition duration-200",
             size === "sm" ? "h-6.5 px-2 text-xs" : "h-7.5 px-2.5 text-[12.5px]",
-            value === o.value ? "bg-elevated text-fg shadow-[0_0_0_1px_var(--line),0_1px_2px_rgb(0_0_0/.12)]" : "text-muted hover:text-fg")}
+            value === o.value ? "bg-elevated text-fg shadow-[0_0_0_1px_var(--line),0_1px_3px_rgb(58_46_30/.1)]" : "text-muted hover:text-fg")}
         >
           {o.icon}{o.label}
         </button>
@@ -649,21 +649,21 @@ export function Modal({ open, onClose, title, description, children, footer, wid
   }, [open, onClose]);
   if (!open) return null;
   return createPortal(
-    <div className="fixed inset-0 z-50 flex animate-fade items-end justify-center bg-black/55 backdrop-blur-[2px] sm:items-center sm:p-6" onMouseDown={onClose}>
+    <div className="fixed inset-0 z-50 flex animate-fade items-end justify-center bg-[rgb(20_16_12/.42)] backdrop-blur-[6px] sm:items-center sm:p-6" onMouseDown={onClose}>
       <div
         role="dialog" aria-modal="true"
         onMouseDown={(e) => e.stopPropagation()}
-        className={cx("flex max-h-[92dvh] w-full animate-pop flex-col rounded-t-2xl bg-elevated shadow-modal sm:rounded-2xl", wide ? "sm:max-w-2xl" : "sm:max-w-[460px]")}
+        className={cx("flex max-h-[92dvh] w-full animate-pop flex-col rounded-t-[20px] bg-elevated shadow-modal sm:rounded-[20px]", wide ? "sm:max-w-2xl" : "sm:max-w-[460px]")}
       >
-        <div className="flex items-start justify-between gap-4 px-5 pb-3 pt-4.5">
+        <div className="flex items-start justify-between gap-4 px-6 pb-3 pt-5">
           <div className="min-w-0">
-            <h2 className="text-[15px] font-semibold">{title}</h2>
-            {description && <div className="mt-0.5 text-[12.5px] text-muted">{description}</div>}
+            <h2 className="font-display text-[26px] leading-tight">{title}</h2>
+            {description && <div className="mt-1 text-[12.5px] text-muted">{description}</div>}
           </div>
           <IconButton label="Close" size="sm" onClick={onClose} className="-mr-1.5 -mt-0.5"><X size={16} strokeWidth={1.75} /></IconButton>
         </div>
-        <div className="space-y-4 overflow-y-auto px-5 pb-5 pt-1">{children}</div>
-        {footer && <div className="flex items-center justify-end gap-2 border-t border-line px-5 py-3">{footer}</div>}
+        <div className="space-y-4 overflow-y-auto px-6 pb-6 pt-1">{children}</div>
+        {footer && <div className="flex items-center justify-end gap-2 border-t border-line bg-surface/60 px-6 py-3.5 sm:rounded-b-[20px]">{footer}</div>}
       </div>
     </div>,
     document.body,
@@ -700,9 +700,9 @@ export function Empty({ icon, title, children, action }: { icon?: ReactNode; tit
   return (
     <div className="flex flex-col items-center px-6 py-14 text-center">
       {icon && typeof icon !== "string" && (
-        <div className="mb-4 grid h-11 w-11 place-items-center rounded-xl border border-line bg-surface text-subtle shadow-[0_1px_2px_rgb(0_0_0/.04)]">{icon}</div>
+        <div className="mb-5 grid h-12 w-12 place-items-center rounded-full bg-surface text-subtle shadow-card">{icon}</div>
       )}
-      <div className="text-[14px] font-medium text-fg">{title}</div>
+      <div className="font-display text-[24px] leading-tight text-fg">{title}</div>
       {children && <div className="mt-1 max-w-sm text-[13px] leading-relaxed text-muted">{children}</div>}
       {action && <div className="mt-4">{action}</div>}
     </div>
@@ -740,8 +740,8 @@ export function Badge({ children, color, tone }: { children: ReactNode; color?: 
   const c = color ?? toneVar;
   return (
     <span
-      className={cx("inline-flex h-5 items-center rounded-md px-1.5 text-[11px] font-medium", !c && "bg-active text-muted")}
-      style={c ? { background: `color-mix(in srgb, ${c} 14%, transparent)`, color: c } : undefined}
+      className={cx("inline-flex h-5 items-center rounded-full px-2 text-[11px] font-medium", !c && "bg-active text-muted")}
+      style={c ? { background: `color-mix(in srgb, ${c} 12%, transparent)`, color: `color-mix(in srgb, ${c} 85%, var(--fg))` } : undefined}
     >
       {children}
     </span>
@@ -753,7 +753,7 @@ export function Kbd({ children }: { children: ReactNode }) {
 }
 
 export function Spinner({ size = 18 }: { size?: number }) {
-  return <div className="animate-spin rounded-full border-2 border-line-strong border-t-accent" style={{ width: size, height: size }} />;
+  return <div className="animate-spin rounded-full border-[1.5px] border-line-strong border-t-fg" style={{ width: size, height: size }} />;
 }
 
 /* ───────────────────────── Toasts ───────────────────────── */

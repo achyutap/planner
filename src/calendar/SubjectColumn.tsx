@@ -128,10 +128,10 @@ export const SubjectColumn = memo(function SubjectColumn(p: Props) {
       {/* hover ghost — moved imperatively, so hovering never re-renders */}
       <div
         ref={ghostRef} aria-hidden
-        className="pointer-events-none absolute inset-x-1 top-0.5 hidden items-center gap-1.5 rounded-lg border border-dashed px-3 text-[12px] font-medium text-muted"
+        className="pointer-events-none absolute inset-x-1 top-0.5 hidden items-center gap-1.5 rounded-[12px] border border-dashed px-3 text-[12px] font-medium text-muted"
         style={{ height: ROW_H - 4, borderColor: tint(subject.color, 40), background: tint(subject.color, 5) }}
       >
-        <Plus size={13} strokeWidth={2} style={{ color: subject.color }} />New topic
+        <Plus size={13} strokeWidth={1.6} style={{ color: subject.color }} />New topic
       </div>
 
       {layouts.map((l) => {
@@ -156,7 +156,7 @@ function CreatePreview({ range, from, color }: { range: Range; from: string; col
   const s = diffDays(a, from), n = diffDays(b, a) + 1;
   return (
     <div
-      className="pointer-events-none absolute inset-x-1 z-[5] flex items-start justify-center rounded-lg border-[1.5px] border-dashed pt-1.5"
+      className="pointer-events-none absolute inset-x-1 z-[5] flex items-start justify-center rounded-[12px] border border-dashed pt-1.5"
       style={{ top: s * ROW_H + 2, height: n * ROW_H - 4, borderColor: color, background: tint(color, 12) }}
     >
       <div className="sticky max-w-[calc(100%-8px)] truncate rounded-md bg-elevated px-2 py-1 text-[11.5px] font-medium tabular-nums text-fg shadow-pop" style={{ top: HEAD_H + 6 }}>

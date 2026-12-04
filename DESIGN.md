@@ -1,18 +1,39 @@
-# Design brief — "premium, calm, precise"
+# Design brief v2: "Paper & Graphite"
 
-Reference feel: Linear, Things 3, Notion Calendar. Quiet surfaces, crisp type, one accent, color only where it carries meaning (subject colors, status).
+Calm and premium, with an editorial feel. Reference: Craft, Things 3, Amie and fine-press stationery. The app should feel like a well-made paper planner: warm surfaces, real typography, quiet colour and unhurried motion.
+
+**Banned:** neon, glows, saturated blue or violet, heavy gradients, coloured left rails, emoji, loud shadows, bouncy animations.
+
+## Palette (tokens in `src/index.css`; never use raw hex or Tailwind palette classes like `slate-*`)
+| token | light ("Paper") | dark ("Graphite") | use |
+|---|---|---|---|
+| `bg-app` | #f4f2ec | #131210 | page |
+| `bg-surface` | #fbfaf6 | #1a1917 | cards, inputs |
+| `bg-elevated` | #fffefb | #21201d | popovers, modals |
+| `bg-sunken` | #ece9e1 | #0f0e0d | wells, segmented track, notes boxes |
+| `border-line` / `border-line-strong` | warm 9% / 16% | bone 7.5% / 13% | hairlines |
+| `text-fg` / `text-muted` / `text-subtle` | ink / 60% / 40% | bone | text hierarchy |
+| `bg-ink` + `text-ink-fg` | near-black on paper | bone on graphite | **primary buttons**, toggles on, active indicators |
+| `accent` | clay #a8603f | clay #d0906c | **sparingly**: today marker, focus ring, selection, small highlights. Never large fills. |
+| `success` / `warning` / `danger` | sage / ochre / brick | lifted | status only |
+
+Subject colours are desaturated earth tones (`SUBJECT_COLORS`). Show them as small dots, soft tints (`color-mix(in srgb, <c> 10–14%, transparent)`) or text tinted toward fg (`color-mix(in srgb, <c> 70%, var(--fg))`). Never use a saturated fill behind text, and never a coloured left rail.
+
+## Type
+- **Display:** `font-display` (Instrument Serif, weight 400). Use it for page titles (38px), big dates (Today header), modal titles (26px), empty-state headlines (24px), and large stat numbers. Never for body text, buttons or labels.
+- **UI and body:** Geist. Body 13–14px. Meta 12px `text-muted`/`text-subtle`. Numbers `tabular-nums`.
+- **Section labels:** `<SectionLabel>`, 11px uppercase, tracking .14em, `text-subtle`.
+
+## Shape, depth, motion
+- Radius: 10px controls, 14px cards, 20px modals, `rounded-full` for checkboxes, pills and avatars.
+- Depth: `shadow-card` (hairline plus a whisper), `shadow-pop`, `shadow-modal`. No `border` together with `shadow-card` (the shadow includes the hairline).
+- Space: generous. Page content is `mx-auto max-w-[760px] px-5 py-8 md:px-10 md:py-12`. Rows are 44–52px. Prefer whitespace and hairline dividers over boxes inside boxes.
+- Motion: 200ms with the `ease-calm` easing. Use `animate-rise` for page entrance (stagger with `style={{animationDelay}}` ≤ 120ms). Interactions are subtle: hover changes background or border, press is `active:scale-[.985]`.
 
 ## Rules
-1. **No emoji anywhere in the UI.** Use `lucide-react` icons: `size={16}` in buttons/controls, `14` in dense rows, `strokeWidth={1.75}`. Icons are `text-subtle` / `text-muted` unless active.
-2. **Semantic tokens only** (defined in `src/index.css`): `bg-app` (page), `bg-surface` (cards), `bg-elevated` (popovers/modals), `bg-sunken` (wells, segmented bg), `border-line`, `border-line-strong`, `bg-hover`, `bg-active`, `text-fg`, `text-muted`, `text-subtle`, `bg-accent`/`text-accent`, `text-success`/`warning`/`danger`. Tints: `bg-accent/10`, `color-mix(in srgb, <subject color> 14%, transparent)`. Avoid raw `slate-*`/`indigo-*` classes and `dark:` variants — tokens already switch with the theme.
-3. **Type scale:** page title 22px semibold tight; section label 12px uppercase tracking .06em `text-subtle` (use `<SectionLabel>`); body 13–14px; meta 12px `text-muted`/`text-subtle`. Numbers `tabular-nums`.
-4. **Shape:** radius 8px controls (`rounded-lg`), 12px cards (`rounded-xl`), 16px modals. 1px `border-line` borders, near-invisible shadow `shadow-[0_1px_2px_rgb(0_0_0/.04)]`. No heavy gradients, no glow except the login ambient.
-5. **Density:** comfortable, not airy. Rows 36–44px. Page content `mx-auto max-w-[760px] px-4 py-6 md:px-8 md:py-10`.
-6. **Subject color** appears as a small rounded square (`<SubjectTag>`), a 3px left rail, or a soft tint — never large saturated fills behind text.
-7. **Status language:** done = filled subject-color checkbox + muted strikethrough text; partial = half-filled; skipped = `text-subtle` + "Skipped" badge; missed (past, never marked) = `text-warning` badge "Missed".
-8. **Interactions:** every clickable thing has hover (`hover:bg-hover`) and visible focus. Destructive actions use `useConfirm()` (never `window.confirm`). Mutations give a short toast only when not obvious from the UI.
-9. **Empty states:** `<Empty icon={<LucideIcon size={20}/>} title description action/>` — helpful, one clear action.
-10. **Mobile first**: tap targets ≥ 36px, modals become bottom sheets (built into `<Modal>`), no hover-only affordances for essential actions.
-
-## Primitives (src/ui.tsx)
-`Button` (primary | secondary | ghost | danger; sm | md | lg), `IconButton` (label required), `Input`, `PasswordInput`, `Textarea`, `Select` (native, long lists only), `Dropdown` (custom listbox with color dots — use for subjects, kinds, any short list), `Menu` + `Popover` (portal, anchored), `Field`, `Label`, `Card`, `PageHeader`, `SectionLabel`, `Toggle` (with label/description), `Check`, `Segmented`, `Modal` (title, description, footer), `useConfirm`, `Empty`, `SubjectTag`, `Badge` (tone), `Kbd`, `Spinner`, `useToast`, `cx`.
+1. Use the `src/ui.tsx` primitives: `Button` (primary is ink), `IconButton`, `Input`, `Field`, `Dropdown`, `TimeSelect`, `DateSelect`, `Popover`, `Menu`, `Modal`, `Card`, `PageHeader`, `SectionLabel`, `Toggle`, `Check` (round), `Segmented`, `Badge`, `SubjectChip`, `SubjectTag`, `Empty`, `Spinner`, `useToast`, `useConfirm`.
+2. Icons: lucide-react, `strokeWidth={1.6}` (1.9 when active), size 16 in controls, 14 in dense rows, `text-subtle`/`text-muted` unless active.
+3. Status: done = filled subject-colour round check + muted strikethrough; partial = half fill; skipped = `text-subtle` + "Skipped" badge; missed = `warning` badge.
+4. Every clickable thing has a hover state and a visible focus state. Use `useConfirm` for destructive actions.
+5. Mobile first: tap targets ≥ 40px, modals become bottom sheets, nothing essential is hover-only.
+6. Both themes must look intentional. Check light **and** dark.

@@ -85,15 +85,15 @@ export default function Progress() {
   const subjects = useMemo(() => new Map((data?.subjects ?? []).map((s) => [s.id, s])), [data]);
 
   return (
-    <div className="mx-auto max-w-[760px] px-4 py-6 md:px-8 md:py-10">
+    <div className="mx-auto max-w-[760px] px-5 py-8 md:px-10 md:py-12">
       <PageHeader title="Progress" description="How your planned study days are going. Done counts as 1, partial as ½." />
 
-      {error && <Empty icon={<AlertTriangle size={20} strokeWidth={1.75} />} title="Couldn't load progress">{error.message}</Empty>}
+      {error && <Empty icon={<AlertTriangle size={20} strokeWidth={1.6} />} title="Couldn't load progress">{error.message}</Empty>}
       {!data && !error && <div className="grid h-40 place-items-center"><Spinner /></div>}
 
       {model && model.stats.length === 0 && (
         <Card className="p-0">
-          <Empty icon={<ChartNoAxesColumn size={20} strokeWidth={1.75} />} title="Nothing to measure yet"
+          <Empty icon={<ChartNoAxesColumn size={20} strokeWidth={1.6} />} title="Nothing to measure yet"
             action={<Button variant="secondary" onClick={() => go("calendar")}>Open calendar</Button>}>
             Plan a few topics on the calendar and your progress shows up here.
           </Empty>
@@ -102,18 +102,18 @@ export default function Progress() {
 
       {model && model.stats.length > 0 && (
         <>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <Stat label="Completion" value={model.elapsed ? `${pct(model.score, model.elapsed)}%` : "—"}
+          <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-4">
+            <Stat delay={0} label="Completion" value={model.elapsed ? `${pct(model.score, model.elapsed)}%` : "—"}
               sub={model.elapsed ? `${fmtNum(model.score)} of ${plural(model.elapsed, "study day")}` : "No past study days yet"} />
-            <Stat label="Last 7 days" value={model.wkTotal ? `${pct(model.wkScore, model.wkTotal)}%` : "—"}
+            <Stat delay={30} label="Last 7 days" value={model.wkTotal ? `${pct(model.wkScore, model.wkTotal)}%` : "—"}
               sub={model.wkTotal ? `${fmtNum(model.wkScore)} of ${plural(model.wkTotal, "task")}` : "Nothing planned"} />
-            <Stat label="Streak" value={plural(model.current, "day")} sub={`Best ${plural(model.best, "day")}`} help={STREAK_HELP} />
-            <Stat label="Time logged" value={model.minutes ? fmtMinutes(model.minutes) : "0m"}
+            <Stat delay={60} label="Streak" value={plural(model.current, "day")} sub={`Best ${plural(model.best, "day")}`} help={STREAK_HELP} />
+            <Stat delay={90} label="Time logged" value={model.minutes ? fmtMinutes(model.minutes) : "0m"}
               sub={model.planned ? `of ${fmtMinutes(model.planned)} planned` : "Log minutes in day notes"} />
           </div>
 
           <SectionLabel>Activity</SectionLabel>
-          <Card className="p-4 md:p-5"><Heatmap days={model.days} today={today} /></Card>
+          <Card className="p-5 md:p-6"><Heatmap days={model.days} today={today} /></Card>
 
           {model.active.length > 0 && (
             <>
@@ -124,16 +124,16 @@ export default function Progress() {
                   const frac = s.dates.length ? (s.done + s.partial / 2) / s.dates.length : 0;
                   return (
                     <button key={s.topic.id} onClick={() => go("subjects", String(s.topic.subject_id))}
-                      className="flex w-full items-center gap-3 px-4 py-3 text-left transition hover:bg-hover">
-                      <span className="h-2 w-2 shrink-0 rounded-[3px]" style={{ background: subj?.color }} />
+                      className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition hover:bg-hover">
+                      <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: subj?.color }} />
                       <div className="min-w-0 flex-1">
-                        <div className="truncate text-[13.5px] font-medium">{s.topic.title}</div>
+                        <div className="truncate text-[13.5px]">{s.topic.title}</div>
                         <div className="mt-0.5 text-[12px] text-subtle">{subj?.name} · ends {shortDate(s.topic.end_date)}</div>
                       </div>
                       <div className="hidden w-24 sm:block"><Bar frac={frac} back={s.dates.length ? s.elapsed / s.dates.length : 0} color={subj?.color ?? "var(--accent)"} /></div>
                       <div className="w-16 text-right">
-                        <div className="text-[13.5px] font-semibold tabular-nums">{s.remaining}</div>
-                        <div className="text-[11px] text-subtle">{s.remaining === 1 ? "day left" : "days left"}</div>
+                        <div className="font-display text-[20px] leading-none tabular-nums">{s.remaining}</div>
+                        <div className="mt-1 text-[11px] text-subtle">{s.remaining === 1 ? "day left" : "days left"}</div>
                       </div>
                     </button>
                   );
@@ -148,9 +148,9 @@ export default function Progress() {
               .map((s) => <SubjectRow key={s.id} subject={s} stats={model.bySubject.get(s.id)!} />)}
           </Card>
           <p className="mt-2.5 flex items-center gap-3 px-0.5 text-[12px] text-subtle">
-            <span className="inline-flex items-center gap-1.5"><span className="h-1 w-3 rounded-full bg-fg/60" />Done</span>
-            <span className="inline-flex items-center gap-1.5"><span className="h-1 w-3 rounded-full bg-line-strong" />Days passed</span>
-            <span className="inline-flex items-center gap-1.5"><span className="h-1 w-3 rounded-full bg-active" />Planned</span>
+            <span className="inline-flex items-center gap-1.5"><span className="h-px w-3 bg-fg/60" />Done</span>
+            <span className="inline-flex items-center gap-1.5"><span className="h-px w-3 bg-line-strong" />Days passed</span>
+            <span className="inline-flex items-center gap-1.5"><span className="h-px w-3 bg-line" />Planned</span>
           </p>
         </>
       )}
@@ -160,18 +160,18 @@ export default function Progress() {
 
 const fmtNum = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
 
-function Stat({ label, value, sub, help }: { label: string; value: string; sub: string; help?: string }) {
+function Stat({ label, value, sub, help, delay = 0 }: { label: string; value: string; sub: string; help?: string; delay?: number }) {
   const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
   const [open, setOpen] = useState(false);
   return (
-    <Card className="px-4 py-3.5">
-      <div className="flex items-center gap-1 text-[12px] text-subtle">
+    <Card className="animate-rise px-4 py-4" style={{ animationDelay: `${delay}ms` }}>
+      <div className="flex items-center gap-1 text-[11px] uppercase tracking-[.14em] text-subtle">
         {label}
         {help && (
           <>
             <button ref={setAnchor} type="button" aria-label="How streaks work" onClick={() => setOpen((v) => !v)}
               className="grid h-4 w-4 place-items-center rounded text-subtle transition hover:text-fg">
-              <Info size={12} strokeWidth={1.75} />
+              <Info size={12} strokeWidth={1.6} />
             </button>
             <Popover anchor={anchor} open={open} onClose={() => setOpen(false)} width={260}>
               <p className="px-2 py-1.5 text-[12.5px] leading-relaxed text-muted">{help}</p>
@@ -179,15 +179,15 @@ function Stat({ label, value, sub, help }: { label: string; value: string; sub: 
           </>
         )}
       </div>
-      <div className="mt-1.5 text-[24px] font-semibold leading-none tracking-tight tabular-nums">{value}</div>
-      <div className="mt-1.5 truncate text-[12px] text-muted">{sub}</div>
+      <div className="mt-2.5 font-display text-[38px] leading-none tabular-nums">{value}</div>
+      <div className="mt-2 truncate text-[12px] text-muted tabular-nums">{sub}</div>
     </Card>
   );
 }
 
 function Bar({ frac, color, back }: { frac: number; color: string; back?: number }) {
   return (
-    <div className="relative h-1 overflow-hidden rounded-full bg-active">
+    <div className="relative h-[3px] overflow-hidden rounded-full bg-sunken">
       {back != null && <div className="absolute inset-y-0 left-0 rounded-full bg-line-strong" style={{ width: `${Math.min(1, back) * 100}%` }} />}
       <div className="absolute inset-y-0 left-0 rounded-full transition-[width] duration-500" style={{ width: `${Math.min(1, frac) * 100}%`, background: color }} />
     </div>
@@ -203,12 +203,12 @@ function SubjectRow({ subject, stats }: { subject: Subject; stats: TopicStat[] }
   const minutes = stats.reduce((n, s) => n + s.minutes, 0);
   return (
     <div>
-      <button onClick={() => setOpen((v) => !v)} aria-expanded={open} className="block w-full px-4 py-3.5 text-left transition hover:bg-hover">
+      <button onClick={() => setOpen((v) => !v)} aria-expanded={open} className="block w-full px-4 py-4 text-left transition hover:bg-hover">
         <div className="flex items-center gap-2.5">
-          <span className="h-2 w-2 shrink-0 rounded-[3px]" style={{ background: subject.color }} />
-          <span className="min-w-0 flex-1 truncate text-[13.5px] font-medium">{subject.name}</span>
-          <span className="text-[13.5px] font-semibold tabular-nums">{elapsed ? `${pct(score, elapsed)}%` : "—"}</span>
-          <ChevronRight size={14} strokeWidth={1.75} className={cx("text-subtle transition", open && "rotate-90")} />
+          <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: subject.color }} />
+          <span className="min-w-0 flex-1 truncate text-[14px]">{subject.name}</span>
+          <span className="font-display text-[20px] leading-none tabular-nums">{elapsed ? `${pct(score, elapsed)}%` : "—"}</span>
+          <ChevronRight size={14} strokeWidth={1.6} className={cx("text-subtle transition", open && "rotate-90")} />
         </div>
         <div className="mt-2.5 pl-[18px] pr-6">
           <Bar frac={total ? score / total : 0} back={total ? elapsed / total : 0} color={subject.color} />

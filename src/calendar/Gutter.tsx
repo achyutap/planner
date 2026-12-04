@@ -6,8 +6,8 @@ import { cx } from "../ui";
 import { ROW_H, isWeekend, type EventMarker } from "./model";
 import { WEEKDAY_SHORT, fmtLong, fmtMonthShort, tint } from "./format";
 
-const WEEKEND_BG = "bg-[color-mix(in_srgb,var(--fg)_2.2%,transparent)]";
-const TODAY_BG = "bg-[color-mix(in_srgb,var(--accent)_6%,transparent)]";
+const WEEKEND_BG = "bg-[color-mix(in_srgb,var(--fg)_3%,transparent)]";
+const TODAY_BG = "bg-[color-mix(in_srgb,var(--accent)_5%,transparent)]";
 
 /** Full-width row backgrounds behind the columns: hairlines, weekend tint, today tint, month boundary. */
 export const RowLayer = memo(function RowLayer({ rows, from, today, flash }: { rows: number[]; from: string; today: string; flash: string | null }) {
@@ -22,7 +22,7 @@ export const RowLayer = memo(function RowLayer({ rows, from, today, flash }: { r
               "absolute inset-x-0 border-b border-line transition-colors duration-700",
               isWeekend(weekday(d)) && WEEKEND_BG,
               d === today && TODAY_BG,
-              d === flash && "!bg-[color-mix(in_srgb,var(--accent)_16%,transparent)]",
+              d === flash && "!bg-[color-mix(in_srgb,var(--accent)_14%,transparent)]",
               d.endsWith("-01") && "border-t border-t-line-strong",
             )}
             style={{ top: i * ROW_H, height: ROW_H }}
@@ -60,17 +60,16 @@ export const DateGutter = memo(function DateGutter({ rows, from, today, events, 
             )}
             style={{ top: i * ROW_H, height: ROW_H }}
           >
-            {isToday && <span className="absolute inset-y-2 left-0 w-[2px] rounded-r-full bg-accent" />}
-            <div className="flex w-[30px] shrink-0 flex-col items-center gap-0.5">
+                        <div className="flex w-[30px] shrink-0 flex-col items-center gap-0.5">
               <span className={cx(
-                "text-[10.5px] font-medium uppercase leading-none tracking-[.06em]",
-                monthStart ? "font-semibold text-accent" : isToday ? "text-accent" : "text-subtle",
+                "text-[10px] font-medium uppercase leading-none tracking-[.1em]",
+                monthStart ? "font-semibold text-fg" : isToday ? "text-accent" : "text-subtle",
               )}>
                 {monthStart ? fmtMonthShort(d) : WEEKDAY_SHORT[wd]}
               </span>
               <span className={cx(
-                "grid h-6 min-w-6 place-items-center rounded-full px-1 text-[13px] font-semibold leading-none tabular-nums",
-                isToday ? "bg-accent text-accent-fg shadow-[0_1px_2px_rgb(0_0_0/.25)]" : past ? "text-subtle" : "text-fg",
+                "relative grid h-6 min-w-6 place-items-center rounded-full px-1 text-[13px] font-medium leading-none tabular-nums",
+                isToday ? "text-accent shadow-[inset_0_0_0_1.5px_var(--accent)]" : past ? "text-subtle" : "text-fg",
               )}>
                 {parse(d).getUTCDate()}
               </span>
@@ -103,12 +102,12 @@ function EventPill({ m, compact }: { m: EventMarker; compact: boolean }) {
     <button
       type="button" onClick={() => go("deadlines")} title={tip} aria-label={tip}
       className={cx(
-        "flex h-[18px] min-w-0 max-w-full items-center gap-1 rounded-[5px] text-[11px] font-medium leading-none text-fg transition hover:brightness-110",
+        "flex h-[18px] min-w-0 max-w-full items-center gap-1 rounded-full text-[11px] font-medium leading-none text-fg transition-colors hover:bg-hover",
         compact ? "w-[18px] justify-center" : "px-1.5",
       )}
-      style={{ background: tint(color, 16), boxShadow: `inset 0 0 0 1px ${tint(color, 22)}` }}
+      style={{ background: tint(color, 12), boxShadow: `inset 0 0 0 1px ${tint(color, 20)}` }}
     >
-      <Icon size={11} strokeWidth={2} className="shrink-0" style={{ color }} />
+      <Icon size={11} strokeWidth={1.6} className="shrink-0" style={{ color }} />
       {!compact && <span className="truncate">{event.title}</span>}
     </button>
   );

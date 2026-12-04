@@ -125,7 +125,7 @@ function DayEntryInner({ onClose, topic, subject, date, entry }: Props) {
             Later topics in {subject.name} move too if they'd overlap.
           </p>
           <Button size="sm" variant="secondary" className="mt-2.5" onClick={shift} disabled={busy}>
-            <MoveDown size={14} strokeWidth={1.75} />Shift remaining days
+            <MoveDown size={14} strokeWidth={1.6} />Shift remaining days
           </Button>
         </div>
       )}
@@ -159,7 +159,7 @@ function DayEntryInner({ onClose, topic, subject, date, entry }: Props) {
       {error && (
         <div role="alert" className={cx("flex items-start gap-2 rounded-lg border px-3 py-2.5 text-[13px] text-fg",
           "border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[color-mix(in_srgb,var(--danger)_8%,transparent)]")}>
-          <CircleAlert size={16} strokeWidth={1.75} className="mt-px shrink-0 text-danger" />{error}
+          <CircleAlert size={16} strokeWidth={1.6} className="mt-px shrink-0 text-danger" />{error}
         </div>
       )}
     </Modal>

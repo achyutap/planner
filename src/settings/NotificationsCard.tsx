@@ -60,7 +60,7 @@ export function NotificationsCard({ s, save }: { s: Settings; save: Save }) {
   return (
     <Card className="divide-y divide-line p-0">
       {/* this device */}
-      <div className="px-4 py-4">
+      <div className="px-5 py-4">
         {!meta ? <div className="flex h-10 items-center"><Spinner size={16} /></div> : (
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
             <div className="min-w-0">
@@ -84,13 +84,13 @@ export function NotificationsCard({ s, save }: { s: Settings; save: Save }) {
         )}
       </div>
 
-      <div className="px-4 py-3.5">
+      <div className="px-5 py-4">
         <Toggle checked={s.notify.master} onChange={(v) => setNotify("master", v)}
           label="All notifications" description="Master switch for every device you've enabled." />
       </div>
 
       {types.map((t) => (
-        <div key={t.k} className="px-4 py-3.5">
+        <div key={t.k} className="px-5 py-4">
           <Toggle checked={s.notify[t.k]} disabled={off} onChange={(v) => setNotify(t.k, v)} label={t.label} description={t.desc} />
         </div>
       ))}
@@ -142,7 +142,7 @@ export function ScheduleCard({ s, save }: { s: Settings; save: Save }) {
 
   return (
     <Card className="divide-y divide-line p-0">
-      <div className={cx("px-4 py-3.5", (off || !s.notify.digest) && "opacity-50")}>
+      <div className={cx("px-5 py-4", (off || !s.notify.digest) && "opacity-50")}>
         <div className="text-[13.5px] font-medium">Daily list times</div>
         <div className="mt-0.5 text-[12.5px] text-muted">
           {s.notify.digest ? "When to send the day's task list." : "Turn on Daily task list to use these."}
@@ -169,7 +169,7 @@ export function ScheduleCard({ s, save }: { s: Settings; save: Save }) {
         <NumberInput label="Minutes after start" value={s.nagAfterMinutes} min={1} max={180} unit="min after" onSave={(n) => save({ nagAfterMinutes: n })} />
       </SettingRow>
 
-      <div className="px-4 py-3.5">
+      <div className="px-5 py-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
           <div className="min-w-0">
             <div className="text-[13.5px] font-medium">Time zone</div>

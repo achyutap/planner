@@ -296,24 +296,24 @@ export default function Calendar() {
   const [jumpBtn, setJumpBtn] = useState<HTMLSpanElement | null>(null);
   const [jumpOpen, setJumpOpen] = useState(false);
   const toolbar = (
-    <div className="relative z-10 flex h-14 shrink-0 items-center gap-1.5 border-b border-line bg-app/85 px-3 backdrop-blur-xl sm:gap-2 sm:px-5">
-      <h1 className="mr-1 min-w-0 truncate text-[17px] font-semibold tracking-tight sm:mr-2 sm:text-[19px]">{fmtMonth(`${month}-01`)}</h1>
+    <div className="relative z-10 flex h-14 shrink-0 items-center gap-1.5 border-b border-line bg-app/85 px-3 backdrop-blur-xl sm:gap-2 sm:px-6">
+      <h1 className="mr-1 min-w-0 truncate font-display text-[26px] font-normal leading-none tracking-tight sm:mr-2 sm:text-[30px]">{fmtMonth(`${month}-01`)}</h1>
       <div className="flex items-center">
-        <IconButton label="Previous month" onClick={() => jumpMonth(-1)}><ChevronLeft size={17} strokeWidth={1.75} /></IconButton>
-        <IconButton label="Next month" onClick={() => jumpMonth(1)}><ChevronRight size={17} strokeWidth={1.75} /></IconButton>
+        <IconButton label="Previous month" onClick={() => jumpMonth(-1)}><ChevronLeft size={16} strokeWidth={1.6} /></IconButton>
+        <IconButton label="Next month" onClick={() => jumpMonth(1)}><ChevronRight size={16} strokeWidth={1.6} /></IconButton>
       </div>
       <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
         <Button variant="secondary" size="sm" onClick={() => jumpTo(today)}>Today</Button>
         <span ref={setJumpBtn} className="inline-flex">
           <IconButton label="Jump to date" onClick={() => setJumpOpen((o) => !o)}>
-            <CalendarDays size={16} strokeWidth={1.75} />
+            <CalendarDays size={16} strokeWidth={1.6} />
           </IconButton>
         </span>
         <DatePopover anchor={jumpBtn} open={jumpOpen} onClose={() => setJumpOpen(false)} today={today} align="end" onPick={jumpTo} />
         {hasGrid && (
           narrow
-            ? <Button size="sm" className="!px-2" aria-label="New topic" onClick={() => setModal({ kind: "topic", startDate: today })}><Plus size={16} strokeWidth={2} /></Button>
-            : <Button size="sm" onClick={() => setModal({ kind: "topic", startDate: today })}><Plus size={15} strokeWidth={2} />New topic</Button>
+            ? <Button size="sm" className="!px-2" aria-label="New topic" onClick={() => setModal({ kind: "topic", startDate: today })}><Plus size={16} strokeWidth={1.6} /></Button>
+            : <Button size="sm" onClick={() => setModal({ kind: "topic", startDate: today })}><Plus size={15} strokeWidth={1.6} />New topic</Button>
         )}
       </div>
     </div>
@@ -363,7 +363,7 @@ export default function Calendar() {
           {/* ── past: gently receded ── */}
           {todayIdx > 0 && (
             <div className="pointer-events-none relative z-[2]" style={{ gridRow: 2, gridColumn: "2 / -1" }}>
-              <div className="absolute inset-x-0 top-0 bg-[color-mix(in_srgb,var(--app)_38%,transparent)]" style={{ height: Math.min(todayIdx, rowCount) * ROW_H }} />
+              <div className="absolute inset-x-0 top-0 bg-[color-mix(in_srgb,var(--app)_30%,transparent)]" style={{ height: Math.min(todayIdx, rowCount) * ROW_H }} />
             </div>
           )}
 
@@ -413,7 +413,7 @@ function NoSubjects({ subjects }: { subjects: Subject[] }) {
       <Empty
         icon={<Columns3 size={20} strokeWidth={1.75} />}
         title="Plan your first subject"
-        action={<span ref={setBtn} className="inline-flex"><Button onClick={() => setOpen((o) => !o)}><Plus size={15} strokeWidth={2} />Add your first subject</Button></span>}
+        action={<span ref={setBtn} className="inline-flex"><Button onClick={() => setOpen((o) => !o)}><Plus size={15} strokeWidth={1.6} />Add your first subject</Button></span>}
       >
         Each subject becomes a column. Then click a day in its column — or drag across several days — to plan a topic.
       </Empty>

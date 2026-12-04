@@ -89,7 +89,7 @@ export function EventForm({ open, onClose, event, defaults }: {
         <Button variant="secondary" onClick={onClose}>Cancel</Button>
         <Button disabled={!valid || busy} onClick={save}>{event ? "Save" : "Add"}</Button>
       </>}>
-      <form onSubmit={(e) => { e.preventDefault(); save(); }} className="space-y-4">
+      <form onSubmit={(e) => { e.preventDefault(); save(); }} className="space-y-5">
         {(
           <Segmented value={f.kind} onChange={(k) => set("kind", k)} options={[
             { value: "deadline", label: "Deadline", icon: <Flag size={14} strokeWidth={1.75} /> },
@@ -126,10 +126,10 @@ export function EventForm({ open, onClose, event, defaults }: {
           )}
         </div>
 
-        <div className="rounded-xl border border-line bg-sunken/60 p-3.5">
+        <div className="rounded-[14px] bg-sunken p-4">
           <div className="text-[13px] font-medium text-fg">Prep task</div>
-          <p className="mt-0.5 text-[12px] text-subtle">Appears in Today ahead of the {weekly ? "class" : "deadline"}.</p>
-          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-[1fr_160px]">
+          <p className="mt-1 text-[12px] text-subtle">Appears in Today ahead of the {weekly ? "class" : "deadline"}.</p>
+          <div className="mt-3.5 grid grid-cols-1 gap-3 sm:grid-cols-[1fr_160px]">
             <Field label="What to do">
               <Input value={f.prep_note} onChange={(e) => set("prep_note", e.target.value)}
                 placeholder={weekly ? "e.g. Write lab record" : "e.g. Finish and submit"} />

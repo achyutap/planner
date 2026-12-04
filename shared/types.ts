@@ -243,14 +243,14 @@ export const DEFAULT_SETTINGS: Settings = {
 
 /** Refined, slightly desaturated palette that reads well on dark and light surfaces. */
 export const SUBJECT_COLORS = [
-  "#7078f0", // indigo
-  "#d9708f", // rose
-  "#3fae9e", // teal
-  "#d39a3f", // amber
-  "#9a7cf0", // violet
-  "#de6b5f", // coral
-  "#5eac6e", // green
-  "#4f9fd8", // sky
-  "#c9825a", // clay
-  "#8a93a6", // slate
+  "#8a95c9", // dusk
+  "#c4868e", // rose clay
+  "#6f9e93", // sage teal
+  "#c39a52", // ochre
+  "#9b86b8", // heather
+  "#c27a5e", // terracotta
+  "#7f9b6e", // moss
+  "#6e93b3", // slate
+  "#b8936f", // sand
+  "#8f8b84", // stone
 ];

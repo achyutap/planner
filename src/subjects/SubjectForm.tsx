@@ -59,9 +59,9 @@ export function SubjectForm({ open, onClose, subject, usedColors = [], onCreated
           <div className="flex flex-wrap gap-2">
             {SUBJECT_COLORS.map((c) => (
               <button key={c} type="button" onClick={() => setColor(c)} aria-label={`Color ${c}`} aria-pressed={color === c}
-                className={cx("grid h-7 w-7 place-items-center rounded-lg transition", color === c ? "ring-2 ring-fg/80 ring-offset-2 ring-offset-elevated" : "hover:scale-110")}
+                className={cx("grid h-7 w-7 place-items-center rounded-full transition", color === c ? "ring-2 ring-fg/70 ring-offset-2 ring-offset-elevated" : "hover:opacity-80")}
                 style={{ background: c }}>
-                {color === c && <Check size={14} strokeWidth={2.5} className="text-white" />}
+                {color === c && <Check size={14} strokeWidth={2} className="text-white" />}
               </button>
             ))}
           </div>
@@ -69,9 +69,9 @@ export function SubjectForm({ open, onClose, subject, usedColors = [], onCreated
         <Field label="Default time" hint="optional" help={timeErr && (ds || de) ? <span className="text-danger">{timeErr}</span> : "Topics in this subject without their own time use this slot."}>
           <SlotInputs start={ds} end={de} onStart={setDs} onEnd={setDe} />
         </Field>
-        {err && <p role="alert" className="rounded-lg bg-danger/10 px-3 py-2 text-[12.5px] leading-relaxed text-danger">{err}</p>}
-        <div className="flex items-center gap-2.5 rounded-lg border border-line bg-sunken px-3 py-2.5">
-          <span className="h-2.5 w-2.5 rounded-[3px]" style={{ background: color }} />
+        {err && <p role="alert" className="rounded-[10px] bg-danger/10 px-3 py-2 text-[12.5px] leading-relaxed text-danger">{err}</p>}
+        <div className="flex items-center gap-2.5 rounded-[10px] bg-sunken px-3 py-2.5">
+          <span className="h-2.5 w-2.5 rounded-full" style={{ background: color }} />
           <span className={cx("text-[13.5px] font-medium", !name && "text-subtle")}>{name || "Subject name"}</span>
           <span className="ml-auto text-[12px] text-subtle">Preview</span>
         </div>

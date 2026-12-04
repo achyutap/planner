@@ -23,20 +23,17 @@ export default function Login({ onDone }: { onDone: (m: Me) => void }) {
   }
 
   return (
-    <div className="relative grid min-h-full place-items-center overflow-hidden px-5 py-10">
-      {/* soft ambient glow */}
-      <div aria-hidden className="pointer-events-none absolute left-1/2 top-[-20%] h-[520px] w-[720px] -translate-x-1/2 rounded-full bg-accent/10 blur-[120px]" />
-
-      <div className="relative w-full max-w-[360px] animate-pop">
+    <div className="grid min-h-full place-items-center px-5 py-10">
+      <div className="w-full max-w-[380px] animate-rise">
         <div className="mb-8 flex flex-col items-center text-center">
-          <img src="/icon.svg" className="mb-5 h-11 w-11 rounded-xl shadow-[0_8px_24px_-6px_rgb(0_0_0/.5)]" alt="" />
-          <h1 className="text-[22px] font-semibold tracking-tight">{register ? "Create your account" : "Welcome back"}</h1>
-          <p className="mt-1.5 text-[13.5px] text-muted">
+          <img src="/icon.svg" className="mb-6 h-11 w-11 rounded-xl shadow-card" alt="" />
+          <h1 className="font-display text-[40px] leading-[1.05] text-fg">{register ? "Create your account" : "Welcome back"}</h1>
+          <p className="mt-3 max-w-[32ch] text-[13.5px] leading-relaxed text-muted">
             {register ? "Plan your subjects, get reminded, keep a record." : "Log in to see today's plan."}
           </p>
         </div>
 
-        <form onSubmit={submit} className="space-y-4 rounded-2xl border border-line bg-surface p-5 shadow-[0_1px_2px_rgb(0_0_0/.04),0_12px_40px_-12px_rgb(0_0_0/.25)]">
+        <form onSubmit={submit} className="space-y-5 rounded-[14px] bg-surface p-6 shadow-card">
           <Field label="Username" help={register ? "3–32 characters: letters, numbers, . _ -" : undefined}>
             <Input value={username} onChange={(e) => setU(e.target.value)} autoComplete="username" autoCapitalize="none"
               spellCheck={false} required minLength={3} maxLength={32} autoFocus />
@@ -45,16 +42,16 @@ export default function Login({ onDone }: { onDone: (m: Me) => void }) {
             <PasswordInput value={password} onChange={(e) => setP(e.target.value)}
               autoComplete={register ? "new-password" : "current-password"} required minLength={register ? 8 : 1} />
           </Field>
-          {err && <p role="alert" className="rounded-lg bg-danger/10 px-3 py-2 text-[13px] text-danger">{err}</p>}
+          {err && <p role="alert" className="rounded-[10px] bg-danger/[.08] px-3 py-2 text-[13px] text-danger ring-1 ring-inset ring-danger/20">{err}</p>}
           <Button type="submit" size="lg" className="w-full" disabled={busy}>
             {busy ? "Please wait…" : register ? "Create account" : "Log in"}
             {!busy && <ArrowRight size={16} strokeWidth={2} />}
           </Button>
         </form>
 
-        <p className="mt-5 text-center text-[13px] text-muted">
+        <p className="mt-6 text-center text-[13px] text-muted">
           {register ? "Already have an account?" : "New here?"}{" "}
-          <button type="button" className="font-medium text-fg underline-offset-4 hover:underline"
+          <button type="button" className="font-medium text-fg underline decoration-line-strong underline-offset-4 transition hover:decoration-fg"
             onClick={() => { setMode(register ? "login" : "register"); setErr(""); }}>
             {register ? "Log in" : "Create an account"}
           </button>

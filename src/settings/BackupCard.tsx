@@ -100,9 +100,9 @@ export function BackupCard({ today }: { today: string }) {
         </>}>
         {f && (
           <>
-            <div className="rounded-xl border border-line bg-sunken/60">
-              <div className="flex items-center gap-3 px-3.5 py-3">
-                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-line bg-surface text-subtle"><FileJson size={16} strokeWidth={1.75} /></span>
+            <div className="overflow-hidden rounded-[14px] bg-sunken">
+              <div className="flex items-center gap-3 px-4 py-3.5">
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-surface text-subtle shadow-card"><FileJson size={16} strokeWidth={1.75} /></span>
                 <div className="min-w-0">
                   <div className="truncate text-[13.5px] font-medium">{pending!.name}</div>
                   <div className="text-[12px] text-subtle">Exported {isNaN(Date.parse(f.exported_at)) ? "on an unknown date" : fullDate(f.exported_at.slice(0, 10))}</div>

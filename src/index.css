@@ -1,15 +1,19 @@
-@import "@fontsource-variable/inter";
+@import "@fontsource-variable/geist";
+@import "@fontsource/instrument-serif/400.css";
+@import "@fontsource/instrument-serif/400-italic.css";
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * Design tokens. Use the semantic classes (bg-app, bg-surface, bg-elevated, border-line, text-fg,
- * text-muted, text-subtle, bg-hover, bg-accent, text-accent ...) instead of raw palette colors,
- * so light and dark stay consistent without `dark:` variants everywhere.
+ * Design tokens — "Paper & Graphite" (see DESIGN.md).
+ * Warm paper in light, warm graphite in dark. Ink (near-black / bone) carries primary actions;
+ * one muted clay accent marks focus, "today" and selection. No neon, no blue-violet.
+ * Use the semantic classes (bg-app, bg-surface, border-line, text-fg, bg-ink, text-accent ...), never raw palette colors.
  */
 @theme {
-  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: "Geist Variable", "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Instrument Serif", ui-serif, Georgia, "Times New Roman", serif;
 
   --color-app: var(--app);
   --color-surface: var(--surface);
@@ -22,65 +26,88 @@
   --color-fg: var(--fg);
   --color-muted: var(--muted);
   --color-subtle: var(--subtle);
+  --color-ink: var(--ink);
+  --color-ink-fg: var(--ink-fg);
+  --color-ink-hover: var(--ink-hover);
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
-  --color-accent-fg: #ffffff;
+  --color-accent-fg: var(--accent-fg);
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-danger: var(--danger);
 
-  --shadow-pop: 0 0 0 1px var(--line), 0 8px 24px -4px rgb(0 0 0 / .18), 0 2px 6px -2px rgb(0 0 0 / .12);
-  --shadow-modal: 0 0 0 1px var(--line), 0 24px 64px -12px rgb(0 0 0 / .45);
+  --shadow-card: var(--sh-card);
+  --shadow-pop: var(--sh-pop);
+  --shadow-modal: var(--sh-modal);
+
+  --ease-calm: cubic-bezier(.22, .8, .24, 1);
 }
 
 :root {
   color-scheme: light;
-  --app: #f7f7f8;
-  --surface: #ffffff;
-  --elevated: #ffffff;
-  --sunken: #f1f1f3;
-  --line: rgb(0 0 0 / .075);
-  --line-strong: rgb(0 0 0 / .13);
-  --hover: rgb(0 0 0 / .035);
-  --active: rgb(0 0 0 / .06);
-  --fg: #18181b;
-  --muted: #5b5b66;
-  --subtle: #9b9ba6;
-  --accent: #5b5bd6;
-  --accent-hover: #4f4fc4;
-  --success: #2f9e6f;
-  --warning: #c27c1a;
-  --danger: #d64545;
+  --app: #f4f2ec;          /* paper */
+  --surface: #fbfaf6;      /* card stock */
+  --elevated: #fffefb;     /* popovers, modals */
+  --sunken: #ece9e1;       /* wells */
+  --line: rgb(58 46 30 / .09);
+  --line-strong: rgb(58 46 30 / .16);
+  --hover: rgb(58 46 30 / .04);
+  --active: rgb(58 46 30 / .07);
+  --fg: #1d1b17;           /* ink */
+  --muted: #69635a;
+  --subtle: #a29b90;
+  --ink: #23211d;
+  --ink-hover: #3a3731;
+  --ink-fg: #f7f5ef;
+  --accent: #a8603f;       /* clay */
+  --accent-hover: #934f31;
+  --accent-fg: #fffaf5;
+  --success: #5b7f5c;      /* sage */
+  --warning: #a97a2c;      /* ochre */
+  --danger: #b14a3e;       /* brick */
+  --sh-card: 0 1px 0 rgb(255 255 255 / .7) inset, 0 1px 2px rgb(58 46 30 / .05), 0 0 0 1px var(--line);
+  --sh-pop: 0 0 0 1px var(--line), 0 12px 32px -8px rgb(58 46 30 / .18), 0 2px 6px -2px rgb(58 46 30 / .08);
+  --sh-modal: 0 0 0 1px var(--line), 0 32px 80px -16px rgb(40 30 18 / .32);
 }
 
 .dark {
   color-scheme: dark;
-  --app: #0a0a0c;
-  --surface: #111114;
-  --elevated: #18181c;
-  --sunken: #0d0d10;
-  --line: rgb(255 255 255 / .07);
-  --line-strong: rgb(255 255 255 / .12);
-  --hover: rgb(255 255 255 / .04);
-  --active: rgb(255 255 255 / .07);
-  --fg: #ececef;
-  --muted: #a0a0ab;
-  --subtle: #6a6a75;
-  --accent: #6e6ef6;
-  --accent-hover: #7f7ff8;
-  --success: #3fb383;
-  --warning: #e0a245;
-  --danger: #ec5f5f;
+  --app: #131210;          /* graphite */
+  --surface: #1a1917;
+  --elevated: #21201d;
+  --sunken: #0f0e0d;
+  --line: rgb(255 244 228 / .075);
+  --line-strong: rgb(255 244 228 / .13);
+  --hover: rgb(255 244 228 / .04);
+  --active: rgb(255 244 228 / .07);
+  --fg: #ece8e0;           /* bone */
+  --muted: #a7a095;
+  --subtle: #6f6a62;
+  --ink: #ece8e0;
+  --ink-hover: #ffffff;
+  --ink-fg: #171614;
+  --accent: #d0906c;       /* clay, lifted for dark */
+  --accent-hover: #dca07e;
+  --accent-fg: #1a1512;
+  --success: #8fb08a;
+  --warning: #d4aa62;
+  --danger: #e07b6e;
+  --sh-card: 0 1px 0 rgb(255 244 228 / .03) inset, 0 0 0 1px var(--line);
+  --sh-pop: 0 0 0 1px var(--line-strong), 0 16px 40px -8px rgb(0 0 0 / .6);
+  --sh-modal: 0 0 0 1px var(--line-strong), 0 40px 100px -20px rgb(0 0 0 / .75);
 }
 
 html, body, #root { height: 100%; }
 body {
   @apply bg-app text-fg antialiased;
   font-size: 14px;
-  font-feature-settings: "cv11", "ss01", "ss03";
+  font-feature-settings: "ss01", "ss02";
+  letter-spacing: -0.003em;
   -webkit-tap-highlight-color: transparent;
 }
 h1, h2, h3 { letter-spacing: -0.015em; }
+/* Display serif: page titles, big dates, empty-state headlines. */
+.font-display { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.01em; font-feature-settings: normal; }
 
 /* Native controls follow the theme (fixes white-on-white <option> lists in dark mode). */
 select option { background: var(--elevated); color: var(--fg); }
@@ -89,11 +116,14 @@ input[type="time"]::-webkit-calendar-picker-indicator { opacity: .55; cursor: po
 .dark input[type="date"]::-webkit-calendar-picker-indicator,
 .dark input[type="time"]::-webkit-calendar-picker-indicator { filter: invert(1); }
 
-::selection { background: color-mix(in srgb, var(--accent) 30%, transparent); }
+::selection { background: color-mix(in srgb, var(--accent) 24%, transparent); }
 * { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
 :focus-visible { outline: 2px solid color-mix(in srgb, var(--accent) 70%, transparent); outline-offset: 2px; }
 
 @keyframes pop-in { from { opacity: 0; transform: translateY(4px) scale(.985); } to { opacity: 1; transform: none; } }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
-.animate-pop { animation: pop-in .16s cubic-bezier(.2,.8,.2,1); }
-.animate-fade { animation: fade-in .16s ease-out; }
+.animate-pop { animation: pop-in .2s var(--ease-calm); }
+.animate-fade { animation: fade-in .2s ease-out; }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.animate-rise { animation: rise .32s var(--ease-calm) both; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }

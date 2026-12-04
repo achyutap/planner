@@ -18,12 +18,14 @@ function nextOccurrence(e: Event, today: string): string | null {
   return eventOccurrences(e, today, addDays(today, 6))[0] ?? null;
 }
 
+const DUE_PILL = "inline-flex h-5 items-center rounded-full px-2";
+
 /** Relative due label + tone. */
 function due(next: string, today: string): { text: string; cls: string } {
   const n = diffDays(next, today);
   if (n < 0) return { text: relDayCap(next, today), cls: "text-subtle" };
-  if (n === 0) return { text: "Today", cls: "text-danger" };
-  if (n === 1) return { text: "Tomorrow", cls: "text-warning" };
+  if (n === 0) return { text: "Today", cls: DUE_PILL + " bg-danger/[.09] text-danger" };
+  if (n === 1) return { text: "Tomorrow", cls: DUE_PILL + " bg-warning/[.11] text-warning" };
   if (n <= 7) return { text: `In ${n} days`, cls: "text-fg" };
   return { text: `In ${n} days`, cls: "text-muted" };
 }
@@ -151,7 +153,7 @@ type RowProps = { row: Row; today: string; onEdit: () => void; onTogglePrep: (p:
 function RowShell({ onEdit, block, children, faded }: { onEdit: () => void; block: ReactNode; children: ReactNode; faded?: boolean }) {
   return (
     <div role="button" tabIndex={0} onClick={onEdit} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), onEdit())}
-      className={cx("flex cursor-pointer gap-3.5 px-4 py-3.5 transition hover:bg-hover focus-visible:bg-hover", faded && "opacity-60")}>
+      className={cx("flex cursor-pointer gap-4 px-5 py-4 transition hover:bg-hover focus-visible:bg-hover", faded && "opacity-60")}>
       {block}
       <div className="min-w-0 flex-1">{children}</div>
     </div>
@@ -160,10 +162,10 @@ function RowShell({ onEdit, block, children, faded }: { onEdit: () => void; bloc
 
 function DateBlock({ top, main, tint, highlight }: { top: string; main: string; tint?: string; highlight?: boolean }) {
   return (
-    <div className={cx("flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-lg border", highlight ? "border-transparent" : "border-line bg-sunken")}
-      style={highlight && tint ? { background: `color-mix(in srgb, ${tint} 14%, transparent)` } : undefined}>
-      <span className={cx("text-[10px] font-semibold uppercase leading-none tracking-[.06em]", highlight ? "" : "text-subtle")} style={highlight && tint ? { color: tint } : undefined}>{top}</span>
-      <span className="mt-1 text-[16px] font-semibold leading-none tracking-tight tabular-nums">{main}</span>
+    <div className={cx("flex h-12 w-11 shrink-0 flex-col items-center justify-center rounded-[10px]", highlight ? "" : "bg-sunken")}
+      style={highlight && tint ? { background: `color-mix(in srgb, ${tint} 10%, transparent)` } : undefined}>
+      <span className={cx("text-[10px] font-medium uppercase leading-none tracking-[.12em]", highlight ? "" : "text-subtle")} style={highlight && tint ? { color: tint } : undefined}>{top}</span>
+      <span className="mt-1 font-display text-[22px] leading-none tabular-nums">{main}</span>
     </div>
   );
 }
@@ -228,7 +230,7 @@ function WeeklyRow({ row, today, onEdit, onTogglePrep }: RowProps) {
       <div className="flex items-start justify-between gap-3">
         <span className="text-[14px] font-medium leading-snug text-fg">{ev.title}</span>
         {next && days != null && days <= 1 && (
-          <span className={cx("shrink-0 pt-px text-[12.5px] font-medium", days === 0 ? "text-danger" : "text-warning")}>{days === 0 ? "Today" : "Tomorrow"}</span>
+          <span className={cx("shrink-0 text-[12.5px] font-medium", DUE_PILL, days === 0 ? "bg-danger/[.09] text-danger" : "bg-warning/[.11] text-warning")}>{days === 0 ? "Today" : "Tomorrow"}</span>
         )}
       </div>
       <MetaLine>

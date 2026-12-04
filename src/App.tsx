@@ -50,7 +50,7 @@ export function useRoute(): { tab: TabId; param: string | undefined } {
 function applyTheme(theme: string | undefined) {
   const dark = theme === "light" ? false : theme === "system" ? matchMedia("(prefers-color-scheme: dark)").matches : true;
   document.documentElement.classList.toggle("dark", dark);
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#0a0a0c" : "#f7f7f8");
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#131210" : "#f4f2ec");
 }
 
 export default function App() {
@@ -97,23 +97,23 @@ function Shell() {
   return (
     <div className="flex h-full flex-col md:flex-row">
       {/* ── desktop sidebar ── */}
-      <nav className="hidden w-[220px] shrink-0 flex-col border-r border-line bg-sunken/60 px-3 pb-3 pt-4 md:flex">
-        <div className="mb-5 flex items-center gap-2.5 px-2">
-          <Logo size={26} />
-          <span className="text-[14px] font-semibold tracking-tight">Planner</span>
+      <nav className="hidden w-[232px] shrink-0 flex-col border-r border-line px-3.5 pb-4 pt-6 md:flex">
+        <div className="mb-8 flex items-center gap-2.5 px-2">
+          <Logo size={24} />
+          <span className="font-display text-[24px] leading-none text-fg">Planner</span>
         </div>
-        <div className="space-y-0.5">
+        <div className="space-y-px">
           {TABS.map(({ id, label, Icon }) => (
             <a key={id} href={`#${id}`}
-              className={cx("flex h-8 items-center gap-2.5 rounded-lg px-2.5 text-[13px] font-medium transition",
-                tab === id ? "bg-active text-fg" : "text-muted hover:bg-hover hover:text-fg")}>
-              <Icon size={16} strokeWidth={1.75} className={tab === id ? "text-accent" : "text-subtle"} />{label}
+              className={cx("flex h-9 items-center gap-3 rounded-[10px] px-2.5 text-[13.5px] transition duration-200",
+                tab === id ? "bg-surface font-medium text-fg shadow-card" : "text-muted hover:bg-hover hover:text-fg")}>
+              <Icon size={16} strokeWidth={tab === id ? 1.9 : 1.6} className={tab === id ? "text-fg" : "text-subtle"} />{label}
             </a>
           ))}
         </div>
         <button ref={setUserBtn} onClick={() => setMenu((m) => !m)}
-          className="mt-auto flex h-9 items-center gap-2.5 rounded-lg px-2 text-left text-[13px] text-muted transition hover:bg-hover hover:text-fg">
-          <span className="grid h-6 w-6 place-items-center rounded-full bg-accent/15 text-[11px] font-semibold uppercase text-accent">
+          className="mt-auto flex h-10 items-center gap-2.5 rounded-[10px] px-2 text-left text-[13px] text-muted transition hover:bg-hover hover:text-fg">
+          <span className="grid h-7 w-7 place-items-center rounded-full bg-sunken font-display text-[15px] uppercase text-fg shadow-[inset_0_0_0_1px_var(--line)]">
             {me.user.username.slice(0, 1)}
           </span>
           <span className="min-w-0 flex-1 truncate">{me.user.username}</span>
@@ -132,11 +132,12 @@ function Shell() {
       </main>
 
       {/* ── mobile tab bar ── */}
-      <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-6 border-t border-line bg-app/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-6 border-t border-line bg-app/80 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl backdrop-saturate-150 md:hidden">
         {TABS.map(({ id, label, Icon }) => (
           <a key={id} href={`#${id}`}
-            className={cx("flex h-14 flex-col items-center justify-center gap-1 text-[10px] font-medium transition", tab === id ? "text-fg" : "text-subtle")}>
-            <Icon size={20} strokeWidth={tab === id ? 2 : 1.6} className={tab === id ? "text-accent" : undefined} />{label}
+            className={cx("relative flex h-14 flex-col items-center justify-center gap-1 text-[10px] font-medium transition duration-200", tab === id ? "text-fg" : "text-subtle")}>
+            {tab === id && <span className="absolute top-0 h-[2px] w-6 rounded-full bg-fg" />}
+            <Icon size={20} strokeWidth={tab === id ? 1.9 : 1.5} />{label}
           </a>
         ))}
       </nav>

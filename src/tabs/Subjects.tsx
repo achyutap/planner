@@ -21,7 +21,7 @@ import { StatusLabel, dayState } from "../today/status";
 type DayTarget = { topic: Topic; subject: Subject; date: string; entry?: DayEntry };
 type TopicTarget = { topic?: Topic; subjectId?: number; startDate?: string };
 
-const PAGE = "mx-auto max-w-[760px] px-4 py-6 md:px-8 md:py-10";
+const PAGE = "mx-auto max-w-[760px] px-5 py-8 md:px-10 md:py-12";
 
 export default function Subjects() {
   const { me } = useMe();
@@ -77,26 +77,26 @@ export default function Subjects() {
       ) : (
         <>
           <PageHeader title="Subjects" description="Each subject is a column on the calendar, split into topics."
-            actions={<Button onClick={() => setSubjectForm({})}><Plus size={16} strokeWidth={1.75} />New subject</Button>} />
+            actions={<Button onClick={() => setSubjectForm({})}><Plus size={16} strokeWidth={1.6} />New subject</Button>} />
 
           <div className="relative mb-6">
-            <Search size={15} strokeWidth={1.75} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-subtle" />
+            <Search size={15} strokeWidth={1.6} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-subtle" />
             <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search goals and notes" className="pl-9 pr-9"
               onKeyDown={(e) => e.key === "Escape" && setQ("")} />
             {q && (
               <IconButton label="Clear search" size="sm" onClick={() => setQ("")} className="absolute right-1.5 top-1/2 -translate-y-1/2">
-                <X size={14} strokeWidth={1.75} />
+                <X size={14} strokeWidth={1.6} />
               </IconButton>
             )}
           </div>
 
           {loading && <div className="grid h-40 place-items-center"><Spinner /></div>}
-          {subjects.error && <Empty icon={<AlertTriangle size={20} strokeWidth={1.75} />} title="Couldn't load subjects">{subjects.error.message}</Empty>}
+          {subjects.error && <Empty icon={<AlertTriangle size={20} strokeWidth={1.6} />} title="Couldn't load subjects">{subjects.error.message}</Empty>}
           {subjects.data && (q.trim() ? (
             <SearchResults q={q.trim()} subjects={all} topics={topics.data ?? []} entries={entries.data ?? []}
               loading={!entries.data} today={today} onOpen={setDay} />
           ) : selectedId != null ? (
-            <Empty icon={<Layers size={20} strokeWidth={1.75} />} title="Subject not found"
+            <Empty icon={<Layers size={20} strokeWidth={1.6} />} title="Subject not found"
               action={<Button variant="secondary" onClick={() => go("subjects")}>All subjects</Button>}>It may have been deleted.</Empty>
           ) : (
             <SubjectList subjects={all} stats={stats} today={today} onAdd={() => setSubjectForm({})} />
@@ -127,22 +127,22 @@ function SubjectList({ subjects, stats, today, onAdd }: {
     <>
       {active.length === 0 ? (
         <Card className="p-0">
-          <Empty icon={<Layers size={20} strokeWidth={1.75} />} title="No subjects yet"
-            action={<Button onClick={onAdd}><Plus size={16} strokeWidth={1.75} />Add a subject</Button>}>
+          <Empty icon={<Layers size={20} strokeWidth={1.6} />} title="No subjects yet"
+            action={<Button onClick={onAdd}><Plus size={16} strokeWidth={1.6} />Add a subject</Button>}>
             Add a subject, then split it into topics with a few study days each.
           </Empty>
         </Card>
       ) : (
-        <div className="grid gap-3 sm:grid-cols-2">
-          {active.map((s) => <SubjectCard key={s.id} subject={s} stats={stats.get(s.id) ?? []} today={today} />)}
+        <div className="grid gap-3.5 sm:grid-cols-2">
+          {active.map((s, i) => <SubjectCard key={s.id} subject={s} stats={stats.get(s.id) ?? []} today={today} delay={Math.min(i, 6) * 20} />)}
         </div>
       )}
       {archived.length > 0 && (
         <div className="mt-8">
           <button onClick={() => setShowArchived((v) => !v)}
-            className="-ml-1 inline-flex items-center gap-1 rounded-md px-1 py-0.5 text-[12px] font-medium uppercase tracking-[.06em] text-subtle transition hover:text-fg">
-            <ChevronRight size={14} strokeWidth={1.75} className={cx("transition", showArchived && "rotate-90")} />
-            Archived <span className="rounded-md bg-active px-1.5 py-px text-[11px] tracking-normal text-muted">{archived.length}</span>
+            className="-ml-1 inline-flex items-center gap-1 rounded-md px-1 py-0.5 text-[12px] font-medium uppercase tracking-[.14em] text-subtle transition hover:text-fg">
+            <ChevronRight size={14} strokeWidth={1.6} className={cx("transition", showArchived && "rotate-90")} />
+            Archived <span className="rounded-full bg-active px-1.5 py-px text-[11px] tabular-nums tracking-normal text-muted">{archived.length}</span>
           </button>
           {showArchived && (
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -155,7 +155,7 @@ function SubjectList({ subjects, stats, today, onAdd }: {
   );
 }
 
-function SubjectCard({ subject, stats, today }: { subject: Subject; stats: TopicStat[]; today: string }) {
+function SubjectCard({ subject, stats, today, delay = 0 }: { subject: Subject; stats: TopicStat[]; today: string; delay?: number }) {
   const current = stats.find((s) => s.phase === "current");
   const next = stats.find((s) => s.phase === "upcoming");
   const elapsed = stats.reduce((n, s) => n + s.elapsed, 0);
@@ -163,34 +163,31 @@ function SubjectCard({ subject, stats, today }: { subject: Subject; stats: Topic
   const total = stats.reduce((n, s) => n + s.dates.length, 0);
   const dayIdx = current ? current.dates.filter((d) => d <= today).length : 0;
   return (
-    <button onClick={() => go("subjects", String(subject.id))}
-      className={cx("group relative overflow-hidden rounded-xl border border-line bg-surface p-4 text-left shadow-[0_1px_2px_rgb(0_0_0/.04)] transition hover:border-line-strong hover:shadow-[0_6px_20px_-8px_rgb(0_0_0/.35)]",
+    <button onClick={() => go("subjects", String(subject.id))} style={{ animationDelay: `${delay}ms` }}
+      className={cx("group animate-rise rounded-[14px] bg-surface p-4 text-left shadow-card transition duration-200 ease-calm hover:bg-elevated hover:shadow-pop active:scale-[.985]",
         subject.archived && "opacity-70")}>
-      {/* soft color wash in the corner */}
-      <span aria-hidden className="pointer-events-none absolute -right-10 -top-12 h-32 w-32 rounded-full opacity-[.10] blur-2xl transition group-hover:opacity-[.16]" style={{ background: subject.color }} />
-      <div className="relative flex items-center gap-3">
+      <div className="flex items-center gap-3">
         <SubjectIcon name={subject.name} color={subject.color} />
         <div className="min-w-0 flex-1">
-          <div className="truncate text-[14px] font-semibold tracking-tight">{subject.name}</div>
-          <div className="mt-0.5 text-[12px] text-subtle">
+          <div className="truncate text-[14px] font-medium tracking-tight">{subject.name}</div>
+          <div className="mt-0.5 text-[12px] text-subtle tabular-nums">
             {plural(stats.length, "topic")}
-            {elapsed > 0 && <> · <span className="tabular-nums">{pct(score, elapsed)}%</span> on track</>}
+            {elapsed > 0 && <> · {pct(score, elapsed)}% on track</>}
           </div>
         </div>
-        <ChevronRight size={15} strokeWidth={1.75} className="shrink-0 text-subtle transition group-hover:translate-x-0.5 group-hover:text-muted" />
+        <ChevronRight size={15} strokeWidth={1.6} className="shrink-0 text-subtle transition group-hover:translate-x-0.5 group-hover:text-muted" />
       </div>
-      <div className="mt-3 h-1 overflow-hidden rounded-full bg-active">
+      <div className="mt-4 h-px overflow-hidden rounded-full bg-line-strong">
         <div className="relative h-full">
-          <div className="absolute inset-y-0 left-0 rounded-full bg-line-strong" style={{ width: `${total ? (elapsed / total) * 100 : 0}%` }} />
-          <div className="absolute inset-y-0 left-0 rounded-full" style={{ width: `${total ? (score / total) * 100 : 0}%`, background: subject.color }} />
+          <div className="absolute inset-y-0 left-0" style={{ width: `${total ? (score / total) * 100 : 0}%`, background: subject.color }} />
         </div>
       </div>
       <div className="mt-3 truncate text-[13px]">
         {current ? (
-          <><span className="text-subtle">Now:</span> <span className="font-medium text-fg">{current.topic.title}</span>
+          <><span className="text-subtle">Now</span> <span className="text-fg">{current.topic.title}</span>
             <span className="text-subtle tabular-nums"> · Day {dayIdx}/{current.dates.length}</span></>
         ) : next ? (
-          <><span className="text-subtle">Next:</span> <span className="text-muted">{next.topic.title}</span>
+          <><span className="text-subtle">Next</span> <span className="text-muted">{next.topic.title}</span>
             <span className="text-subtle"> · {shortDate(next.topic.start_date)}</span></>
         ) : <span className="text-subtle">No active topic</span>}
       </div>
@@ -198,17 +195,16 @@ function SubjectCard({ subject, stats, today }: { subject: Subject; stats: Topic
   );
 }
 
-/** Rounded tile with the subject's initial, tinted with its color (like project icons in Linear/Notion). */
+/** Round serif initial on a soft tint of the subject colour. */
 export function SubjectIcon({ name, color, size = 34 }: { name: string; color: string; size?: number }) {
   return (
     <span
       aria-hidden
-      className="grid shrink-0 place-items-center rounded-[10px] font-semibold"
+      className="grid shrink-0 place-items-center rounded-full font-display leading-none"
       style={{
-        width: size, height: size, fontSize: size * 0.42,
-        background: `color-mix(in srgb, ${color} 16%, transparent)`,
-        color: `color-mix(in srgb, ${color} 80%, var(--fg))`,
-        boxShadow: `inset 0 0 0 1px color-mix(in srgb, ${color} 22%, transparent)`,
+        width: size, height: size, fontSize: size * 0.55,
+        background: `color-mix(in srgb, ${color} 12%, transparent)`,
+        color: `color-mix(in srgb, ${color} 70%, var(--fg))`,
       }}
     >
       {name.trim().slice(0, 1).toUpperCase() || "?"}
@@ -220,9 +216,9 @@ export function SubjectIcon({ name, color, size = 34 }: { name: string; color: s
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="min-w-0 px-4 py-3">
-      <div className="text-[12px] text-subtle">{label}</div>
-      <div className="mt-0.5 truncate text-[17px] font-semibold tracking-tight tabular-nums">{value}</div>
+    <div className="min-w-0 px-4 py-4 sm:px-5">
+      <div className="text-[10.5px] uppercase tracking-[.1em] text-subtle sm:text-[11px] sm:tracking-[.14em]">{label}</div>
+      <div className="mt-1 truncate font-display text-[28px] leading-none tabular-nums">{value}</div>
     </div>
   );
 }
@@ -262,39 +258,39 @@ function SubjectDetail({ subject, stats, entries, today, onEdit, onAddTopic, onE
   return (
     <>
       <button onClick={() => go("subjects")}
-        className="-ml-1.5 mb-4 inline-flex h-7 items-center gap-1 rounded-md pl-1 pr-2 text-[13px] text-muted transition hover:bg-hover hover:text-fg">
-        <ChevronLeft size={16} strokeWidth={1.75} />Subjects
+        className="-ml-1.5 mb-5 inline-flex h-7 items-center gap-1 rounded-md pl-1 pr-2 text-[13px] text-muted transition hover:bg-hover hover:text-fg">
+        <ChevronLeft size={16} strokeWidth={1.6} />Subjects
       </button>
-      <header className="mb-6 flex flex-wrap items-start justify-between gap-3">
+      <header className="mb-8 flex animate-rise flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3.5">
-          <SubjectIcon name={subject.name} color={subject.color} size={44} />
+          <SubjectIcon name={subject.name} color={subject.color} size={48} />
           <div className="min-w-0">
             <div className="flex items-center gap-2.5">
-              <h1 className="truncate text-[22px] font-semibold tracking-tight">{subject.name}</h1>
+              <h1 className="truncate font-display text-[38px] leading-[1.05]">{subject.name}</h1>
               {subject.archived && <Badge>Archived</Badge>}
             </div>
-            <p className="mt-0.5 text-[13px] text-muted">{plural(stats.length, "topic")}{total > 0 && <> · {plural(total, "study day")}</>}
+            <p className="mt-1.5 text-[13px] text-muted tabular-nums">{plural(stats.length, "topic")}{total > 0 && <> · {plural(total, "study day")}</>}
               {subject.default_start && <> · <span className="tabular-nums">default {time12(subject.default_start)}–{time12(subject.default_end)}</span></>}</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="secondary" onClick={onEdit}><Pencil size={14} strokeWidth={1.75} />Edit</Button>
-          <Button onClick={onAddTopic}><Plus size={16} strokeWidth={1.75} />Add topic</Button>
+          <Button variant="secondary" onClick={onEdit}><Pencil size={14} strokeWidth={1.6} />Edit</Button>
+          <Button onClick={onAddTopic}><Plus size={16} strokeWidth={1.6} />Add topic</Button>
           <div ref={setMenuAnchor}>
-            <IconButton label="More" onClick={() => setMenu((m) => !m)} active={menu}><MoreHorizontal size={16} strokeWidth={1.75} /></IconButton>
+            <IconButton label="More" onClick={() => setMenu((m) => !m)} active={menu}><MoreHorizontal size={16} strokeWidth={1.6} /></IconButton>
           </div>
           <Menu anchor={menuAnchor} open={menu} onClose={() => setMenu(false)} align="end" items={[
             subject.archived
-              ? { label: "Unarchive", icon: <ArchiveRestore size={15} strokeWidth={1.75} />, onSelect: archive }
-              : { label: "Archive", icon: <Archive size={15} strokeWidth={1.75} />, onSelect: archive },
+              ? { label: "Unarchive", icon: <ArchiveRestore size={15} strokeWidth={1.6} />, onSelect: archive }
+              : { label: "Archive", icon: <Archive size={15} strokeWidth={1.6} />, onSelect: archive },
             "divider",
-            { label: "Delete subject", icon: <Trash2 size={15} strokeWidth={1.75} />, danger: true, onSelect: remove },
+            { label: "Delete subject", icon: <Trash2 size={15} strokeWidth={1.6} />, danger: true, onSelect: remove },
           ]} />
         </div>
       </header>
 
       {total > 0 && (
-        <Card className="mb-2 grid grid-cols-3 divide-x divide-line p-0">
+        <Card className="mb-2 grid animate-rise grid-cols-3 divide-x divide-line p-0">
           <Stat label="Days done" value={`${done}/${total}`} />
           <Stat label="On track" value={elapsed ? `${pct(score, elapsed)}%` : "—"} />
           <Stat label="Time logged" value={minutes ? fmtMinutes(minutes) : "—"} />
@@ -304,13 +300,13 @@ function SubjectDetail({ subject, stats, entries, today, onEdit, onAddTopic, onE
       <SectionLabel count={stats.length || undefined}>Topics</SectionLabel>
       {stats.length === 0 ? (
         <Card className="p-0">
-          <Empty icon={<NotebookPen size={20} strokeWidth={1.75} />} title="No topics yet"
-            action={<Button onClick={onAddTopic}><Plus size={16} strokeWidth={1.75} />Add topic</Button>}>
+          <Empty icon={<NotebookPen size={20} strokeWidth={1.6} />} title="No topics yet"
+            action={<Button onClick={onAddTopic}><Plus size={16} strokeWidth={1.6} />Add topic</Button>}>
             Break {subject.name} into topics, e.g. "Normalization, 4 days, 6–8 PM".
           </Empty>
         </Card>
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-3.5">
           {stats.map((s, i) => (
             <TopicCard key={s.topic.id} stat={s} subject={subject} entries={entries} today={today} last={i === stats.length - 1}
               onEdit={() => onEditTopic(s.topic)} onOpenDay={(d, e) => onOpenDay(s.topic, d, e)} />
@@ -360,7 +356,7 @@ function SearchResults({ q, subjects, topics, entries, loading, today, onOpen }:
       <SectionLabel count={results.length}>Results</SectionLabel>
       {results.length === 0 ? (
         <Card className="p-0">
-          <Empty icon={<SearchX size={20} strokeWidth={1.75} />} title={`No matches for "${q}"`}>
+          <Empty icon={<SearchX size={20} strokeWidth={1.6} />} title={`No matches for "${q}"`}>
             Search looks through the goals and notes of every study day.
           </Empty>
         </Card>
@@ -380,7 +376,7 @@ function SearchResults({ q, subjects, topics, entries, loading, today, onOpen }:
               {e.goal && <div className="mt-1.5 text-[13px] text-fg"><Highlight text={e.goal} q={q} /></div>}
               {e.notes && (
                 <div className="mt-1 flex gap-1.5 text-[13px] text-muted">
-                  <NotebookPen size={13} strokeWidth={1.75} className="mt-[3px] shrink-0 text-subtle" />
+                  <NotebookPen size={13} strokeWidth={1.6} className="mt-[3px] shrink-0 text-subtle" />
                   <span className="whitespace-pre-wrap"><Highlight text={e.notes} q={q} /></span>
                 </div>
               )}

@@ -133,38 +133,38 @@ export default function Today() {
   const sameYear = date.slice(0, 4) === now.date.slice(0, 4);
 
   return (
-    <div className="mx-auto max-w-[760px] px-4 py-6 md:px-8 md:py-10">
+    <div className="mx-auto max-w-[760px] px-5 py-8 md:px-10 md:py-12">
       {/* ── header ── */}
-      <header className="mb-8">
+      <header className="mb-10 animate-rise">
         <div className="flex items-center justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-1.5 text-[12.5px] font-medium">
+          <div className="flex min-w-0 items-center gap-1.5 text-[11px] font-medium uppercase tracking-[.14em]">
             <span className={isToday ? "text-accent" : "text-muted"}>{relDayCap(date, now.date)}</span>
             <span className="text-subtle">·</span>
             <span className="text-muted">{WEEKDAYS[weekday(date)]}</span>
             {!isToday && (
-              <button onClick={() => setDate(now.date)} className="ml-1.5 rounded px-1 text-accent transition hover:bg-accent/10">
+              <button onClick={() => setDate(now.date)} className="ml-1.5 rounded px-1 normal-case tracking-normal text-accent transition hover:bg-accent/10">
                 Back to today
               </button>
             )}
           </div>
-          <div className="flex shrink-0 items-center rounded-lg border border-line bg-surface shadow-[0_1px_2px_rgb(0_0_0/.04)]">
+          <div className="flex shrink-0 items-center rounded-[10px] bg-surface shadow-card">
             <IconButton label="Previous day (←)" onClick={() => setDate(addDays(date, -1))} className="rounded-r-none">
-              <ChevronLeft size={16} strokeWidth={1.75} />
+              <ChevronLeft size={16} strokeWidth={1.6} />
             </IconButton>
             <button ref={setPickBtn} type="button" onClick={() => setPickOpen((o) => !o)} aria-label="Pick a date" title="Pick a date"
-              className={cx("grid h-8 w-8 place-items-center border-x border-line text-muted transition hover:bg-hover hover:text-fg", pickOpen && "bg-hover text-fg")}>
-              <CalendarDays size={15} strokeWidth={1.75} />
+              className={cx("grid h-8 w-8 place-items-center text-muted transition hover:bg-hover hover:text-fg", pickOpen && "bg-hover text-fg")}>
+              <CalendarDays size={15} strokeWidth={1.6} />
             </button>
             <DatePopover anchor={pickBtn} open={pickOpen} onClose={() => setPickOpen(false)} value={date} today={now.date} align="end" onPick={setDate} />
             <IconButton label="Next day (→)" onClick={() => setDate(addDays(date, 1))} className="rounded-l-none">
-              <ChevronRight size={16} strokeWidth={1.75} />
+              <ChevronRight size={16} strokeWidth={1.6} />
             </IconButton>
           </div>
         </div>
-        <h1 className="mt-2 text-[28px] font-semibold leading-tight tracking-[-0.02em]">
+        <h1 className="mt-3 font-display text-[44px] leading-[1.04] text-fg md:text-[48px]">
           {dayMonthLong(date)}{!sameYear && <span className="text-subtle"> {date.slice(0, 4)}</span>}
         </h1>
-        <div className="mt-2.5 flex h-5 items-center gap-3">
+        <div className="mt-3 flex h-5 items-center gap-3">
           {fresh ? (
             total > 0 ? (
               <DayProgress done={doneCount} total={total}
@@ -175,15 +175,15 @@ export default function Today() {
       </header>
 
       {error && !data && (
-        <Empty icon={<AlertTriangle size={20} strokeWidth={1.75} />} title="Couldn't load this day"
+        <Empty icon={<AlertTriangle size={20} strokeWidth={1.6} />} title="Couldn't load this day"
           action={<Button variant="secondary" onClick={() => invalidate()}>Try again</Button>}>{error.message}</Empty>
       )}
       {!data && !error && <Skeleton />}
 
       {fresh && nothing && (
-        <Card className="p-0">
-          <Empty icon={<CalendarPlus size={20} strokeWidth={1.75} />} title={isToday ? "Nothing planned for today" : "Nothing planned for this day"}
-            action={<Button variant="secondary" onClick={() => go("calendar", date)}><CalendarDays size={15} strokeWidth={1.75} />Open calendar</Button>}>
+        <Card className="animate-rise p-0">
+          <Empty icon={<CalendarPlus size={20} strokeWidth={1.6} />} title={isToday ? "Nothing planned for today" : "Nothing planned for this day"}
+            action={<Button variant="secondary" onClick={() => go("calendar", date)}><CalendarDays size={15} strokeWidth={1.6} />Open calendar</Button>}>
             No study, prep or carried-over work. Plan topics on the calendar and they'll show up here.
           </Empty>
         </Card>
@@ -195,18 +195,18 @@ export default function Today() {
             action={
               <button onClick={() => go("calendar", date)}
                 className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[12px] text-subtle transition hover:bg-hover hover:text-fg">
-                Open in calendar<ArrowUpRight size={13} strokeWidth={1.75} />
+                Open in calendar<ArrowUpRight size={13} strokeWidth={1.6} />
               </button>
             }>
             Study
           </SectionLabel>
           {tasks.length === 0 ? (
-            <Card className="flex flex-wrap items-center justify-between gap-2 px-4 py-3.5">
+            <Card className="flex animate-rise flex-wrap items-center justify-between gap-2 px-5 py-4" style={{ animationDelay: "40ms" }}>
               <span className="text-[13px] text-muted">No study planned {isToday ? "today" : "this day"}.</span>
               <Button size="sm" variant="ghost" onClick={() => go("calendar", date)}>Plan on calendar</Button>
             </Card>
           ) : (
-            <Card className="divide-y divide-line overflow-hidden p-0">
+            <Card className="animate-rise divide-y divide-line overflow-hidden p-0" style={{ animationDelay: "40ms" }}>
               {tasks.map((t) => {
                 const k = entryKey(t.topic_id, t.date);
                 return (
@@ -222,15 +222,15 @@ export default function Today() {
           {prep.length > 0 && (
             <>
               <SectionLabel count={prep.length}>Prep for upcoming</SectionLabel>
-              <Card className="divide-y divide-line overflow-hidden p-0">
+              <Card className="animate-rise divide-y divide-line overflow-hidden p-0" style={{ animationDelay: "80ms" }}>
                 {prep.map((p) => <PrepRow key={`${p.event_id}|${p.occurrence}`} item={p} onToggle={() => togglePrep(p)} />)}
               </Card>
             </>
           )}
 
           {allDone && (
-            <div className="mt-4 flex items-center justify-center gap-2 text-[13px] text-muted">
-              <CircleCheck size={15} strokeWidth={1.75} className="text-success" />
+            <div className="mt-6 flex items-center justify-center gap-2 text-[13px] text-muted">
+              <CircleCheck size={15} strokeWidth={1.6} className="text-success" />
               Everything for {isToday ? "today" : "this day"} is done.
             </div>
           )}
@@ -238,10 +238,10 @@ export default function Today() {
           {extras.length > 0 && (
             <>
               <SectionLabel count={extraOpen || undefined}>Carried over</SectionLabel>
-              <p className="-mt-1 mb-2.5 px-0.5 text-[12.5px] text-subtle">
+              <p className="-mt-1 mb-3 px-0.5 text-[12.5px] text-subtle">
                 Unfinished work from the last two weeks. Clearing it doesn't change a topic's schedule.
               </p>
-              <Card className="divide-y divide-line overflow-hidden p-0">
+              <Card className="animate-rise divide-y divide-line overflow-hidden p-0" style={{ animationDelay: "120ms" }}>
                 {extras.map(({ item, how }) => (
                   <ExtraRow key={entryKey(item.topic_id, item.date)} item={item} viewDate={date} resolved={how}
                     onDone={() => resolveExtra(item, "done")}
@@ -264,11 +264,11 @@ export default function Today() {
 function Skeleton() {
   return (
     <div aria-busy className="animate-pulse">
-      <div className="mb-2 h-3 w-16 rounded bg-active" />
+      <div className="mb-3 h-3 w-16 rounded bg-active" />
       <Card className="divide-y divide-line p-0">
         {[0, 1, 2].map((i) => (
-          <div key={i} className="flex gap-3 px-4 py-3.5">
-            <div className="h-5 w-5 rounded-[6px] bg-active" />
+          <div key={i} className="flex gap-3 px-5 py-4">
+            <div className="h-5 w-5 rounded-full bg-active" />
             <div className="flex-1 space-y-2">
               <div className={cx("h-3.5 rounded bg-active", i === 1 ? "w-1/2" : "w-2/3")} />
               <div className="h-3 w-1/3 rounded bg-active/70" />
