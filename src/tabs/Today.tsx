@@ -1,0 +1,281 @@
+import { useEffect, useMemo, useState } from "react";
+import { AlertTriangle, ArrowUpRight, CalendarDays, CalendarPlus, ChevronLeft, ChevronRight, CircleCheck } from "lucide-react";
+import type { DayEntryFields, ExtraItem, PrepItem, TaskItem, TodayResponse } from "../../shared/types";
+import { addDays, nowIn, toMinutes, weekday } from "../../shared/dates";
+import { invalidate, mutate, useApi } from "../api";
+import { go, useMe, useRoute } from "../App";
+import { Button, Card, DatePopover, Empty, IconButton, SectionLabel, Spinner, cx, useToast } from "../ui";
+import { DayProgress, ExtraRow, PrepRow, Resolution, TaskRow } from "../today/cards";
+import { EntryEditor, EntryTarget } from "../today/EntryEditor";
+import { WEEKDAYS, dayMonthLong, entryKey, fmtMinutes, isDate, relDayCap, slotMinutes } from "../today/format";
+
+/** Ticks every 30 s so "Now / Next" and the default date stay current. */
+function useNow(tz: string) {
+  const [now, setNow] = useState(() => nowIn(tz));
+  useEffect(() => {
+    setNow(nowIn(tz));
+    const id = setInterval(() => setNow(nowIn(tz)), 30_000);
+    return () => clearInterval(id);
+  }, [tz]);
+  return now;
+}
+
+export default function Today() {
+  const { me } = useMe();
+  const toast = useToast();
+  const now = useNow(me.settings.tz);
+  const { param } = useRoute();
+  const date = isDate(param) ? param : now.date;
+  const isToday = date === now.date;
+
+  const { data, error, setData } = useApi<TodayResponse>(`/today?date=${date}`);
+  const fresh = data && data.date === date ? data : undefined;
+  const [pickBtn, setPickBtn] = useState<HTMLButtonElement | null>(null);
+  const [pickOpen, setPickOpen] = useState(false);
+  const [editing, setEditing] = useState<EntryTarget | null>(null);
+  // Extras resolved while viewing this day stay visible (struck through) with an Undo.
+  const [resolved, setResolved] = useState<{ date: string; map: Record<string, { item: ExtraItem; how: Resolution }> }>({ date, map: {} });
+  const resolvedMap = resolved.date === date ? resolved.map : {};
+
+  const setDate = (d: string) => go("today", d === now.date ? undefined : d);
+
+  // ← / → move a day, T jumps back to today (ignored while typing or when a dialog is open).
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      if (e.metaKey || e.ctrlKey || e.altKey || t.closest("input,textarea,select,[contenteditable],[role=dialog],[role=menu],[role=listbox]")) return;
+      if (document.querySelector("[role=dialog]")) return;
+      if (e.key === "ArrowLeft") setDate(addDays(date, -1));
+      else if (e.key === "ArrowRight") setDate(addDays(date, 1));
+      else if (e.key.toLowerCase() === "t" && !isToday) setDate(now.date);
+      else return;
+      e.preventDefault();
+    };
+    window.addEventListener("keydown", h);
+    return () => window.removeEventListener("keydown", h);
+  });
+
+  /* ── mutations (optimistic) ── */
+  const fail = (e: unknown) => { toast((e as Error)?.message || "Something went wrong", "err"); invalidate(); };
+
+  const updateEntry = (topic_id: number, d: string, fields: Partial<DayEntryFields>) => {
+    const patch = <T extends TaskItem>(t: T): T =>
+      t.topic_id === topic_id && t.date === d ? { ...t, entry: { ...t.entry, ...fields } } : t;
+    setData((prev) => prev && { ...prev, tasks: prev.tasks.map(patch), extras: prev.extras.map(patch) });
+    return mutate(`/entries/${topic_id}/${d}`, "PUT", fields).catch(fail);
+  };
+
+  const togglePrep = (p: PrepItem) => {
+    const done = !p.done;
+    setData((prev) => prev && {
+      ...prev,
+      prep: prev.prep.map((x) => (x.event_id === p.event_id && x.occurrence === p.occurrence ? { ...x, done } : x)),
+    });
+    mutate(`/events/${p.event_id}/check/${p.occurrence}`, "PUT", { done }).catch(fail);
+  };
+
+  const resolveExtra = (item: ExtraItem, how: Resolution) => {
+    const k = entryKey(item.topic_id, item.date);
+    setResolved({ date, map: { ...resolvedMap, [k]: { item, how } } });
+    const body: Partial<DayEntryFields> = how === "done" ? { carry: "done" } : how === "dismissed" ? { carry: "dismissed" } : { status: "done" };
+    mutate(`/entries/${item.topic_id}/${item.date}`, "PUT", body).catch((e) => {
+      const { [k]: _, ...rest } = resolvedMap;
+      setResolved({ date, map: rest });
+      fail(e);
+    });
+  };
+
+  const undoExtra = (item: ExtraItem) => {
+    const k = entryKey(item.topic_id, item.date);
+    const how = resolvedMap[k]?.how;
+    const { [k]: _, ...rest } = resolvedMap;
+    setResolved({ date, map: rest });
+    const body: Partial<DayEntryFields> = how === "daydone" ? { status: item.entry.status, carry: "open" } : { carry: "open" };
+    mutate(`/entries/${item.topic_id}/${item.date}`, "PUT", body).catch(fail);
+  };
+
+  /* ── derived ── */
+  const tasks = fresh?.tasks ?? [];
+  const prep = fresh?.prep ?? [];
+  const total = tasks.length + prep.length;
+  const doneCount = tasks.filter((t) => t.entry.status === "done").length + prep.filter((p) => p.done).length;
+  const planned = tasks.reduce((n, t) => n + slotMinutes(t.start_time, t.end_time), 0);
+
+  const { nowKey, nextKey } = useMemo(() => {
+    if (!isToday) return { nowKey: null, nextKey: null };
+    const open = tasks.filter((t) => t.entry.status !== "done" && t.entry.status !== "skipped" && t.start_time);
+    const cur = open.find((t) => {
+      const s = toMinutes(t.start_time!);
+      const e = t.end_time ? toMinutes(t.end_time) : s + 60;
+      return s <= now.minutes && now.minutes < (e > s ? e : e + 1440);
+    });
+    const nxt = open.filter((t) => t !== cur && toMinutes(t.start_time!) > now.minutes)
+      .sort((a, b) => a.start_time!.localeCompare(b.start_time!))[0];
+    return { nowKey: cur ? entryKey(cur.topic_id, cur.date) : null, nextKey: nxt ? entryKey(nxt.topic_id, nxt.date) : null };
+  }, [tasks, isToday, now.minutes]);
+
+  // Extras: open ones from the server + ones resolved here (kept visible), newest first.
+  const extras = useMemo(() => {
+    const all: { item: ExtraItem; how?: Resolution }[] = [];
+    const seen = new Set<string>();
+    for (const it of fresh?.extras ?? []) {
+      const k = entryKey(it.topic_id, it.date);
+      seen.add(k);
+      all.push({ item: it, how: resolvedMap[k]?.how });
+    }
+    for (const [k, v] of Object.entries(resolvedMap)) if (!seen.has(k)) all.push(v);
+    return all.sort((a, b) => b.item.date.localeCompare(a.item.date) || (a.item.start_time ?? "99").localeCompare(b.item.start_time ?? "99"));
+  }, [fresh, resolvedMap]);
+  const nothing = tasks.length === 0 && prep.length === 0 && extras.length === 0;
+  const extraOpen = extras.filter((x) => !x.how).length;
+  const allDone = total > 0 && doneCount === total;
+
+  const sameYear = date.slice(0, 4) === now.date.slice(0, 4);
+
+  return (
+    <div className="mx-auto max-w-[760px] px-4 py-6 md:px-8 md:py-10">
+      {/* ── header ── */}
+      <header className="mb-8">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-1.5 text-[12.5px] font-medium">
+            <span className={isToday ? "text-accent" : "text-muted"}>{relDayCap(date, now.date)}</span>
+            <span className="text-subtle">·</span>
+            <span className="text-muted">{WEEKDAYS[weekday(date)]}</span>
+            {!isToday && (
+              <button onClick={() => setDate(now.date)} className="ml-1.5 rounded px-1 text-accent transition hover:bg-accent/10">
+                Back to today
+              </button>
+            )}
+          </div>
+          <div className="flex shrink-0 items-center rounded-lg border border-line bg-surface shadow-[0_1px_2px_rgb(0_0_0/.04)]">
+            <IconButton label="Previous day (←)" onClick={() => setDate(addDays(date, -1))} className="rounded-r-none">
+              <ChevronLeft size={16} strokeWidth={1.75} />
+            </IconButton>
+            <button ref={setPickBtn} type="button" onClick={() => setPickOpen((o) => !o)} aria-label="Pick a date" title="Pick a date"
+              className={cx("grid h-8 w-8 place-items-center border-x border-line text-muted transition hover:bg-hover hover:text-fg", pickOpen && "bg-hover text-fg")}>
+              <CalendarDays size={15} strokeWidth={1.75} />
+            </button>
+            <DatePopover anchor={pickBtn} open={pickOpen} onClose={() => setPickOpen(false)} value={date} today={now.date} align="end" onPick={setDate} />
+            <IconButton label="Next day (→)" onClick={() => setDate(addDays(date, 1))} className="rounded-l-none">
+              <ChevronRight size={16} strokeWidth={1.75} />
+            </IconButton>
+          </div>
+        </div>
+        <h1 className="mt-2 text-[28px] font-semibold leading-tight tracking-[-0.02em]">
+          {dayMonthLong(date)}{!sameYear && <span className="text-subtle"> {date.slice(0, 4)}</span>}
+        </h1>
+        <div className="mt-2.5 flex h-5 items-center gap-3">
+          {fresh ? (
+            total > 0 ? (
+              <DayProgress done={doneCount} total={total}
+                extra={planned > 0 && <span className="text-subtle">· {fmtMinutes(planned)} planned</span>} />
+            ) : <span className="text-[13px] text-subtle">Nothing scheduled</span>
+          ) : data ? <Spinner size={14} /> : null}
+        </div>
+      </header>
+
+      {error && !data && (
+        <Empty icon={<AlertTriangle size={20} strokeWidth={1.75} />} title="Couldn't load this day"
+          action={<Button variant="secondary" onClick={() => invalidate()}>Try again</Button>}>{error.message}</Empty>
+      )}
+      {!data && !error && <Skeleton />}
+
+      {fresh && nothing && (
+        <Card className="p-0">
+          <Empty icon={<CalendarPlus size={20} strokeWidth={1.75} />} title={isToday ? "Nothing planned for today" : "Nothing planned for this day"}
+            action={<Button variant="secondary" onClick={() => go("calendar", date)}><CalendarDays size={15} strokeWidth={1.75} />Open calendar</Button>}>
+            No study, prep or carried-over work. Plan topics on the calendar and they'll show up here.
+          </Empty>
+        </Card>
+      )}
+
+      {fresh && !nothing && (
+        <div>
+          <SectionLabel count={tasks.length || undefined}
+            action={
+              <button onClick={() => go("calendar", date)}
+                className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[12px] text-subtle transition hover:bg-hover hover:text-fg">
+                Open in calendar<ArrowUpRight size={13} strokeWidth={1.75} />
+              </button>
+            }>
+            Study
+          </SectionLabel>
+          {tasks.length === 0 ? (
+            <Card className="flex flex-wrap items-center justify-between gap-2 px-4 py-3.5">
+              <span className="text-[13px] text-muted">No study planned {isToday ? "today" : "this day"}.</span>
+              <Button size="sm" variant="ghost" onClick={() => go("calendar", date)}>Plan on calendar</Button>
+            </Card>
+          ) : (
+            <Card className="divide-y divide-line overflow-hidden p-0">
+              {tasks.map((t) => {
+                const k = entryKey(t.topic_id, t.date);
+                return (
+                  <TaskRow key={k} task={t}
+                    highlight={k === nowKey ? "now" : k === nextKey ? "next" : undefined}
+                    onUpdate={(f) => updateEntry(t.topic_id, t.date, f)}
+                    onOpen={() => setEditing({ topic_id: t.topic_id, date: t.date, entry: t.entry })} />
+                );
+              })}
+            </Card>
+          )}
+
+          {prep.length > 0 && (
+            <>
+              <SectionLabel count={prep.length}>Prep for upcoming</SectionLabel>
+              <Card className="divide-y divide-line overflow-hidden p-0">
+                {prep.map((p) => <PrepRow key={`${p.event_id}|${p.occurrence}`} item={p} onToggle={() => togglePrep(p)} />)}
+              </Card>
+            </>
+          )}
+
+          {allDone && (
+            <div className="mt-4 flex items-center justify-center gap-2 text-[13px] text-muted">
+              <CircleCheck size={15} strokeWidth={1.75} className="text-success" />
+              Everything for {isToday ? "today" : "this day"} is done.
+            </div>
+          )}
+
+          {extras.length > 0 && (
+            <>
+              <SectionLabel count={extraOpen || undefined}>Carried over</SectionLabel>
+              <p className="-mt-1 mb-2.5 px-0.5 text-[12.5px] text-subtle">
+                Unfinished work from the last two weeks. Clearing it doesn't change a topic's schedule.
+              </p>
+              <Card className="divide-y divide-line overflow-hidden p-0">
+                {extras.map(({ item, how }) => (
+                  <ExtraRow key={entryKey(item.topic_id, item.date)} item={item} viewDate={date} resolved={how}
+                    onDone={() => resolveExtra(item, "done")}
+                    onDismiss={() => resolveExtra(item, "dismissed")}
+                    onDayDone={() => resolveExtra(item, "daydone")}
+                    onUndo={() => undoExtra(item)}
+                    onOpen={() => setEditing({ topic_id: item.topic_id, date: item.date, entry: item.entry })} />
+                ))}
+              </Card>
+            </>
+          )}
+        </div>
+      )}
+
+      <EntryEditor target={editing} onClose={() => setEditing(null)} />
+    </div>
+  );
+}
+
+function Skeleton() {
+  return (
+    <div aria-busy className="animate-pulse">
+      <div className="mb-2 h-3 w-16 rounded bg-active" />
+      <Card className="divide-y divide-line p-0">
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="flex gap-3 px-4 py-3.5">
+            <div className="h-5 w-5 rounded-[6px] bg-active" />
+            <div className="flex-1 space-y-2">
+              <div className={cx("h-3.5 rounded bg-active", i === 1 ? "w-1/2" : "w-2/3")} />
+              <div className="h-3 w-1/3 rounded bg-active/70" />
+            </div>
+          </div>
+        ))}
+      </Card>
+    </div>
+  );
+}
