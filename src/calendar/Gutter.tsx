@@ -63,13 +63,13 @@ export const DateGutter = memo(function DateGutter({ rows, from, today, events, 
                         <div className="flex w-[30px] shrink-0 flex-col items-center gap-0.5">
               <span className={cx(
                 "text-[10px] font-medium uppercase leading-none tracking-[.1em]",
-                monthStart ? "font-semibold text-fg" : isToday ? "text-accent" : "text-subtle",
+                monthStart ? "font-semibold text-fg" : isToday ? "text-fg" : "text-subtle",
               )}>
                 {monthStart ? fmtMonthShort(d) : WEEKDAY_SHORT[wd]}
               </span>
               <span className={cx(
                 "relative grid h-6 min-w-6 place-items-center rounded-full px-1 text-[13px] font-medium leading-none tabular-nums",
-                isToday ? "text-accent shadow-[inset_0_0_0_1.5px_var(--accent)]" : past ? "text-subtle" : "text-fg",
+                isToday ? "bg-ink font-semibold text-ink-fg" : past ? "text-subtle" : "text-fg",
               )}>
                 {parse(d).getUTCDate()}
               </span>

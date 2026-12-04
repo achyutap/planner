@@ -31,8 +31,16 @@ export default function Settings() {
       <ScheduleCard s={s} save={save} />
 
       <SectionLabel>Appearance</SectionLabel>
-      <Card className="p-0">
-        <SettingRow title="Theme" description="System follows your device's light or dark setting." stack>
+      <Card className="divide-y divide-line p-0">
+        <SettingRow title="Style" description="Monochrome Pro is crisp black and white. Satin Slate is soft matte slate." stack>
+          <div className="w-full sm:w-[264px]">
+            <Segmented value={s.style} onChange={(style) => save({ style })} options={[
+              { value: "mono", label: "Monochrome" },
+              { value: "satin", label: "Satin Slate" },
+            ]} />
+          </div>
+        </SettingRow>
+        <SettingRow title="Mode" description="System follows your device's light or dark setting." stack>
           <div className="w-full sm:w-[264px]">
             <Segmented value={s.theme} onChange={(theme) => save({ theme })} options={[
               { value: "light", label: "Light", icon: <Sun size={14} strokeWidth={1.75} /> },

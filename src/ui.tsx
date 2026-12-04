@@ -270,7 +270,7 @@ export function MonthGrid({ value, onPick, min, max, rangeStart, today = localTo
                 onClick={() => onPick(d)} onMouseEnter={() => setHover(d)}
                 className={cx(
                   "relative mx-auto grid h-8 w-8 place-items-center rounded-lg text-[12.5px] tabular-nums transition",
-                  sel || isEnd ? "bg-accent font-semibold text-white shadow-[0_1px_2px_rgb(0_0_0/.2)]"
+                  sel || isEnd ? "bg-ink font-semibold text-ink-fg shadow-[0_1px_2px_rgb(0_0_0/.2)]"
                     : isStart ? "font-semibold text-accent"
                       : enabled ? cx("hover:bg-hover", inMonth ? "text-fg" : "text-subtle/70") : "cursor-not-allowed text-subtle/30",
                 )}
@@ -612,7 +612,7 @@ export function Check({ checked, onChange, color = "var(--accent)", partial, siz
       }}
     >
       {checked
-        ? <CheckIcon size={size - 7} strokeWidth={3} className="text-white" />
+        ? <CheckIcon size={size - 7} strokeWidth={3} className="text-app" />
         : <CheckIcon size={size - 7} strokeWidth={3} className="opacity-0 transition group-hover:opacity-40" style={{ color }} />}
     </button>
   );

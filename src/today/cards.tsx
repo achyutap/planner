@@ -55,7 +55,7 @@ function Goal({ text, isDefault, struck }: { text: string; isDefault: boolean; s
   if (!text) return null;
   return (
     <p className={cx("mt-2 whitespace-pre-wrap text-[13px] leading-relaxed", isDefault ? "text-subtle" : "text-muted", struck && "line-through decoration-line-strong")}>
-      {isDefault && <span className="mr-1.5 font-display text-[13px] italic text-subtle">default ·</span>}
+      {isDefault && <span className="mr-1.5 text-subtle">Default ·</span>}
       {text}
     </p>
   );

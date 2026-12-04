@@ -88,6 +88,7 @@ export interface Settings {
   nagAfterMinutes: number; // default 10
   notify: NotifyToggles;   // all default true
   theme: "dark" | "light" | "system"; // default "dark"
+  style: "mono" | "satin";  // visual style, default "mono"
 }
 
 export interface Subject {
@@ -239,18 +240,19 @@ export const DEFAULT_SETTINGS: Settings = {
   nagAfterMinutes: 10,
   notify: { master: true, digest: true, preTask: true, nag: true, checkin: true, events: true },
   theme: "dark",
+  style: "mono",
 };
 
 /** Refined, slightly desaturated palette that reads well on dark and light surfaces. */
 export const SUBJECT_COLORS = [
-  "#8a95c9", // dusk
-  "#c4868e", // rose clay
-  "#6f9e93", // sage teal
-  "#c39a52", // ochre
-  "#9b86b8", // heather
-  "#c27a5e", // terracotta
-  "#7f9b6e", // moss
-  "#6e93b3", // slate
-  "#b8936f", // sand
-  "#8f8b84", // stone
+  "#8b9cf4", // periwinkle
+  "#e98aa6", // rose
+  "#4fc1a6", // teal
+  "#e6b25c", // amber
+  "#b391f2", // violet
+  "#ef8b6e", // coral
+  "#79c27e", // green
+  "#62b3e8", // sky
+  "#d5a27a", // tan
+  "#9aa3b5", // slate
 ];

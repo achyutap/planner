@@ -1,19 +1,19 @@
 @import "@fontsource-variable/geist";
-@import "@fontsource/instrument-serif/400.css";
-@import "@fontsource/instrument-serif/400-italic.css";
+@import "@fontsource-variable/inter-tight";
+@import "@fontsource-variable/manrope";
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * Design tokens — "Paper & Graphite" (see DESIGN.md).
- * Warm paper in light, warm graphite in dark. Ink (near-black / bone) carries primary actions;
- * one muted clay accent marks focus, "today" and selection. No neon, no blue-violet.
- * Use the semantic classes (bg-app, bg-surface, border-line, text-fg, bg-ink, text-accent ...), never raw palette colors.
+ * Two visual styles, each with light + dark (see DESIGN.md):
+ *   data-style="mono"  — Monochrome Pro: pure black/white, flat hairline cards, Inter Tight headings, no accent colour.
+ *   data-style="satin" — Satin Slate: matte cool slate, soft raised cards, Manrope headings, quiet periwinkle accent.
+ * Always use the semantic classes (bg-app, bg-surface, border-line, text-fg, bg-ink, text-accent, shadow-card ...).
  */
 @theme {
   --font-sans: "Geist Variable", "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Instrument Serif", ui-serif, Georgia, "Times New Roman", serif;
+  --font-display: var(--display-font);
 
   --color-app: var(--app);
   --color-surface: var(--surface);
@@ -43,71 +43,127 @@
   --ease-calm: cubic-bezier(.22, .8, .24, 1);
 }
 
+/* ── Monochrome Pro (default) ── */
 :root {
   color-scheme: light;
-  --app: #f4f2ec;          /* paper */
-  --surface: #fbfaf6;      /* card stock */
-  --elevated: #fffefb;     /* popovers, modals */
-  --sunken: #ece9e1;       /* wells */
-  --line: rgb(58 46 30 / .09);
-  --line-strong: rgb(58 46 30 / .16);
-  --hover: rgb(58 46 30 / .04);
-  --active: rgb(58 46 30 / .07);
-  --fg: #1d1b17;           /* ink */
-  --muted: #69635a;
-  --subtle: #a29b90;
-  --ink: #23211d;
-  --ink-hover: #3a3731;
-  --ink-fg: #f7f5ef;
-  --accent: #a8603f;       /* clay */
-  --accent-hover: #934f31;
-  --accent-fg: #fffaf5;
-  --success: #5b7f5c;      /* sage */
-  --warning: #a97a2c;      /* ochre */
-  --danger: #b14a3e;       /* brick */
-  --sh-card: 0 1px 0 rgb(255 255 255 / .7) inset, 0 1px 2px rgb(58 46 30 / .05), 0 0 0 1px var(--line);
-  --sh-pop: 0 0 0 1px var(--line), 0 12px 32px -8px rgb(58 46 30 / .18), 0 2px 6px -2px rgb(58 46 30 / .08);
-  --sh-modal: 0 0 0 1px var(--line), 0 32px 80px -16px rgb(40 30 18 / .32);
+  --display-font: "Inter Tight Variable", "Inter Tight", var(--font-sans);
+  --display-weight: 650;
+  --display-track: -0.045em;
+  --app: #ffffff;
+  --surface: #ffffff;
+  --elevated: #ffffff;
+  --sunken: #f4f4f5;
+  --line: #ececef;
+  --line-strong: #dcdce0;
+  --hover: rgb(0 0 0 / .04);
+  --active: rgb(0 0 0 / .065);
+  --fg: #09090b;
+  --muted: #52525b;
+  --subtle: #a1a1aa;
+  --ink: #09090b;
+  --ink-hover: #27272a;
+  --ink-fg: #ffffff;
+  --accent: #09090b;
+  --accent-hover: #27272a;
+  --accent-fg: #ffffff;
+  --success: #16a34a;
+  --warning: #d97706;
+  --danger: #dc2626;
+  --sh-card: 0 0 0 1px var(--line);
+  --sh-pop: 0 0 0 1px var(--line-strong), 0 12px 32px -8px rgb(0 0 0 / .14), 0 2px 6px -2px rgb(0 0 0 / .06);
+  --sh-modal: 0 0 0 1px var(--line), 0 32px 80px -16px rgb(0 0 0 / .25);
 }
-
 .dark {
   color-scheme: dark;
-  --app: #131210;          /* graphite */
-  --surface: #1a1917;
-  --elevated: #21201d;
-  --sunken: #0f0e0d;
-  --line: rgb(255 244 228 / .075);
-  --line-strong: rgb(255 244 228 / .13);
-  --hover: rgb(255 244 228 / .04);
-  --active: rgb(255 244 228 / .07);
-  --fg: #ece8e0;           /* bone */
-  --muted: #a7a095;
-  --subtle: #6f6a62;
-  --ink: #ece8e0;
+  --app: #09090b;
+  --surface: #111113;
+  --elevated: #18181b;
+  --sunken: #0c0c0e;
+  --line: #1f1f23;
+  --line-strong: #2c2c32;
+  --hover: rgb(255 255 255 / .045);
+  --active: rgb(255 255 255 / .075);
+  --fg: #fafafa;
+  --muted: #a1a1aa;
+  --subtle: #63636b;
+  --ink: #fafafa;
+  --ink-hover: #e4e4e7;
+  --ink-fg: #09090b;
+  --accent: #fafafa;
+  --accent-hover: #e4e4e7;
+  --accent-fg: #09090b;
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --danger: #f87171;
+  --sh-pop: 0 0 0 1px var(--line-strong), 0 16px 40px -8px rgb(0 0 0 / .7);
+  --sh-modal: 0 0 0 1px var(--line-strong), 0 40px 100px -20px rgb(0 0 0 / .8);
+}
+
+/* ── Satin Slate ── */
+[data-style="satin"] {
+  --display-font: "Manrope Variable", "Manrope", var(--font-sans);
+  --display-weight: 700;
+  --display-track: -0.035em;
+  --app: #eceef2;
+  --surface: #f7f8fa;
+  --elevated: #ffffff;
+  --sunken: #e3e6eb;
+  --line: #dde0e6;
+  --line-strong: #cdd1d9;
+  --hover: rgb(15 20 30 / .04);
+  --active: rgb(15 20 30 / .07);
+  --fg: #14171d;
+  --muted: #545b69;
+  --subtle: #9aa0ac;
+  --ink: #14171d;
+  --ink-hover: #2a2f38;
+  --ink-fg: #ffffff;
+  --accent: #4b5fc9;
+  --accent-hover: #3f51b0;
+  --accent-fg: #ffffff;
+  --success: #16907a;
+  --warning: #a66a0f;
+  --danger: #c2414f;
+  --sh-card: 0 1px 0 #fff inset, 0 1px 2px rgb(15 20 30 / .05), 0 10px 24px -14px rgb(15 20 30 / .18);
+  --sh-pop: 0 0 0 1px var(--line), 0 14px 36px -10px rgb(15 20 30 / .22), 0 2px 6px -2px rgb(15 20 30 / .08);
+  --sh-modal: 0 0 0 1px var(--line), 0 32px 80px -16px rgb(15 20 30 / .32);
+}
+[data-style="satin"].dark {
+  --app: #0f1115;
+  --surface: #161920;
+  --elevated: #1d2129;
+  --sunken: #0c0e12;
+  --line: #232731;
+  --line-strong: #2e3340;
+  --hover: rgb(255 255 255 / .04);
+  --active: rgb(255 255 255 / .07);
+  --fg: #e9ecf2;
+  --muted: #9aa1b1;
+  --subtle: #5f6677;
+  --ink: #e9ecf2;
   --ink-hover: #ffffff;
-  --ink-fg: #171614;
-  --accent: #d0906c;       /* clay, lifted for dark */
-  --accent-hover: #dca07e;
-  --accent-fg: #1a1512;
-  --success: #8fb08a;
-  --warning: #d4aa62;
-  --danger: #e07b6e;
-  --sh-card: 0 1px 0 rgb(255 244 228 / .03) inset, 0 0 0 1px var(--line);
+  --ink-fg: #0f1115;
+  --accent: #8fa3f0;
+  --accent-hover: #a3b4f4;
+  --accent-fg: #0f1115;
+  --success: #5fc9b0;
+  --warning: #e3b66b;
+  --danger: #e58e98;
+  --sh-card: 0 1px 0 rgb(255 255 255 / .04) inset, 0 1px 2px rgb(0 0 0 / .14), 0 8px 24px -12px rgb(0 0 0 / .3);
   --sh-pop: 0 0 0 1px var(--line-strong), 0 16px 40px -8px rgb(0 0 0 / .6);
-  --sh-modal: 0 0 0 1px var(--line-strong), 0 40px 100px -20px rgb(0 0 0 / .75);
+  --sh-modal: 0 0 0 1px var(--line-strong), 0 40px 100px -20px rgb(0 0 0 / .7);
 }
 
 html, body, #root { height: 100%; }
 body {
   @apply bg-app text-fg antialiased;
   font-size: 14px;
-  font-feature-settings: "ss01", "ss02";
-  letter-spacing: -0.003em;
+  letter-spacing: -0.006em;
   -webkit-tap-highlight-color: transparent;
 }
 h1, h2, h3 { letter-spacing: -0.015em; }
-/* Display serif: page titles, big dates, empty-state headlines. */
-.font-display { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.01em; font-feature-settings: normal; }
+/* Display face: page titles, big dates, stat numbers, modal titles. */
+.font-display { font-family: var(--display-font); font-weight: var(--display-weight); letter-spacing: var(--display-track); }
 
 /* Native controls follow the theme (fixes white-on-white <option> lists in dark mode). */
 select option { background: var(--elevated); color: var(--fg); }

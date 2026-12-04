@@ -47,10 +47,16 @@ export function useRoute(): { tab: TabId; param: string | undefined } {
   return r;
 }
 
-function applyTheme(theme: string | undefined) {
+function applyTheme(theme: string | undefined, style: string | undefined) {
   const dark = theme === "light" ? false : theme === "system" ? matchMedia("(prefers-color-scheme: dark)").matches : true;
-  document.documentElement.classList.toggle("dark", dark);
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#131210" : "#f4f2ec");
+  const satin = style === "satin";
+  const root = document.documentElement;
+  root.classList.toggle("dark", dark);
+  root.dataset.style = satin ? "satin" : "mono";
+  // Remember for the next page load so there's no flash before settings arrive (see index.html).
+  try { localStorage.setItem("planner.look", JSON.stringify({ dark, satin })); } catch { /* private mode */ }
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content",
+    satin ? (dark ? "#0f1115" : "#eceef2") : (dark ? "#09090b" : "#ffffff"));
 }
 
 export default function App() {
@@ -64,7 +70,7 @@ export default function App() {
     window.addEventListener("auth:lost", h);
     return () => window.removeEventListener("auth:lost", h);
   }, []);
-  useEffect(() => applyTheme(me?.settings.theme), [me?.settings.theme]);
+  useEffect(() => applyTheme(me?.settings.theme, me?.settings.style), [me?.settings.theme, me?.settings.style]);
 
   return (
     <ToastProvider>

@@ -341,7 +341,7 @@ export function StatusBox({ status, missed, color, future, onClick }:
           : missed ? { borderColor: "color-mix(in srgb, var(--warning) 70%, transparent)", borderStyle: "dashed" }
             : { borderColor: future ? tint(color, 35) : tint(color, 70) };
   const inner = status === "done"
-    ? <CheckIcon size={10} strokeWidth={3.25} className="text-white" />
+    ? <CheckIcon size={10} strokeWidth={3.25} className="text-app" />
     : status === "skipped" ? <X size={10} strokeWidth={2.75} className="text-subtle" />
       : onClick ? <CheckIcon size={10} strokeWidth={3} className="opacity-0 transition group-hover/box:opacity-50" style={{ color }} /> : null;
   if (!onClick) {

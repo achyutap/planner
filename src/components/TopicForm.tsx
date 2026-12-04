@@ -213,7 +213,7 @@ function TopicFormInner({ onClose, topic, subjectId, startDate, days, endDate }:
                     "h-8 rounded-lg text-[12px] font-medium transition",
                     rest
                       ? "border border-dashed border-line-strong text-subtle line-through decoration-subtle/60 hover:bg-hover"
-                      : "border border-[color-mix(in_srgb,var(--accent)_30%,transparent)] bg-accent/10 text-accent hover:bg-accent/15",
+                      : "border border-transparent bg-ink font-medium text-ink-fg hover:bg-ink-hover",
                   )}
                 >{WEEKDAY_SHORT[w]}</button>
               );
