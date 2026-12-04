@@ -1,5 +1,5 @@
 // End-to-end API test against the local dev server (npm run dev). Usage: node scripts/api-test.mjs [baseUrl] [username]
-// Creates a throwaway user; delete it afterwards: npx wrangler d1 execute planner-db --local --command "DELETE FROM users WHERE username LIKE 'qa_%'"
+// Creates a throwaway user; delete it afterwards: npx wrangler d1 execute planner-db ${process.env.D1 ?? "--local"} --command "DELETE FROM users WHERE username LIKE 'qa_%'"
 const BASE = process.argv[2] ?? "http://localhost:5300";
 const USER = process.argv[3] ?? `qa_${Date.now().toString(36)}`;
 let cookie = "";
@@ -7,10 +7,16 @@ let pass = 0, fail = 0;
 const results = [];
 process.on("exit", () => { console.log(results.join(String.fromCharCode(10))); console.log(pass + " passed, " + fail + " failed  (user " + USER + ")"); });
 async function call(method, path, body) {
-  const r = await fetch(BASE + "/api" + path, {
-    method, headers: { ...(body !== undefined ? { "content-type": "application/json" } : {}), cookie },
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-  });
+  let r;
+  for (let k = 0; ; k++) {
+    try {
+      r = await fetch(BASE + "/api" + path, {
+        method, headers: { ...(body !== undefined ? { "content-type": "application/json" } : {}), cookie },
+        body: body !== undefined ? JSON.stringify(body) : undefined,
+      });
+      break;
+    } catch (e) { if (k > 4) throw e; await new Promise((z) => setTimeout(z, 1500)); } // local dev server resets after outside DB writes
+  }
   const sc = r.headers.get("set-cookie"); if (sc) cookie = sc.split(";")[0];
   let data = null; try { data = await r.json(); } catch {}
   return { status: r.status, data };
@@ -60,7 +66,7 @@ const t1 = r.data; check("topic inherits subject default time", r.status === 200
 check("topic end date computed", t1.end_date === addDays(today, 4), t1?.end_date);
 // Move it 2 days into the past directly in the local DB, to exercise carry-over.
 const { execSync } = await import("node:child_process");
-execSync(`npx wrangler d1 execute planner-db --local --command "UPDATE topics SET start_date='${y2}', end_date='${addDays(y2, 4)}' WHERE id=${t1.id}"`, { cwd: new URL("..", import.meta.url), stdio: "ignore" });
+execSync(`npx wrangler d1 execute planner-db ${process.env.D1 ?? "--local"} --command "UPDATE topics SET start_date='${y2}', end_date='${addDays(y2, 4)}' WHERE id=${t1.id}"`, { cwd: new URL("..", import.meta.url), stdio: "ignore" });
 r = await call("POST", "/topics", { subject_id: dbms.id, title: "overlap", start_date: addDays(today, 1), days: 2, skip_weekdays: [], start_time: "09:00", end_time: "10:00", default_note: "" });
 check("same-subject date overlap rejected (409)", r.status === 409, J(r));
 r = await call("POST", "/topics", { subject_id: proj.id, title: "clash", start_date: today, days: 2, skip_weekdays: [], start_time: "07:30", end_time: "08:30", default_note: "" });
