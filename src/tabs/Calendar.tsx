@@ -197,7 +197,7 @@ export default function Calendar() {
   const gridRef = useRef<HTMLDivElement>(null);
   const dateW = narrow ? 62 : 140;
   const addW = narrow ? 96 : 120;
-  // At most 4 subject columns fit on screen on a laptop, 3 on a tablet, 2 on a phone; more scroll sideways.
+  // At most 4 subject columns fit on screen on a laptop, 3 on a tablet, 1 on a phone; more scroll sideways.
   const [viewW, setViewW] = useState(() => (typeof window !== "undefined" ? window.innerWidth - (window.innerWidth >= 768 ? 232 : 0) : 1280));
   useEffect(() => {
     const el = scroller.current;
@@ -206,9 +206,9 @@ export default function Calendar() {
     ro.observe(el);
     return () => ro.disconnect();
   }, [hasGrid]);
-  const maxVisible = typeof window !== "undefined" && window.innerWidth < 768 ? 2 : typeof window !== "undefined" && window.innerWidth < 1200 ? 3 : 4;
+  const maxVisible = typeof window !== "undefined" && window.innerWidth < 768 ? 1 : typeof window !== "undefined" && window.innerWidth < 1200 ? 3 : 4;
   // With more subjects than fit, leave room so the next column peeks in at the edge, hinting there's more to scroll to.
-  const peek = subjects.length > maxVisible ? (narrow ? 36 : 56) : 0;
+  const peek = subjects.length > maxVisible ? (narrow ? 64 : 56) : 0;
   const colMin = Math.max(narrow ? 140 : 180, Math.floor((viewW - dateW - peek) / maxVisible));
   const ids = useMemo(() => subjects.map((s) => s.id), [subjects]);
   const { template, minWidth } = gridTemplate(ids, widths, dateW, colMin, addW);
