@@ -150,7 +150,7 @@ export function AddSubjectHeader({ subjects }: { subjects: Subject[] }) {
         <Plus size={14} strokeWidth={2} />Subject
       </button>
       <Popover anchor={btn} open={open} onClose={() => setOpen(false)} align="end" width={316} className="!p-3">
-        <div className="mb-2.5 text-[12px] font-medium uppercase tracking-[.06em] text-subtle">New subject</div>
+        <div className="mb-2.5 text-[12px] font-medium text-subtle">New subject</div>
         <AddSubjectForm subjects={subjects} onDone={() => setOpen(false)} />
       </Popover>
     </>
@@ -267,12 +267,12 @@ export const SubjectHeader = memo(function SubjectHeader({ subject, current, ind
       </Popover>
 
       <Popover anchor={at ? null : cell} point={at} open={panel === "color"} onClose={close} width={212} className="!p-2">
-        <div className="mb-1.5 px-1 text-[12px] font-medium uppercase tracking-[.06em] text-subtle">Color</div>
+        <div className="mb-1.5 px-1 text-[12px] font-medium text-subtle">Color</div>
         <ColorSwatches value={subject.color} onChange={(c) => { close(); if (c !== subject.color) run(() => mutate(`/subjects/${subject.id}`, "PATCH", { color: c })); }} />
       </Popover>
 
       <Popover anchor={at ? null : cell} point={at} open={panel === "time"} onClose={close} width={316} className="!p-3">
-        <div className="mb-1.5 text-[12px] font-medium uppercase tracking-[.06em] text-subtle">Default time</div>
+        <div className="mb-1.5 text-[12px] font-medium text-subtle">Default time</div>
         <DefaultTimeForm subject={subject} onDone={close} />
       </Popover>
 

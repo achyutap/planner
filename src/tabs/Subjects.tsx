@@ -140,7 +140,7 @@ function SubjectList({ subjects, stats, today, onAdd }: {
       {archived.length > 0 && (
         <div className="mt-8">
           <button onClick={() => setShowArchived((v) => !v)}
-            className="-ml-1 inline-flex items-center gap-1 rounded-md px-1 py-0.5 text-[12px] font-medium uppercase tracking-[.14em] text-subtle transition hover:text-fg">
+            className="-ml-1 inline-flex items-center gap-1 rounded-md px-1 py-0.5 text-[12px] font-medium text-subtle transition hover:text-fg">
             <ChevronRight size={14} strokeWidth={1.6} className={cx("transition", showArchived && "rotate-90")} />
             Archived <span className="rounded-full bg-active px-1.5 py-px text-[11px] tabular-nums tracking-normal text-muted">{archived.length}</span>
           </button>
@@ -217,7 +217,7 @@ export function SubjectIcon({ name, color, size = 34 }: { name: string; color: s
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0 px-4 py-4 sm:px-5">
-      <div className="text-[10.5px] uppercase tracking-[.1em] text-subtle sm:text-[11px] sm:tracking-[.14em]">{label}</div>
+      <div className="text-[12.5px] text-subtle">{label}</div>
       <div className="mt-1 truncate font-display text-[28px] leading-none tabular-nums">{value}</div>
     </div>
   );

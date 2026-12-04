@@ -137,7 +137,7 @@ export default function Today() {
       {/* ── header ── */}
       <header className="mb-10 animate-rise">
         <div className="flex items-center justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-1.5 text-[11px] font-medium uppercase tracking-[.14em]">
+          <div className="flex min-w-0 items-center gap-1.5 text-[12.5px] font-medium">
             <span className={isToday ? "text-accent" : "text-muted"}>{relDayCap(date, now.date)}</span>
             <span className="text-subtle">·</span>
             <span className="text-muted">{WEEKDAYS[weekday(date)]}</span>

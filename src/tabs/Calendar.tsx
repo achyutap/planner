@@ -418,7 +418,7 @@ function NoSubjects({ subjects }: { subjects: Subject[] }) {
         Each subject becomes a column. Then click a day in its column — or drag across several days — to plan a topic.
       </Empty>
       <Popover anchor={btn} open={open} onClose={() => setOpen(false)} width={316} align="start" className={cx("!p-3")}>
-        <div className="mb-2.5 text-[12px] font-medium uppercase tracking-[.06em] text-subtle">New subject</div>
+        <div className="mb-2.5 text-[12px] font-medium text-subtle">New subject</div>
         <AddSubjectForm subjects={subjects} onDone={() => setOpen(false)} />
       </Popover>
     </div>

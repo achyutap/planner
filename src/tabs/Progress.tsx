@@ -165,7 +165,7 @@ function Stat({ label, value, sub, help, delay = 0 }: { label: string; value: st
   const [open, setOpen] = useState(false);
   return (
     <Card className="animate-rise px-4 py-4" style={{ animationDelay: `${delay}ms` }}>
-      <div className="flex items-center gap-1 text-[11px] uppercase tracking-[.14em] text-subtle">
+      <div className="flex items-center gap-1 text-[12.5px] text-subtle">
         {label}
         {help && (
           <>

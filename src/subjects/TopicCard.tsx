@@ -74,7 +74,7 @@ export function TopicCard({ stat, subject, entries, today, onEdit, onOpenDay, la
           </div>
 
           {topic.default_note && (
-            <p className="mt-3 rounded-[10px] bg-sunken px-3 py-2 text-[12.5px] leading-relaxed text-muted"><span className="mr-1.5 text-[10.5px] font-medium uppercase tracking-[.14em] text-subtle">Default</span>{topic.default_note}</p>
+            <p className="mt-3 rounded-[10px] bg-sunken px-3 py-2 text-[12.5px] leading-relaxed text-muted"><span className="mr-1.5 text-[12.5px] font-medium text-subtle">Default</span>{topic.default_note}</p>
           )}
         </div>
 

@@ -40,7 +40,7 @@ export async function mutate<T = any>(path: string, method: string, body?: unkno
 }
 
 /** User-typed text fields shown with a capital first letter, whatever was typed. */
-const CAP_KEYS = new Set(["title", "name", "goal", "notes", "default_note", "prep_note", "text"]);
+const CAP_KEYS = new Set(["title", "name", "goal", "notes", "default_note", "prep_note", "text", "topic_title", "subject_name"]);
 const capFirst = (s: string) => s.replace(/^(\s*)(\p{Ll})/u, (_, sp: string, c: string) => sp + c.toUpperCase());
 function capitalize(v: any): any {
   if (Array.isArray(v)) return v.map(capitalize);

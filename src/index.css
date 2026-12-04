@@ -184,15 +184,14 @@ input[type="time"]::-webkit-calendar-picker-indicator { opacity: .55; cursor: po
 .animate-rise { animation: rise .32s var(--ease-calm) both; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
 
-/* Calendar topic cards. Light: soft frosted tint of the subject colour on white, deeper at the title,
-   colour-matched hairline + glow. Dark: solid subject-tinted card. --c is the subject colour (set inline). */
+/* Calendar topic cards: the same solid subject-tinted card in both modes (no glow).
+   Light mixes in oklab over the surface so the tint stays muted rather than candy pastel. --c = subject colour. */
 .topic-card {
-  --tc-div: color-mix(in srgb, var(--c) 24%, #fff);
-  --tc-title: color-mix(in srgb, var(--c) 62%, #10131a);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 24%, #fff) 0, color-mix(in srgb, var(--c) 12%, #fff) 64px, color-mix(in srgb, var(--c) 10%, #fff));
-  border-color: color-mix(in srgb, var(--c) 40%, #fff);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / .9), 0 1px 2px color-mix(in srgb, var(--c) 14%, transparent),
-    0 10px 24px -14px color-mix(in srgb, var(--c) 55%, transparent);
+  --tc-div: color-mix(in oklab, var(--c) 22%, var(--surface));
+  --tc-title: color-mix(in oklab, var(--c) 60%, var(--fg));
+  background: linear-gradient(180deg, color-mix(in oklab, var(--c) 20%, var(--surface)), color-mix(in oklab, var(--c) 13%, var(--surface)) 64px);
+  border-color: color-mix(in oklab, var(--c) 32%, var(--surface));
+  box-shadow: 0 1px 2px rgb(15 20 30 / .06);
 }
 .dark .topic-card {
   --tc-div: color-mix(in srgb, var(--c) 26%, var(--surface));

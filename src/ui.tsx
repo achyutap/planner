@@ -555,7 +555,7 @@ export function PageHeader({ title, description, actions, eyebrow }: { title: Re
   return (
     <header className="mb-8 flex flex-wrap items-end justify-between gap-3 animate-rise">
       <div className="min-w-0">
-        {eyebrow && <div className="mb-1.5 text-[11px] font-medium uppercase tracking-[.14em] text-accent">{eyebrow}</div>}
+        {eyebrow && <div className="mb-1.5 text-[12.5px] font-medium text-accent">{eyebrow}</div>}
         <h1 className="font-display text-[38px] leading-[1.05] text-fg">{title}</h1>
         {description && <p className="mt-2 max-w-[56ch] text-[13.5px] leading-relaxed text-muted">{description}</p>}
       </div>
@@ -567,7 +567,7 @@ export function PageHeader({ title, description, actions, eyebrow }: { title: Re
 export function SectionLabel({ children, count, action }: { children: ReactNode; count?: number; action?: ReactNode }) {
   return (
     <div className="mb-2.5 mt-9 flex items-center justify-between px-0.5 first:mt-0">
-      <h2 className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[.14em] text-subtle">
+      <h2 className="flex items-center gap-2 text-[13px] font-semibold text-muted">
         {children}{count != null && <span className="tabular-nums tracking-normal text-muted">{count}</span>}
       </h2>
       {action}
