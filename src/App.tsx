@@ -118,14 +118,16 @@ function Shell() {
             </a>
           ))}
         </div>
-        <div className="mt-auto"><ModeToggle /></div>
+        <div className="mt-auto flex items-center gap-1">
         <button ref={setUserBtn} onClick={() => setMenu((m) => !m)}
-          className="mt-1 flex h-10 items-center gap-2.5 rounded-[10px] px-2 text-left text-[13px] text-muted transition hover:bg-hover hover:text-fg">
+          className="flex h-10 min-w-0 flex-1 items-center gap-2.5 rounded-[10px] px-2 text-left text-[13px] text-muted transition hover:bg-hover hover:text-fg">
           <span className="grid h-7 w-7 place-items-center rounded-full bg-sunken font-display text-[15px] uppercase text-fg shadow-[inset_0_0_0_1px_var(--line)]">
             {me.user.username.slice(0, 1)}
           </span>
           <span className="min-w-0 flex-1 truncate">{me.user.username}</span>
         </button>
+        <ModeToggle />
+        </div>
         <Menu anchor={userBtn} open={menu} onClose={() => setMenu(false)} items={[
           { label: "Settings", icon: <Settings2 size={15} strokeWidth={1.75} />, onSelect: () => { location.hash = "settings"; } },
           "divider",
@@ -153,7 +155,7 @@ function Shell() {
   );
 }
 
-/** Sidebar dark/light switch (desktop). Flips the effective mode and saves it to settings. */
+/** Sidebar dark/light switch (desktop): a round sun/moon button. Flips the effective mode and saves it. */
 function ModeToggle() {
   const { s, save } = useSettings();
   const dark = s.theme === "system" ? matchMedia("(prefers-color-scheme: dark)").matches : s.theme !== "light";
@@ -162,14 +164,9 @@ function ModeToggle() {
     save({ theme: dark ? "light" : "dark" });
   };
   return (
-    <button onClick={flip} role="switch" aria-checked={dark} title={dark ? "Switch to light mode" : "Switch to dark mode"}
-      className="flex h-9 w-full items-center gap-3 rounded-[10px] px-2.5 text-left text-[13.5px] text-muted transition duration-200 hover:bg-hover hover:text-fg">
-      {dark ? <Moon size={16} strokeWidth={1.6} className="text-subtle" /> : <Sun size={16} strokeWidth={1.6} className="text-subtle" />}
-      <span className="flex-1">Dark mode</span>
-      <span className={cx("relative h-[18px] w-[30px] rounded-full transition-colors duration-200", dark ? "bg-ink" : "bg-line-strong")}>
-        <span className={cx("absolute top-[2px] h-[14px] w-[14px] rounded-full shadow-[0_1px_2px_rgb(0_0_0/.25)] transition-[left] duration-200 ease-calm",
-          dark ? "left-[14px] bg-ink-fg" : "left-[2px] bg-white")} />
-      </span>
+    <button onClick={flip} aria-label={dark ? "Switch to light mode" : "Switch to dark mode"} title={dark ? "Light mode" : "Dark mode"}
+      className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-surface text-muted shadow-card transition duration-200 hover:text-fg active:scale-95">
+      {dark ? <Sun size={15} strokeWidth={1.75} /> : <Moon size={15} strokeWidth={1.75} />}
     </button>
   );
 }

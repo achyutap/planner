@@ -13,8 +13,9 @@ const views = new Hono<AppEnv>();
 views.get("/today", async (c) => {
   const userId = c.get("userId");
   const q = c.req.query("date");
-  const day = q ? date(q, "date") : nowIn((await getSettings(c.env.DB, userId)).tz).date;
-  return c.json(await computeToday(c.env.DB, userId, day));
+  const realToday = nowIn((await getSettings(c.env.DB, userId)).tz).date;
+  const day = q ? date(q, "date") : realToday;
+  return c.json(await computeToday(c.env.DB, userId, day, realToday));
 });
 
 views.get("/calendar", async (c) => {

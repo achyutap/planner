@@ -185,7 +185,7 @@ export const TopicBlock = memo(function TopicBlock(p: Props) {
     const k = dayIndex.get(date);
     const isFirst = i === s;
     const top = (i - s) * ROW_H - 4; // block is inset 2px + 1px border: this puts each divider exactly on the grid line
-    const divider = !isFirst && <div className="pointer-events-none absolute inset-x-2.5 top-0 h-px" style={{ background: `color-mix(in srgb, ${color} 26%, var(--surface))` }} />;
+    const divider = !isFirst && <div className="pointer-events-none absolute inset-x-2.5 top-0 h-px" style={{ background: "var(--tc-div)" }} />;
 
     if (k === undefined) {
       const shifted = extra?.has(date);
@@ -261,17 +261,15 @@ export const TopicBlock = memo(function TopicBlock(p: Props) {
         onPointerDown={onPointerDown}
         onContextMenu={(ev) => ev.preventDefault()}
         className={cx(
-          "group/block absolute inset-x-1 overflow-clip rounded-[12px] border transition-[opacity,border-color] duration-200 [-webkit-touch-callout:none]",
+          "topic-card group/block absolute inset-x-1 overflow-clip rounded-[12px] border transition-[opacity,border-color] duration-200 [-webkit-touch-callout:none]",
           drag && "opacity-35",
         )}
         style={{
           top: s * ROW_H + 2,
           height: (e - s + 1) * ROW_H - 4,
           // Soft tinted card: slightly stronger at the top (title), fading down; hairline tinted border + inner top highlight.
-          // Solid (non-transparent) card: subject colour mixed into the surface, a touch stronger at the title.
-          background: `linear-gradient(180deg, color-mix(in srgb, ${color} 24%, var(--surface)), color-mix(in srgb, ${color} 16%, var(--surface)) 64px)`,
-          borderColor: `color-mix(in srgb, ${color} 38%, var(--surface))`,
-          boxShadow: "var(--sh-card)",
+          // Solid card styled in index.css (.topic-card): tinted in dark, white with a colour rail in light.
+          ["--c" as string]: color,
         }}
       >
 
@@ -283,7 +281,7 @@ export const TopicBlock = memo(function TopicBlock(p: Props) {
           className={cx("relative z-[2] flex h-6 items-center gap-2 pl-3 pr-2.5 transition-colors", canMove ? "cursor-grab active:cursor-grabbing" : "cursor-pointer")}
         >
           <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: color }} />
-          <span className="min-w-0 flex-1 truncate text-[12.5px] font-medium" style={{ color: `color-mix(in srgb, ${color} 45%, var(--fg))` }}>{topic.title}</span>
+          <span className="min-w-0 flex-1 truncate text-[12.5px] font-medium" style={{ color: "var(--tc-title)" }}>{topic.title}</span>
           {slot && <span className="shrink-0 text-[11px] font-medium tabular-nums" style={{ color: `color-mix(in srgb, ${color} 45%, var(--muted))` }}>{slot}</span>}
         </div>
 

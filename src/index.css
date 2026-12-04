@@ -183,3 +183,22 @@ input[type="time"]::-webkit-calendar-picker-indicator { opacity: .55; cursor: po
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .animate-rise { animation: rise .32s var(--ease-calm) both; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+
+/* Calendar topic cards. Light: white card, soft colour wash at the title, colour rail on the left.
+   Dark: solid subject-tinted card. --c is the subject colour (set inline). */
+.topic-card {
+  --tc-div: color-mix(in srgb, var(--c) 16%, var(--line));
+  --tc-title: color-mix(in srgb, var(--c) 55%, #000);
+  background:
+    linear-gradient(90deg, var(--c) 0 3px, transparent 3px),
+    linear-gradient(180deg, color-mix(in srgb, var(--c) 10%, var(--elevated)), var(--elevated) 56px);
+  border-color: color-mix(in srgb, var(--c) 22%, var(--line-strong));
+  box-shadow: 0 1px 2px rgb(15 20 30 / .05), 0 6px 16px -10px color-mix(in srgb, var(--c) 45%, rgb(15 20 30 / .2));
+}
+.dark .topic-card {
+  --tc-div: color-mix(in srgb, var(--c) 26%, var(--surface));
+  --tc-title: color-mix(in srgb, var(--c) 45%, var(--fg));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 24%, var(--surface)), color-mix(in srgb, var(--c) 16%, var(--surface)) 64px);
+  border-color: color-mix(in srgb, var(--c) 38%, var(--surface));
+  box-shadow: var(--sh-card);
+}

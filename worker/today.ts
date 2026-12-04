@@ -11,8 +11,11 @@ const byStartTime = (a: TaskItem, b: TaskItem) =>
 
 /**
  * Archived subjects are hidden: their topics and events produce no tasks, extras, prep or notifications.
+ * `realToday` (the user's actual date): when viewing a future day there is no carried-over work yet:
+ * carry-over is only known once a day has passed, so it can't be predicted ahead.
  */
-export async function computeToday(db: D1Database, userId: number, date: string): Promise<TodayResponse> {
+export async function computeToday(db: D1Database, userId: number, date: string, realToday?: string): Promise<TodayResponse> {
+  const future = realToday !== undefined && date > realToday;
   const lookbackStart = addDays(date, -EXTRA_LOOKBACK_DAYS);
   const [subjects, topicRes, entryRes, events, checkRes] = await Promise.all([
     listSubjects(db, userId),
@@ -42,7 +45,7 @@ export async function computeToday(db: D1Database, userId: number, date: string)
     dates.forEach((d, i) => {
       if (d === date) {
         tasks.push(taskItem(topic, subject, d, i, dates.length, entryFor(topic.id, d)));
-      } else if (d >= lookbackStart && d < date) {
+      } else if (!future && d >= lookbackStart && d < date) {
         const entry = entryFor(topic.id, d);
         if (entry.carry !== "open" || entry.status === "done") return;
         const reason = entry.status === "skipped" ? "skipped" : entry.status === "partial" ? "partial" : "missed";
