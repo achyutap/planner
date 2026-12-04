@@ -28,11 +28,11 @@ export default function Settings() {
 
       <SectionLabel>Appearance</SectionLabel>
       <Card className="divide-y divide-line p-0">
-        <SettingRow title="Style" description="Monochrome Pro is crisp black and white. Satin Slate is soft matte slate." stack>
+        <SettingRow title="Style" description="Satin Slate is soft matte slate. Monochrome Pro is crisp black and white." stack>
           <div className="w-full sm:w-[264px]">
             <Segmented value={s.style} onChange={(style) => save({ style })} options={[
-              { value: "mono", label: "Monochrome" },
               { value: "satin", label: "Satin Slate" },
+              { value: "mono", label: "Monochrome" },
             ]} />
           </div>
         </SettingRow>

@@ -117,10 +117,10 @@ function Shell() {
               <Icon size={16} strokeWidth={tab === id ? 1.9 : 1.6} className={tab === id ? "text-fg" : "text-subtle"} />{label}
             </a>
           ))}
-          <ModeToggle />
         </div>
+        <div className="mt-auto"><ModeToggle /></div>
         <button ref={setUserBtn} onClick={() => setMenu((m) => !m)}
-          className="mt-auto flex h-10 items-center gap-2.5 rounded-[10px] px-2 text-left text-[13px] text-muted transition hover:bg-hover hover:text-fg">
+          className="mt-1 flex h-10 items-center gap-2.5 rounded-[10px] px-2 text-left text-[13px] text-muted transition hover:bg-hover hover:text-fg">
           <span className="grid h-7 w-7 place-items-center rounded-full bg-sunken font-display text-[15px] uppercase text-fg shadow-[inset_0_0_0_1px_var(--line)]">
             {me.user.username.slice(0, 1)}
           </span>
