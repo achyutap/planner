@@ -144,7 +144,7 @@ export function AddSubjectHeader({ subjects }: { subjects: Subject[] }) {
   return (
     <>
       <button
-        ref={setBtn} type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open}
+        ref={setBtn} type="button" data-tour="add-subject" onClick={() => setOpen((o) => !o)} aria-expanded={open}
         className={cx("flex h-8 w-full items-center justify-center gap-1.5 rounded-lg text-[12.5px] font-medium text-muted transition hover:bg-hover hover:text-fg", open && "bg-hover text-fg")}
       >
         <Plus size={14} strokeWidth={2} />Subject

@@ -89,6 +89,7 @@ export interface Settings {
   notify: NotifyToggles;   // all default true
   theme: "dark" | "light" | "system"; // default "dark"
   style: "mono" | "satin";  // visual style, default "satin"
+  tourDone: boolean;       // finished or skipped the first-run tutorial
 }
 
 export interface Subject {
@@ -241,6 +242,7 @@ export const DEFAULT_SETTINGS: Settings = {
   notify: { master: true, digest: true, preTask: true, nag: true, checkin: true, events: true },
   theme: "dark",
   style: "satin",
+  tourDone: false,
 };
 
 /** Refined, slightly desaturated palette that reads well on dark and light surfaces. */

@@ -312,8 +312,8 @@ export default function Calendar() {
         <DatePopover anchor={jumpBtn} open={jumpOpen} onClose={() => setJumpOpen(false)} today={today} align="end" onPick={jumpTo} />
         {hasGrid && (
           narrow
-            ? <Button size="sm" className="!px-2" aria-label="New topic" onClick={() => setModal({ kind: "topic", startDate: today })}><Plus size={16} strokeWidth={1.6} /></Button>
-            : <Button size="sm" onClick={() => setModal({ kind: "topic", startDate: today })}><Plus size={15} strokeWidth={1.6} />New topic</Button>
+            ? <Button size="sm" data-tour="new-topic" className="!px-2" aria-label="New topic" onClick={() => setModal({ kind: "topic", startDate: today })}><Plus size={16} strokeWidth={1.6} /></Button>
+            : <Button size="sm" data-tour="new-topic" onClick={() => setModal({ kind: "topic", startDate: today })}><Plus size={15} strokeWidth={1.6} />New topic</Button>
         )}
       </div>
     </div>
@@ -413,7 +413,7 @@ function NoSubjects({ subjects }: { subjects: Subject[] }) {
       <Empty
         icon={<Columns3 size={20} strokeWidth={1.75} />}
         title="Plan your first subject"
-        action={<span ref={setBtn} className="inline-flex"><Button onClick={() => setOpen((o) => !o)}><Plus size={15} strokeWidth={1.6} />Add your first subject</Button></span>}
+        action={<span ref={setBtn} className="inline-flex" data-tour="add-subject"><Button onClick={() => setOpen((o) => !o)}><Plus size={15} strokeWidth={1.6} />Add your first subject</Button></span>}
       >
         Each subject becomes a column. Then click a day in its column — or drag across several days — to plan a topic.
       </Empty>

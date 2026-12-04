@@ -43,7 +43,7 @@ export default function Today() {
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
-      if (e.metaKey || e.ctrlKey || e.altKey || t.closest("input,textarea,select,[contenteditable],[role=dialog],[role=menu],[role=listbox]")) return;
+      if (e.metaKey || e.ctrlKey || e.altKey || t?.closest?.("input,textarea,select,[contenteditable],[role=dialog],[role=menu],[role=listbox]")) return;
       if (document.querySelector("[role=dialog]")) return;
       if (e.key === "ArrowLeft") setDate(addDays(date, -1));
       else if (e.key === "ArrowRight") setDate(addDays(date, 1));

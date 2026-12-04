@@ -1,4 +1,4 @@
-import { Check, LogOut, Monitor, Moon, Sun } from "lucide-react";
+import { Check, FileText, GraduationCap, LogOut, Monitor, Moon, Sun } from "lucide-react";
 import { nowIn } from "../../shared/dates";
 import { useMe } from "../App";
 import { Button, Card, PageHeader, SectionLabel, Segmented, Spinner, cx } from "../ui";
@@ -50,6 +50,18 @@ export default function Settings() {
       <SectionLabel>Notifications</SectionLabel>
       <NotificationsCard s={s} save={save} />
       <div className="mt-3"><PhoneGuide /></div>
+
+      <SectionLabel>Help</SectionLabel>
+      <Card className="divide-y divide-line p-0">
+        <SettingRow title="Tutorial" description="A quick guided tour of subjects, topics, Today, deadlines and reminders.">
+          <Button variant="secondary" onClick={() => window.dispatchEvent(new Event("planner:tour"))}><GraduationCap size={14} strokeWidth={1.75} />Show tutorial</Button>
+        </SettingRow>
+        <SettingRow title="User guide" description="Every feature explained, as a PDF you can read or print.">
+          <a href="/planner-guide.pdf" target="_blank" rel="noopener" className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-[13px] font-medium text-fg shadow-card transition hover:bg-hover">
+            <FileText size={14} strokeWidth={1.75} />Open guide
+          </a>
+        </SettingRow>
+      </Card>
 
       <SectionLabel>Backup & sharing</SectionLabel>
       <BackupCard today={today} />

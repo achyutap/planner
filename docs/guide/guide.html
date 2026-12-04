@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Planner: User guide</title>
+<style>
+@font-face { font-family: "Manrope"; src: url("../../node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2") format("woff2"); font-weight: 200 800; }
+@font-face { font-family: "Geist"; src: url("../../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; }
+@page { size: A4; margin: 18mm 17mm 18mm; }
+:root { --fg: #14171d; --muted: #545b69; --subtle: #8a909c; --line: #dde0e6; --sunken: #f1f3f6; --accent: #4b5fc9; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; font: 10.5pt/1.62 "Geist", system-ui, sans-serif; color: var(--fg); }
+h1, h2, h3 { font-family: "Manrope", sans-serif; letter-spacing: -.03em; line-height: 1.15; margin: 0; }
+h2 { break-after: avoid; font-size: 21pt; font-weight: 700; margin: 0 0 4mm; padding-top: 2mm; }
+h3 { break-after: avoid; page-break-after: avoid; font-size: 12.5pt; font-weight: 700; margin: 6mm 0 1.8mm; letter-spacing: -.015em; }
+p { margin: 0 0 2.6mm; orphans: 3; widows: 3; }
+ul, ol { margin: 0 0 3mm; padding-left: 5.5mm; }
+li { margin: 0 0 1.3mm; }
+li::marker { color: var(--subtle); }
+b, strong { font-weight: 600; }
+.lead { font-size: 11.5pt; color: var(--muted); margin-bottom: 5mm; }
+.section { break-before: page; }
+.kicker { font: 600 8.5pt "Geist"; color: var(--accent); margin-bottom: 1.5mm; }
+figure { margin: 4mm 0 5mm; break-inside: avoid; }
+figure img { display: block; width: auto; max-width: 100%; max-height: 78mm; margin: 0 auto; border-radius: 3mm; border: 1px solid var(--line); }
+figure.phone { display: flex; gap: 6mm; justify-content: center; }
+figure.phone img { width: 46mm; max-height: none; margin: 0; border-radius: 5mm; }
+figcaption { font-size: 8.8pt; color: var(--subtle); margin-top: 2mm; text-align: center; }
+.tip { background: var(--sunken); border-radius: 2.5mm; padding: 3mm 4mm; margin: 3mm 0 4mm; font-size: 9.8pt; break-inside: avoid; }
+.tip b { color: var(--accent); }
+table { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; font-size: 9.8pt; break-inside: avoid; }
+th, td { text-align: left; padding: 2mm 3mm; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 600; color: var(--muted); font-size: 8.8pt; }
+td:first-child { font-weight: 600; white-space: nowrap; }
+kbd { font: 600 8.5pt "Geist"; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 1.2mm; padding: .2mm 1.4mm; background: #fff; }
+
+/* cover */
+.cover { height: 257mm; display: flex; flex-direction: column; justify-content: space-between; padding: 6mm 2mm 0; }
+.logo { width: 15mm; height: 15mm; border-radius: 4mm; background: #14171d; display: grid; place-items: center; }
+.logo i { display: inline-block; width: 1.6mm; margin: 0 .55mm; background: #fff; border-radius: 1mm; vertical-align: bottom; }
+.cover h1 { font-size: 44pt; font-weight: 800; letter-spacing: -.05em; margin-top: 14mm; }
+.cover .sub { font-size: 15pt; color: var(--muted); margin-top: 4mm; max-width: 130mm; line-height: 1.45; }
+.cover .hero { border-radius: 4mm; border: 1px solid var(--line); width: 100%; max-height: none; }
+.cover .meta { font-size: 9pt; color: var(--subtle); display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 3mm; }
+
+/* contents */
+.toc { list-style: none; padding: 0; margin: 6mm 0 0; counter-reset: t; }
+.toc li { display: flex; gap: 4mm; padding: 3mm 0; border-bottom: 1px solid var(--line); margin: 0; counter-increment: t; }
+.toc li::before { content: counter(t, decimal-leading-zero); font: 600 9pt "Geist"; color: var(--subtle); width: 8mm; padding-top: .6mm; }
+.toc b { display: block; font-family: "Manrope"; font-size: 11.5pt; }
+.toc span { color: var(--muted); font-size: 9.5pt; }
+</style>
+</head>
+<body>
+
+<!-- ───────── cover ───────── -->
+<div class="cover">
+  <div>
+    <div class="logo"><div><i style="height:5mm"></i><i style="height:7mm"></i><i style="height:4mm"></i></div></div>
+    <h1>Planner<br>User guide</h1>
+    <p class="sub">Plan what to study and when, follow it day by day, and get reminders on your phone. This guide explains every feature.</p>
+  </div>
+  <img class="hero" src="img/calendar.png" alt="">
+  <div class="meta"><span>Planner study app</span><span>Version 2 · December 2026</span></div>
+</div>
+
+<!-- ───────── contents ───────── -->
+<div class="section">
+  <h2>Contents</h2>
+  <ol class="toc">
+    <li><div><b>Getting started</b><span>Sign in, the tutorial, the main screens and installing the app</span></div></li>
+    <li><div><b>Subjects</b><span>Columns on the calendar, colours and default study times</span></div></li>
+    <li><div><b>Topics</b><span>Planning blocks of study days, rest days, times and the rules</span></div></li>
+    <li><div><b>The calendar</b><span>Day goals, ticking days off, moving topics and subject options</span></div></li>
+    <li><div><b>Today</b><span>Your daily list, actions, prep tasks and carried-over work</span></div></li>
+    <li><div><b>Deadlines and weekly items</b><span>Due dates, labs and their prep reminders</span></div></li>
+    <li><div><b>Progress</b><span>Completion, streaks, time logged and the activity map</span></div></li>
+    <li><div><b>Subjects page and search</b><span>Overview of each subject and searching your notes</span></div></li>
+    <li><div><b>Reminders</b><span>Notifications on each device and the reminder schedule</span></div></li>
+    <li><div><b>Settings</b><span>Style, light and dark mode, backup, sharing and account</span></div></li>
+    <li><div><b>Shortcuts and tips</b><span>Keyboard shortcuts and answers to common questions</span></div></li>
+  </ol>
+</div>
+
+<!-- ───────── 1 ───────── -->
+<div class="section">
+  <div class="kicker">01</div>
+  <h2>Getting started</h2>
+  <p class="lead">Planner turns your syllabus into a day-by-day plan. You decide what to study and on which days, and the app tells you each day what's next.</p>
+
+  <h3>How it fits together</h3>
+  <ul>
+    <li><b>Subjects</b> are the things you study, like DBMS or Operating Systems. Each one is a column on the calendar.</li>
+    <li><b>Topics</b> are chunks of a subject spread over several study days, like "Normalization, 5 days, 7–8 AM".</li>
+    <li>Each study day of a topic can have its own <b>goal</b>, a <b>status</b> (done, partial or skipped), <b>minutes studied</b> and <b>notes</b>.</li>
+    <li><b>Deadlines and weekly items</b> (assignments, labs, exams) add prep tasks to your days before they're due.</li>
+    <li><b>Today</b> brings all of this together into one list for the day, and <b>reminders</b> nudge you on your phone.</li>
+  </ul>
+
+  <h3>Signing in</h3>
+  <p>Create an account with a username and password. Your plan is saved online, so you can use it on your laptop and phone with the same account. Sign in once on each device.</p>
+
+  <h3>The tutorial</h3>
+  <p>The first time you sign in, a short guided tour highlights each part of the app. Use <b>Next</b> and <b>Back</b>, or <b>Skip</b> to close it. You can replay it any time from <b>Settings → Help → Show tutorial</b>.</p>
+  <figure><img src="img/tour.png" alt=""><figcaption>The guided tour on first sign-in.</figcaption></figure>
+
+  <h3>Finding your way around</h3>
+  <p>On a laptop the sections are in the sidebar on the left. On a phone they're in the bar at the bottom of the screen.</p>
+  <table>
+    <tr><th>Section</th><th>What it's for</th></tr>
+    <tr><td>Today</td><td>What to study today, prep tasks and unfinished work from earlier days.</td></tr>
+    <tr><td>Calendar</td><td>Plan subjects and topics across the weeks. This is where most planning happens.</td></tr>
+    <tr><td>Subjects</td><td>An overview of each subject, its topics and history. Search all your goals and notes.</td></tr>
+    <tr><td>Deadlines</td><td>Assignments, exams and weekly classes or labs.</td></tr>
+    <tr><td>Progress</td><td>How well you're keeping to the plan.</td></tr>
+    <tr><td>Settings</td><td>Reminders, appearance, help, backup and your account.</td></tr>
+  </table>
+
+  <h3>Install it like an app</h3>
+  <p>Planner works in the browser, but installing it gives you an app icon and is needed for reminders on iPhone.</p>
+  <ul>
+    <li><b>Android (Chrome):</b> open the menu (⋮) and tap <b>Install app</b> or <b>Add to Home screen</b>.</li>
+    <li><b>iPhone or iPad (iOS 16.4 or newer):</b> tap <b>Share</b>, then <b>Add to Home Screen</b>, and open Planner from its icon.</li>
+    <li><b>Laptop (Chrome or Edge):</b> click the install icon at the right end of the address bar.</li>
+  </ul>
+</div>
+
+<!-- ───────── 2 ───────── -->
+<div class="section">
+  <div class="kicker">02</div>
+  <h2>Subjects</h2>
+  <p class="lead">A subject is a column on the calendar. Everything you plan belongs to one.</p>
+  <figure><img src="img/addsubject.png" alt=""><figcaption>Adding a subject from the calendar.</figcaption></figure>
+
+  <h3>Adding a subject</h3>
+  <ol>
+    <li>Go to <b>Calendar</b> and click <b>+ Subject</b> at the right end of the column headers. (With no subjects yet, click <b>Add your first subject</b>.)</li>
+    <li>Type a name and pick one of the ten colours.</li>
+    <li>Optionally click <b>Add a default time</b> and set a start and end time, for example 7:00–8:00 AM.</li>
+    <li>Click <b>Add subject</b>.</li>
+  </ol>
+
+  <h3>Default study time</h3>
+  <p>A subject's default time is used by every topic in it that doesn't set its own time. Change it once and all those topics follow. Topics that use the default are marked "default" next to their time.</p>
+
+  <h3>Subject options</h3>
+  <p>Click a subject's name in the column header, click the <b>…</b> button, or right-click anywhere in its column. The menu opens where you click.</p>
+  <table>
+    <tr><th>Option</th><th>What it does</th></tr>
+    <tr><td>Rename</td><td>Changes the subject's name everywhere.</td></tr>
+    <tr><td>Colour</td><td>Picks a different colour for the column, its topics and its tags.</td></tr>
+    <tr><td>Default time…</td><td>Sets, changes or removes the default study time.</td></tr>
+    <tr><td>Move left / right</td><td>Changes the order of the columns.</td></tr>
+    <tr><td>Archive</td><td>Hides the subject from the calendar, Today and reminders without deleting anything. Restore it from the Subjects page.</td></tr>
+    <tr><td>Delete…</td><td>Permanently removes the subject with all its topics, goals and notes. You'll be asked to confirm.</td></tr>
+  </table>
+  <div class="tip"><b>Tip:</b> drag the edge of a column header to make it wider or narrower. Double-click the edge to reset it.</div>
+</div>
+
+<!-- ───────── 3 ───────── -->
+<div class="section">
+  <div class="kicker">03</div>
+  <h2>Topics</h2>
+  <p class="lead">A topic is one piece of a subject studied over several days. The calendar shows it as a card covering those days.</p>
+  <figure><img src="img/topicform.png" alt=""><figcaption>The New topic form.</figcaption></figure>
+
+  <h3>Creating a topic</h3>
+  <p>Use any of these:</p>
+  <ul>
+    <li>Click <b>New topic</b> at the top of the calendar.</li>
+    <li>Click an empty day in a subject's column.</li>
+    <li>Drag down a subject's column across several days. The start and end dates are filled in for you.</li>
+  </ul>
+
+  <h3>The fields</h3>
+  <table>
+    <tr><th>Field</th><th>Meaning</th></tr>
+    <tr><td>Subject</td><td>Which column the topic goes in.</td></tr>
+    <tr><td>Title</td><td>What you're studying, for example "Module 3: Memory".</td></tr>
+    <tr><td>Start / end date</td><td>Pick them from the calendar picker. Only the start is filled in for you; the summary below shows how many study days the range gives.</td></tr>
+    <tr><td>Study days</td><td>Tap a weekday to make it a rest day (for example Sunday). Rest days are skipped and shown striped on the calendar.</td></tr>
+    <tr><td>Time</td><td><b>Subject default</b> uses the subject's time. <b>Custom</b> gives this topic its own start and end. Leave both empty for no fixed time.</td></tr>
+    <tr><td>Default note</td><td>The goal shown on any day you haven't given a specific goal, for example "Solve 10 problems".</td></tr>
+  </table>
+
+  <h3>Typing times</h3>
+  <p>Click a time box to see a list of times one hour apart, or just type: the colon is added for you (type <kbd>730</kbd> for 7:30). Tap <b>AM</b> or <b>PM</b> to switch; the one in use is bright. The end-time list counts on from the start time and shows how long each option is.</p>
+
+  <h3>The rules</h3>
+  <ul>
+    <li><b>No overlapping topics in one subject.</b> Two topics of the same subject can't share a day.</li>
+    <li><b>No time clashes across subjects.</b> From today on, two topics can't have overlapping times on the same day, even in different subjects. The app tells you which topic clashes.</li>
+    <li><b>No starting in the past.</b> A new topic starts today or later.</li>
+    <li>The end time must be after the start time.</li>
+  </ul>
+</div>
+
+<!-- ───────── 4 ───────── -->
+<div class="section">
+  <div class="kicker">04</div>
+  <h2>The calendar</h2>
+  <p class="lead">Days run down the page and subjects across it. Today is marked with a filled circle on its date.</p>
+  <figure><img src="img/calendar.png" alt=""><figcaption>Three subjects with topics. Deadlines and weekly items appear as tags next to the dates.</figcaption></figure>
+
+  <h3>Working with a day</h3>
+  <ul>
+    <li><b>Tick the box</b> on a day to mark it done. Tick it again to undo. You can tick today and earlier days.</li>
+    <li><b>Click a day</b> to open it: set a goal for that day, choose a status, log minutes and write notes.</li>
+    <li>Each day shows its number, for example <b>3/6</b> for day 3 of 6. Missed, partial and skipped days are labelled.</li>
+  </ul>
+  <figure><img src="img/dayentry.png" alt=""><figcaption>A single study day: goal, status, minutes and notes.</figcaption></figure>
+  <table>
+    <tr><th>Status</th><th>Meaning</th></tr>
+    <tr><td>Pending</td><td>Not done yet. If the day passes, it's shown as <b>Missed</b>.</td></tr>
+    <tr><td>Done</td><td>Finished. Counts fully towards progress.</td></tr>
+    <tr><td>Partial</td><td>Partly done. Counts as half, and the rest is carried over.</td></tr>
+    <tr><td>Skipped</td><td>Didn't study. The work is carried over to the next days.</td></tr>
+  </table>
+  <div class="tip"><b>Shift remaining days:</b> when you skip a day, you can instead push the plan back. Open the skipped day and click <b>Shift remaining days</b>: this day and the rest of the topic move one study day later, and later topics in the same subject move too if they'd overlap.</div>
+
+  <h3>Changing a topic</h3>
+  <ul>
+    <li><b>Click the topic's title</b> to edit everything about it, or to delete it.</li>
+    <li><b>Drag the title</b> to move the whole topic to other days.</li>
+    <li><b>Drag the top or bottom edge</b> to change the start or end date.</li>
+    <li>While dragging, a preview shows the new dates, and warns you if it would overlap another topic.</li>
+  </ul>
+
+  <h3>Getting around</h3>
+  <p>Scroll to move through the weeks. Use the arrows next to the month to jump a month, <b>Today</b> to come back, and the calendar icon to jump to any date.</p>
+</div>
+
+<!-- ───────── 5 ───────── -->
+<div class="section">
+  <div class="kicker">05</div>
+  <h2>Today</h2>
+  <p class="lead">Everything for the day in one list: study tasks in time order, prep for upcoming deadlines, and unfinished work from earlier days.</p>
+  <figure><img src="img/today.png" alt=""><figcaption>Today's study tasks and prep tasks.</figcaption></figure>
+
+  <h3>Study tasks</h3>
+  <p>Each task shows its time, subject, which day of the topic it is, and the day's goal (or the topic's default note). The task happening right now is marked <b>Now</b>.</p>
+  <table>
+    <tr><th>Action</th><th>What it does</th></tr>
+    <tr><td>Circle</td><td>Marks the task done. Tap again to undo.</td></tr>
+    <tr><td>Start</td><td>Tells the app you've started, which stops the "not started" nudge.</td></tr>
+    <tr><td>Partial</td><td>Marks it partly done; the rest is carried over.</td></tr>
+    <tr><td>Skip</td><td>Marks it skipped; the work is carried over. <b>Unskip</b> undoes it.</td></tr>
+    <tr><td>Notes</td><td>Opens the day to log minutes, write notes or change the goal.</td></tr>
+  </table>
+  <p>On a phone, these actions are in the <b>…</b> menu on each task.</p>
+
+  <h3>Prep for upcoming</h3>
+  <p>Tasks from your deadlines and weekly items, such as "Write lab record", appear here in the days before they're due. Tick them when done.</p>
+
+  <h3>Carried over</h3>
+  <p>Study days from the last two weeks that were missed, skipped or only partly done. Carried-over work only appears once a day has actually passed, so looking ahead at future days never shows it.</p>
+  <figure><img src="img/today_carry.png" alt=""><figcaption>Carried-over work, with the reason and the original day.</figcaption></figure>
+  <table>
+    <tr><th>Action</th><th>What it does</th></tr>
+    <tr><td>Done</td><td>You caught up on it. It leaves the list.</td></tr>
+    <tr><td>Mark that day done</td><td>Marks the original day itself as done (calendar-tick icon).</td></tr>
+    <tr><td>Dismiss</td><td>Removes it from the list without doing it (✕ icon). The topic's schedule doesn't change.</td></tr>
+    <tr><td>Open notes</td><td>Opens the original day.</td></tr>
+  </table>
+
+  <h3>Other days</h3>
+  <p>Use the arrows at the top to see yesterday or tomorrow, or the calendar icon to pick any date. On a laptop, <kbd>←</kbd> and <kbd>→</kbd> change the day and <kbd>T</kbd> jumps back to today.</p>
+</div>
+
+<!-- ───────── 6 ───────── -->
+<div class="section">
+  <div class="kicker">06</div>
+  <h2>Deadlines and weekly items</h2>
+  <p class="lead">Keep due dates and repeating classes in one place, and get a prep task on Today before each one.</p>
+  <figure><img src="img/deadlines.png" alt=""><figcaption>Upcoming deadlines and a weekly lab.</figcaption></figure>
+  <h3>Deadlines</h3>
+  <p>Click <b>+ Deadline</b>. Give it a title, the due date and optionally a time and a subject. Then set the <b>prep task</b>: what to do (for example "Finish & submit on portal") and how many days before the deadline it should start showing on Today (0 means only on the day).</p>
+  <h3>Weekly items</h3>
+  <p>Click <b>Weekly</b> for things that repeat every week, like a lab or tutorial. Choose the weekday, an optional time, the prep task, and optionally a date to stop repeating.</p>
+  <h3>How they show up</h3>
+  <ul>
+    <li>As small tags next to the dates on the calendar.</li>
+    <li>As prep tasks under <b>Prep for upcoming</b> on Today, starting the chosen number of days before.</li>
+    <li>As reminders, if <b>Deadlines and weekly items</b> notifications are on.</li>
+  </ul>
+  <p>Click any item to edit or delete it. Past deadlines move to their own section.</p>
+</div>
+
+<!-- ───────── 7 ───────── -->
+<div class="section">
+  <div class="kicker">07</div>
+  <h2>Progress</h2>
+  <p class="lead">How well you're keeping to the plan. A done day counts as 1 and a partial day as ½.</p>
+  <figure><img src="img/progress.png" alt=""><figcaption>The Progress page.</figcaption></figure>
+  <table>
+    <tr><th>Card</th><th>What it shows</th></tr>
+    <tr><td>Completion</td><td>The share of all planned study days so far that you completed.</td></tr>
+    <tr><td>Last 7 days</td><td>The same, for the past week only.</td></tr>
+    <tr><td>Streak</td><td>How many days in a row every planned task was marked done or partial, and your best streak. Days with nothing planned don't break it, and today only counts against you once it's over.</td></tr>
+    <tr><td>Time logged</td><td>The minutes you logged on study days, compared with the time planned.</td></tr>
+  </table>
+  <h3>Activity map</h3>
+  <p>One square per day for the last several months. Darker squares mean more of that day's plan was done. Hover over or tap a square to see the date and how many tasks were done.</p>
+  <h3>Active topics and subjects</h3>
+  <p>Below the map, each active topic shows its progress bar and the days it has left, followed by a summary for each subject.</p>
+</div>
+
+<!-- ───────── 8 ───────── -->
+<div class="section">
+  <div class="kicker">08</div>
+  <h2>Subjects page and search</h2>
+  <p class="lead">An overview of every subject, and a search across everything you've written.</p>
+  <figure><img src="img/subjects.png" alt=""><figcaption>Each subject shows its topics, how on track it is, and what's being studied now.</figcaption></figure>
+  <ul>
+    <li><b>Open a subject</b> to see all its topics as cards, with every study day's goal, status and notes. Edit topics from here as well.</li>
+    <li><b>New subject</b> adds a subject without going to the calendar.</li>
+    <li><b>Archived subjects</b> are listed separately and can be restored.</li>
+    <li><b>Search goals and notes</b> finds any word in your day goals and notes across all subjects. Matches are highlighted; press <kbd>Esc</kbd> to clear.</li>
+  </ul>
+</div>
+
+<!-- ───────── 9 ───────── -->
+<div class="section">
+  <div class="kicker">09</div>
+  <h2>Reminders</h2>
+  <p class="lead">Planner can send notifications to your phone and laptop, even when the app is closed.</p>
+  <h3>Turning them on</h3>
+  <ol>
+    <li>On iPhone or iPad, first install the app to your Home Screen (see Getting started) and open it from its icon.</li>
+    <li>Go to <b>Settings → Notifications</b> and tap <b>Enable on this device</b>, then allow notifications.</li>
+    <li>Repeat on each device where you want reminders. Use <b>Send test</b> to check it works.</li>
+  </ol>
+  <p>The <b>Phone setup guide</b> in Settings has step-by-step help for Android and iPhone, including how to stop Android from delaying reminders and how Focus modes affect them.</p>
+  <h3>Kinds of reminder</h3>
+  <table>
+    <tr><th>Reminder</th><th>When it arrives</th></tr>
+    <tr><td>Daily task list</td><td>Everything planned for the day, at each time you set under Daily list times.</td></tr>
+    <tr><td>Before a task starts</td><td>A heads-up a few minutes before each study slot (the Heads-up setting).</td></tr>
+    <tr><td>Nudge if not started</td><td>If a slot has begun and you haven't tapped Start or Done (after the Nudge delay).</td></tr>
+    <tr><td>Check-in when a slot ends</td><td>Asks how it went; mark Done or Partial straight from the notification.</td></tr>
+    <tr><td>Deadlines and weekly items</td><td>Prep reminders before due dates and classes.</td></tr>
+  </table>
+  <p><b>All notifications</b> switches every kind off or on at once, on every device.</p>
+  <h3>Reminder schedule</h3>
+  <ul>
+    <li><b>Daily list times:</b> when the day's list is sent. Add several, for example morning and evening.</li>
+    <li><b>Heads-up before a task:</b> how many minutes before a slot the heads-up comes.</li>
+    <li><b>Nudge delay:</b> how many minutes into a slot before the not-started nudge.</li>
+    <li><b>Time zone:</b> reminders and "today" follow this zone. Use your device's zone, or pick another from the full list.</li>
+  </ul>
+</div>
+
+<!-- ───────── 10 ───────── -->
+<div class="section">
+  <div class="kicker">10</div>
+  <h2>Settings</h2>
+  <p class="lead">Changes save automatically; a small "Saved" appears at the top.</p>
+  <figure><img src="img/settings.png" alt=""><figcaption>Reminder schedule and appearance at the top of Settings.</figcaption></figure>
+  <h3>Appearance</h3>
+  <ul>
+    <li><b>Style:</b> <b>Satin Slate</b> (soft matte slate, the default) or <b>Monochrome</b> (crisp black and white).</li>
+    <li><b>Mode:</b> Light, Dark (the default) or System, which follows your device.</li>
+    <li>On a laptop, the round <b>sun/moon button</b> next to your name at the bottom of the sidebar switches between light and dark in one click.</li>
+  </ul>
+  <h3>Help</h3>
+  <p><b>Show tutorial</b> replays the guided tour. <b>Open guide</b> opens this document.</p>
+  <h3>Backup and sharing</h3>
+  <ul>
+    <li><b>Export</b> downloads your whole plan as a file: subjects, topics, goals, notes, deadlines and settings. Keep it as a backup.</li>
+    <li><b>Import</b> loads such a file. You'll see a preview first and can choose to <b>merge</b> it with your plan (for example a plan a friend shared) or <b>replace</b> your plan with it (to restore a backup).</li>
+  </ul>
+  <h3>Account</h3>
+  <p><b>Log out</b> signs you out on this device only. Your plan stays saved in your account.</p>
+  <figure><img src="img/settings2.png" alt=""><figcaption>Help, backup and account settings.</figcaption></figure>
+</div>
+
+<!-- ───────── 11 ───────── -->
+<div class="section">
+  <div class="kicker">11</div>
+  <h2>Shortcuts and tips</h2>
+  <h3>Keyboard shortcuts</h3>
+  <table>
+    <tr><th>Key</th><th>Where</th><th>What it does</th></tr>
+    <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Today</td><td>Previous or next day.</td></tr>
+    <tr><td><kbd>T</kbd></td><td>Today</td><td>Back to today.</td></tr>
+    <tr><td><kbd>Enter</kbd></td><td>Day goal</td><td>Saves the day.</td></tr>
+    <tr><td><kbd>Ctrl</kbd> + <kbd>Enter</kbd></td><td>Notes, topic form</td><td>Saves from inside a text box.</td></tr>
+    <tr><td><kbd>Esc</kbd></td><td>Anywhere</td><td>Closes a window or menu, or cancels a drag.</td></tr>
+    <tr><td>Right-click</td><td>Calendar column</td><td>Opens the subject's options where you click.</td></tr>
+  </table>
+  <h3>On your phone</h3>
+  <figure class="phone"><img src="img/m_today.png" alt=""><img src="img/m_cal.png" alt=""></figure>
+  <p>Everything works the same on a phone. Sections are in the bottom bar, task actions are in each task's <b>…</b> menu, and you can swipe sideways across the calendar's subject columns.</p>
+  <h3>Common questions</h3>
+  <p><b>I missed a day. Do I need to replan?</b> No. Missed and skipped work appears under Carried over on the following days. If you'd rather move the whole plan back, open the day and use Shift remaining days.</p>
+  <p><b>Why can't I add a topic at this time?</b> Another topic already uses that time on one of those days. The message names it; pick another time or move the other topic.</p>
+  <p><b>I'm not getting reminders.</b> Check Settings → Notifications says "On for this device", use Send test, and follow the Phone setup guide for your phone. On iPhone the app must be installed to the Home Screen.</p>
+  <p><b>Can I use it on several devices?</b> Yes. Sign in with the same account; your plan syncs. Turn on notifications on each device separately.</p>
+  <p><b>Will archiving delete anything?</b> No. Archived subjects are only hidden and can be restored from the Subjects page. Deleting is permanent.</p>
+</div>
+
+</body>
+</html>

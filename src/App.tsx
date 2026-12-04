@@ -6,6 +6,7 @@ import type { Me } from "../shared/types";
 import { api } from "./api";
 import { Menu, Spinner, ToastProvider, cx } from "./ui";
 import { useSettings } from "./settings/useSettings";
+import { Tour } from "./components/Tour";
 import Login from "./Login";
 
 const Today = lazy(() => import("./tabs/Today"));
@@ -111,7 +112,7 @@ function Shell() {
         </div>
         <div className="space-y-px">
           {TABS.map(({ id, label, Icon }) => (
-            <a key={id} href={`#${id}`}
+            <a key={id} href={`#${id}`} data-tour={`nav-${id}`}
               className={cx("flex h-9 items-center gap-3 rounded-[10px] px-2.5 text-[13.5px] transition duration-200",
                 tab === id ? "bg-surface font-medium text-fg shadow-card" : "text-muted hover:bg-hover hover:text-fg")}>
               <Icon size={16} strokeWidth={tab === id ? 1.9 : 1.6} className={tab === id ? "text-fg" : "text-subtle"} />{label}
@@ -141,10 +142,12 @@ function Shell() {
         </Suspense>
       </main>
 
+      <Tour />
+
       {/* ── mobile tab bar ── */}
       <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-6 border-t border-line bg-app/80 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl backdrop-saturate-150 md:hidden">
         {TABS.map(({ id, label, Icon }) => (
-          <a key={id} href={`#${id}`}
+          <a key={id} href={`#${id}`} data-tour={`nav-${id}`}
             className={cx("relative flex h-14 flex-col items-center justify-center gap-1 text-[10px] font-medium transition duration-200", tab === id ? "text-fg" : "text-subtle")}>
             {tab === id && <span className="absolute top-0 h-[2px] w-6 rounded-full bg-fg" />}
             <Icon size={20} strokeWidth={tab === id ? 1.9 : 1.5} />{label}
@@ -164,7 +167,7 @@ function ModeToggle() {
     save({ theme: dark ? "light" : "dark" });
   };
   return (
-    <button onClick={flip} aria-label={dark ? "Switch to light mode" : "Switch to dark mode"} title={dark ? "Light mode" : "Dark mode"}
+    <button onClick={flip} data-tour="mode" aria-label={dark ? "Switch to light mode" : "Switch to dark mode"} title={dark ? "Light mode" : "Dark mode"}
       className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-surface text-muted shadow-card transition duration-200 hover:text-fg active:scale-95">
       {dark ? <Sun size={15} strokeWidth={1.75} /> : <Moon size={15} strokeWidth={1.75} />}
     </button>
