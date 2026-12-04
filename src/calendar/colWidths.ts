@@ -35,13 +35,16 @@ export function useColWidths() {
   return { widths, save };
 }
 
-/** CSS grid template: gutter | subjects (fixed px when resized, else flexible) | "+ Subject". */
+/**
+ * CSS grid template: gutter | subjects | "+ Subject".
+ * Every subject column has a fixed width (its resized width, or `colMin`, which the calendar sizes so
+ * about 4 fit on a laptop). Columns never stretch to fill the page; the "+ Subject" column takes any space left.
+ */
 export function gridTemplate(ids: number[], widths: ColWidths, gutter: number, colMin: number, addW: number) {
-  const allFixed = ids.length > 0 && ids.every((id) => widths[id] != null);
   // A resized column can be wider than the minimum, never narrower (keeps the max-visible-columns rule).
   const w = (id: number) => Math.max(widths[id] ?? colMin, colMin);
-  const cols = ids.map((id) => (widths[id] != null ? `${w(id)}px` : `minmax(${colMin}px, 1fr)`));
-  const template = `${gutter}px ${cols.join(" ")} ${allFixed ? `minmax(${addW}px, 1fr)` : `${addW}px`}`;
+  const cols = ids.map((id) => `${w(id)}px`);
+  const template = `${gutter}px ${cols.join(" ")} minmax(${addW}px, 1fr)`;
   const minWidth = gutter + ids.reduce((s, id) => s + w(id), 0) + addW;
   return { template, minWidth };
 }

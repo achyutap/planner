@@ -207,8 +207,9 @@ export default function Calendar() {
     return () => ro.disconnect();
   }, [hasGrid]);
   const maxVisible = typeof window !== "undefined" && window.innerWidth < 768 ? 1 : typeof window !== "undefined" && window.innerWidth < 1200 ? 3 : 4;
-  // With more subjects than fit, leave room so the next column peeks in at the edge, hinting there's more to scroll to.
-  const peek = subjects.length > maxVisible ? (narrow ? 64 : 56) : 0;
+  // Column width is the same however many subjects there are: sized so `maxVisible` fit with room left for the
+  // next one to peek in at the edge. With fewer subjects the columns keep that width and don't stretch.
+  const peek = narrow ? 64 : 56;
   const colMin = Math.max(narrow ? 140 : 180, Math.floor((viewW - dateW - peek) / maxVisible));
   const ids = useMemo(() => subjects.map((s) => s.id), [subjects]);
   const { template, minWidth } = gridTemplate(ids, widths, dateW, colMin, addW);

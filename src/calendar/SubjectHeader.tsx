@@ -145,11 +145,11 @@ export function AddSubjectHeader({ subjects }: { subjects: Subject[] }) {
     <>
       <button
         ref={setBtn} type="button" data-tour="add-subject" onClick={() => setOpen((o) => !o)} aria-expanded={open}
-        className={cx("flex h-8 w-full items-center justify-center gap-1.5 rounded-lg text-[12.5px] font-medium text-muted transition hover:bg-hover hover:text-fg", open && "bg-hover text-fg")}
+        className={cx("flex h-8 w-full max-w-[150px] items-center justify-center gap-1.5 rounded-lg text-[12.5px] font-medium text-muted transition hover:bg-hover hover:text-fg", open && "bg-hover text-fg")}
       >
         <Plus size={14} strokeWidth={2} />Subject
       </button>
-      <Popover anchor={btn} open={open} onClose={() => setOpen(false)} align="end" width={316} className="!p-3">
+      <Popover anchor={btn} open={open} onClose={() => setOpen(false)} align="start" width={316} className="!p-3">
         <div className="mb-2.5 text-[12px] font-medium text-subtle">New subject</div>
         <AddSubjectForm subjects={subjects} onDone={() => setOpen(false)} />
       </Popover>
