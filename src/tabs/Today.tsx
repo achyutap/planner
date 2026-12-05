@@ -1,13 +1,14 @@
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import { AlertTriangle, ArrowUpRight, CalendarDays, CalendarPlus, ChevronLeft, ChevronRight, CircleCheck } from "lucide-react";
 import type { DayEntryFields, ExtraItem, PrepItem, TaskItem, TodayResponse } from "../../shared/types";
-import { addDays, nowIn, toMinutes, weekday } from "../../shared/dates";
+import { addDays, diffDays, nowIn, toMinutes, weekday } from "../../shared/dates";
 import { invalidate, mutate, useApi } from "../api";
 import { go, useMe, useRoute } from "../App";
 import { Button, Card, DatePopover, Empty, IconButton, SectionLabel, Spinner, cx, useToast } from "../ui";
-import { DayProgress, ExtraRow, PrepRow, Resolution, TaskRow } from "../today/cards";
+import { DayProgress, ExtraRow, PrepRow, Resolution } from "../today/cards";
+import { Timeline } from "../today/Timeline";
 import { EntryEditor, EntryTarget } from "../today/EntryEditor";
-import { WEEKDAYS, dayMonthLong, entryKey, fmtMinutes, isDate, relDayCap, slotMinutes } from "../today/format";
+import { WEEKDAYS, dayMonthLong, entryKey, fmtMinutes, isDate, relDay, relDayCap, shortDate, slotMinutes } from "../today/format";
 
 /** Ticks every 30 s so "Now / Next" and the default date stay current. */
 function useNow(tz: string) {
@@ -101,8 +102,8 @@ export default function Today() {
   const doneCount = tasks.filter((t) => t.entry.status === "done").length + prep.filter((p) => p.done).length;
   const planned = tasks.reduce((n, t) => n + slotMinutes(t.start_time, t.end_time), 0);
 
-  const { nowKey, nextKey } = useMemo(() => {
-    if (!isToday) return { nowKey: null, nextKey: null };
+  const { nextKey } = useMemo(() => {
+    if (!isToday) return { nextKey: null };
     const open = tasks.filter((t) => t.entry.status !== "done" && t.entry.status !== "skipped" && t.start_time);
     const cur = open.find((t) => {
       const s = toMinutes(t.start_time!);
@@ -111,7 +112,7 @@ export default function Today() {
     });
     const nxt = open.filter((t) => t !== cur && toMinutes(t.start_time!) > now.minutes)
       .sort((a, b) => a.start_time!.localeCompare(b.start_time!))[0];
-    return { nowKey: cur ? entryKey(cur.topic_id, cur.date) : null, nextKey: nxt ? entryKey(nxt.topic_id, nxt.date) : null };
+    return { nextKey: nxt ? entryKey(nxt.topic_id, nxt.date) : null };
   }, [tasks, isToday, now.minutes]);
 
   // Extras: open ones from the server + ones resolved here (kept visible), newest first.
@@ -126,6 +127,12 @@ export default function Today() {
     for (const [k, v] of Object.entries(resolvedMap)) if (!seen.has(k)) all.push(v);
     return all.sort((a, b) => b.item.date.localeCompare(a.item.date) || (a.item.start_time ?? "99").localeCompare(b.item.start_time ?? "99"));
   }, [fresh, resolvedMap]);
+  // Carried-over work grouped by the day it came from, most recent day first.
+  const carriedGroups = useMemo(() => {
+    const m = new Map<string, typeof extras>();
+    for (const x of extras) m.set(x.item.date, [...(m.get(x.item.date) ?? []), x]);
+    return [...m.entries()].sort((a, b) => b[0].localeCompare(a[0]));
+  }, [extras]);
   const nothing = tasks.length === 0 && prep.length === 0 && extras.length === 0;
   const extraOpen = extras.filter((x) => !x.how).length;
   const allDone = total > 0 && doneCount === total;
@@ -198,7 +205,7 @@ export default function Today() {
                 Open in calendar<ArrowUpRight size={13} strokeWidth={1.6} />
               </button>
             }>
-            Study
+            {isToday ? "Today's tasks" : `Tasks for ${relDay(date, now.date) === "tomorrow" || relDay(date, now.date) === "yesterday" ? relDay(date, now.date) : dayMonthLong(date)}`}
           </SectionLabel>
           {tasks.length === 0 ? (
             <Card className="flex animate-rise flex-wrap items-center justify-between gap-2 px-5 py-4" style={{ animationDelay: "40ms" }}>
@@ -206,52 +213,54 @@ export default function Today() {
               <Button size="sm" variant="ghost" onClick={() => go("calendar", date)}>Plan on calendar</Button>
             </Card>
           ) : (
-            <Card className="animate-rise divide-y divide-line overflow-hidden p-0" style={{ animationDelay: "40ms" }}>
-              {tasks.map((t) => {
-                const k = entryKey(t.topic_id, t.date);
-                return (
-                  <TaskRow key={k} task={t}
-                    highlight={k === nowKey ? "now" : k === nextKey ? "next" : undefined}
-                    onUpdate={(f) => updateEntry(t.topic_id, t.date, f)}
-                    onOpen={() => setEditing({ topic_id: t.topic_id, date: t.date, entry: t.entry })} />
-                );
-              })}
-            </Card>
-          )}
-
-          {prep.length > 0 && (
-            <>
-              <SectionLabel count={prep.length}>Prep for upcoming</SectionLabel>
-              <Card className="animate-rise divide-y divide-line overflow-hidden p-0" style={{ animationDelay: "80ms" }}>
-                {prep.map((p) => <PrepRow key={`${p.event_id}|${p.occurrence}`} item={p} onToggle={() => togglePrep(p)} />)}
-              </Card>
-            </>
-          )}
-
-          {allDone && (
-            <div className="mt-6 flex items-center justify-center gap-2 text-[13px] text-muted">
-              <CircleCheck size={15} strokeWidth={1.6} className="text-success" />
-              Everything for {isToday ? "today" : "this day"} is done.
+            <div className="animate-rise" style={{ animationDelay: "40ms" }}>
+              <Timeline tasks={tasks} nowMin={isToday ? now.minutes : null} progress={isToday ? now.minutes : date < now.date ? 1e6 : -1} nextKey={nextKey}
+                onUpdate={(t, f) => updateEntry(t.topic_id, t.date, f)}
+                onOpen={(t) => setEditing({ topic_id: t.topic_id, date: t.date, entry: t.entry })} />
             </div>
           )}
 
-          {extras.length > 0 && (
-            <>
-              <SectionLabel count={extraOpen || undefined}>Carried over</SectionLabel>
-              <p className="-mt-1 mb-3 px-0.5 text-[12.5px] text-subtle">
-                Unfinished work from the last two weeks. Clearing it doesn't change a topic's schedule.
-              </p>
-              <Card className="animate-rise divide-y divide-line overflow-hidden p-0" style={{ animationDelay: "120ms" }}>
-                {extras.map(({ item, how }) => (
-                  <ExtraRow key={entryKey(item.topic_id, item.date)} item={item} viewDate={date} resolved={how}
+          {carriedGroups.map(([from, group], gi) => (
+            <Fragment key={from}>
+              <SectionLabel count={group.filter((x) => !x.how).length || undefined}>
+                Carried from {diffDays(date, from) === 1 ? "yesterday" : shortDate(from)}
+              </SectionLabel>
+              {gi === 0 && (
+                <p className="-mt-1 mb-3 px-0.5 text-[12.5px] text-subtle">
+                  Unfinished work from earlier days. Clearing it doesn't change a topic's schedule.
+                </p>
+              )}
+              <div className="animate-rise space-y-2.5" style={{ animationDelay: "80ms" }}>
+                {group.map(({ item, how }) => (
+                  <ExtraRow key={entryKey(item.topic_id, item.date)} item={item} resolved={how}
                     onDone={() => resolveExtra(item, "done")}
                     onDismiss={() => resolveExtra(item, "dismissed")}
                     onDayDone={() => resolveExtra(item, "daydone")}
                     onUndo={() => undoExtra(item)}
                     onOpen={() => setEditing({ topic_id: item.topic_id, date: item.date, entry: item.entry })} />
                 ))}
-              </Card>
-            </>
+              </div>
+            </Fragment>
+          ))}
+
+          {([["deadline", "Deadlines"], ["weekly", "Weekly tasks"]] as const).map(([kind, title]) => {
+            const list = prep.filter((p) => p.kind === kind);
+            if (!list.length) return null;
+            return (
+              <Fragment key={kind}>
+                <SectionLabel count={list.filter((p) => !p.done).length || undefined}>{title}</SectionLabel>
+                <div className="animate-rise space-y-2.5" style={{ animationDelay: "120ms" }}>
+                  {list.map((p) => <PrepRow key={`${p.event_id}|${p.occurrence}`} item={p} onToggle={() => togglePrep(p)} />)}
+                </div>
+              </Fragment>
+            );
+          })}
+
+          {allDone && (
+            <div className="mt-8 flex items-center justify-center gap-2 text-[13px] text-muted">
+              <CircleCheck size={15} strokeWidth={1.6} className="text-success" />
+              Everything for {isToday ? "today" : "this day"} is done.
+            </div>
           )}
         </div>
       )}

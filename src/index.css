@@ -196,6 +196,35 @@ input[type="time"]::-webkit-calendar-picker-indicator { opacity: .55; cursor: po
   border-color: color-mix(in srgb, var(--cc) 50%, #fff);
   box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 18%, transparent);
 }
+/* Today tab cards (.day-card, --c = subject colour). Light: near-white card with a soft subject-tinted
+   gradient, colour hairline and subject-tinted text greys. Dark: subject-tinted surface. data-live = happening now, data-muted = done/skipped. */
+.day-card {
+  --cc: oklch(from var(--c) calc(l * .78) calc(c * 1.2) h);
+  --dc-title: color-mix(in srgb, var(--cc) 58%, #0b0b10);
+  /* text inside a light card: grey tinted towards the subject, dark enough to read on the tint */
+  --color-muted: color-mix(in srgb, var(--cc) 22%, #4b4b55);
+  --color-subtle: color-mix(in srgb, var(--cc) 22%, #80808c);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--cc) 11%, #fff), color-mix(in srgb, var(--cc) 6%, #fff));
+  border-color: color-mix(in srgb, var(--cc) 30%, #fff);
+  box-shadow: 0 1px 2px rgb(16 16 24 / .05), 0 2px 8px -4px color-mix(in srgb, var(--cc) 25%, transparent);
+}
+.day-card[data-live] {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--cc) 17%, #fff), color-mix(in srgb, var(--cc) 9%, #fff));
+  border-color: color-mix(in srgb, var(--cc) 70%, #fff);
+  box-shadow: 0 1px 2px rgb(16 16 24 / .06), 0 8px 22px -10px color-mix(in srgb, var(--cc) 55%, transparent);
+}
+.day-card[data-muted] { --dc-title: var(--subtle); --color-muted: var(--muted); --color-subtle: var(--subtle); background: var(--surface); border-color: var(--line); box-shadow: none; }
+.dark .day-card {
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --dc-title: color-mix(in srgb, var(--c) 35%, var(--fg));
+  background: color-mix(in srgb, var(--c) 13%, var(--surface));
+  border-color: color-mix(in srgb, var(--c) 30%, var(--surface));
+}
+.dark .day-card[data-live] { background: color-mix(in srgb, var(--c) 20%, var(--surface)); border-color: color-mix(in srgb, var(--c) 70%, var(--surface)); box-shadow: 0 6px 20px -10px color-mix(in srgb, var(--c) 60%, transparent); }
+.dark .day-card[data-muted] { --dc-title: var(--subtle); background: var(--surface); border-color: var(--line); box-shadow: none; }
+.day-card .dc-title { color: var(--dc-title); }
+
 .dark .topic-card {
   --tc-div: color-mix(in srgb, var(--c) 26%, var(--surface));
   --tc-title: color-mix(in srgb, var(--c) 45%, var(--fg));

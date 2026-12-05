@@ -1,21 +1,21 @@
-import { ReactNode, useState } from "react";
+import { CSSProperties, ReactNode, useState } from "react";
 import {
-  CalendarCheck, Check as CheckIcon, Clock, Contrast, CornerDownRight, Flag, MoreHorizontal, NotebookPen, Play, Repeat,
+  CalendarCheck, Check as CheckIcon, Clock, Contrast, Flag, MoreHorizontal, NotebookPen, Play, Repeat,
   SkipForward, Undo2, X,
 } from "lucide-react";
 import type { DayEntryFields, ExtraItem, PrepItem, TaskItem } from "../../shared/types";
-import { diffDays, time12 } from "../../shared/dates";
+import { time12 } from "../../shared/dates";
 import { Badge, Check, IconButton, Menu, MenuItem, SubjectChip, cx } from "../ui";
-import { WEEKDAYS, fmtMinutes, shortDate } from "./format";
+import { WEEKDAYS, WEEKDAYS_SHORT, dayMonth, fmtMinutes } from "./format";
 
-const I = { size: 14, strokeWidth: 1.6 } as const;
+export const I = { size: 14, strokeWidth: 1.6 } as const;
 
 /* ───────────────────────── shared bits ───────────────────────── */
 
 export type RowAction = { label: string; icon: ReactNode; onSelect: () => void; active?: boolean; tone?: "success"; iconOnly?: boolean };
 
 /** Subtle inline buttons, desktop only. */
-function InlineActions({ actions, className }: { actions: RowAction[]; className?: string }) {
+export function InlineActions({ actions, className }: { actions: RowAction[]; className?: string }) {
   return (
     <div className={cx("hidden items-center gap-0.5 md:flex", className)}>
       {actions.map((a) => (
@@ -32,7 +32,7 @@ function InlineActions({ actions, className }: { actions: RowAction[]; className
 }
 
 /** Compact "…" menu, mobile only, so rows stay clean. */
-function MobileMenu({ actions, extra = [] }: { actions: RowAction[]; extra?: MenuItem[] }) {
+export function MobileMenu({ actions, extra = [] }: { actions: RowAction[]; extra?: MenuItem[] }) {
   const [anchor, setAnchor] = useState<HTMLDivElement | null>(null);
   const [open, setOpen] = useState(false);
   return (
@@ -46,12 +46,12 @@ function MobileMenu({ actions, extra = [] }: { actions: RowAction[]; extra?: Men
   );
 }
 
-function Meta({ children }: { children: ReactNode }) {
+export function Meta({ children }: { children: ReactNode }) {
   return <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[12px] text-subtle">{children}</div>;
 }
 const Dot = () => <span aria-hidden className="text-line-strong">·</span>;
 
-function Goal({ text, isDefault, struck }: { text: string; isDefault: boolean; struck?: boolean }) {
+export function Goal({ text, isDefault, struck }: { text: string; isDefault: boolean; struck?: boolean }) {
   if (!text) return null;
   return (
     <p className={cx("mt-2 whitespace-pre-wrap text-[13px] leading-relaxed", isDefault ? "text-subtle" : "text-muted", struck && "line-through decoration-line-strong")}>
@@ -61,7 +61,7 @@ function Goal({ text, isDefault, struck }: { text: string; isDefault: boolean; s
   );
 }
 
-function Logged({ notes, minutes }: { notes: string; minutes: number }) {
+export function Logged({ notes, minutes }: { notes: string; minutes: number }) {
   if (!notes && !minutes) return null;
   return (
     <div className="mt-1.5 flex items-start gap-3 text-[12px] text-subtle">
@@ -78,6 +78,49 @@ function TimeCol({ top, bottom, accent, faded }: { top: ReactNode; bottom?: Reac
       <div className={cx("text-[12.5px] font-medium", accent ? "text-accent" : "text-muted")}>{top}</div>
       {bottom && <div className="mt-0.5 text-[11px] text-subtle/80">{bottom}</div>}
     </div>
+  );
+}
+
+/** Subject-tinted card used across the Today tab (styled in index.css `.day-card`; --c = subject colour). */
+export function DayCard({ color, live, muted, className, style, children }: {
+  color: string; live?: boolean; muted?: boolean; className?: string; style?: CSSProperties; children: ReactNode;
+}) {
+  return (
+    <div className={cx("day-card group relative rounded-[14px] border transition-colors duration-200", className)}
+      data-live={live || undefined} data-muted={muted || undefined}
+      style={{ "--c": color, ...style } as CSSProperties}>
+      {children}
+    </div>
+  );
+}
+
+/** "9:30 AM" → 9:30 with a small AM/PM, matching the timeline's clock labels. */
+function ampm(v: ReactNode): ReactNode {
+  const m = typeof v === "string" ? /^(.*) (AM|PM)$/.exec(v) : null;
+  return m ? <>{m[1]}<span className="ml-[3px] text-[9.5px] font-semibold tracking-wide opacity-60">{m[2]}</span></> : v;
+}
+
+export const GUTTER = "w-[50px] shrink-0 sm:w-[58px]";
+/** Width of the Today timeline's rail column; other sections leave the same space so cards line up. */
+export const RAIL = "w-4 shrink-0 sm:w-5";
+
+/** Label column left of a card: `top` level with the card's top edge, `bottom` level with its bottom edge. */
+export function Gutter({ top, bottom, faded, accent }: { top?: ReactNode; bottom?: ReactNode; faded?: boolean; accent?: boolean }) {
+  return (
+    <div className={cx(GUTTER, "flex flex-col items-end justify-between gap-1 whitespace-nowrap py-[3px] text-right tabular-nums leading-none", faded && "opacity-55")}>
+      <span className={cx("text-[13px] font-semibold", accent ? "text-accent" : "text-fg")}>{ampm(top)}</span>
+      {bottom && <span className="text-[11.5px] font-medium text-subtle">{ampm(bottom)}</span>}
+    </div>
+  );
+}
+
+/** Rail column beside non-timeline cards: a short colour mark level with the top label. */
+export function Spacer({ color, faded }: { color: string; faded?: boolean }) {
+  return (
+    <span className={cx(RAIL, "relative")}>
+      <span className="absolute left-1/2 top-[3px] h-[11px] w-[11px] -translate-x-1/2 rounded-full border-[2.5px]"
+        style={{ borderColor: color, opacity: faded ? 0.5 : 1 }} />
+    </span>
   );
 }
 
@@ -155,13 +198,11 @@ const REASON: Record<ExtraItem["reason"], { label: string; tone: "warning" | "ne
 const RESOLVED_LABEL: Record<Resolution, string> = { done: "Caught up", daydone: "Day marked done", dismissed: "Dismissed" };
 
 /** Leftover work from an earlier day. */
-export function ExtraRow({ item, viewDate, resolved, onDone, onDismiss, onDayDone, onUndo, onOpen }: {
-  item: ExtraItem; viewDate: string; resolved?: Resolution;
+export function ExtraRow({ item, resolved, onDone, onDismiss, onDayDone, onUndo, onOpen }: {
+  item: ExtraItem; resolved?: Resolution;
   onDone: () => void; onDismiss: () => void; onDayDone: () => void; onUndo: () => void; onOpen: () => void;
 }) {
   const r = REASON[item.reason];
-  const ago = diffDays(viewDate, item.date);
-  const from = ago === 1 ? "from yesterday" : `from ${shortDate(item.date)}`;
   const actions: RowAction[] = resolved
     ? [{ label: "Undo", icon: <Undo2 {...I} />, onSelect: onUndo }]
     : [
@@ -171,31 +212,32 @@ export function ExtraRow({ item, viewDate, resolved, onDone, onDismiss, onDayDon
     ];
   const notes: RowAction = { label: "Open notes", icon: <NotebookPen {...I} />, onSelect: onOpen, iconOnly: true };
   return (
-    <div className={ROW}>
-      <TimeCol top={ago === 1 ? "Yesterday" : shortDate(item.date).split(" ").slice(0, 1).join(" ")}
-        bottom={ago === 1 ? undefined : shortDate(item.date).split(" ").slice(1).join(" ")} faded={!!resolved} />
-      <div className="pt-px">
-        <Check checked={resolved === "done" || resolved === "daydone"} color={item.color} onChange={resolved ? onUndo : onDone} />
-      </div>
-      <div className="min-w-0 flex-1">
-        <button type="button" onClick={onOpen} className="block w-full rounded-md text-left outline-offset-4">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span className={cx("text-[14px] font-medium leading-snug", resolved ? "text-subtle line-through decoration-line-strong" : "text-fg")}>{item.topic_title}</span>
-            {resolved ? <Badge>{RESOLVED_LABEL[resolved]}</Badge> : <Badge tone={r.tone}>{r.label}</Badge>}
-          </div>
-          <Meta>
-            <SubjectChip name={item.subject_name} color={item.color} muted={!!resolved} />
-            <span className="tabular-nums">Day {item.day_index} of {item.day_count}</span>
-            <Dot /><span className="inline-flex items-center gap-1"><CornerDownRight size={12} strokeWidth={1.6} className="shrink-0" />{from}</span>
-          </Meta>
-          {!resolved && <Goal text={item.text} isDefault={item.is_default} />}
-          {!resolved && <Logged notes={item.entry.notes} minutes={0} />}
-        </button>
-      </div>
-      <div className="flex shrink-0 items-start">
-        <InlineActions actions={[...actions, notes]} className="-mt-0.5" />
-        <MobileMenu actions={actions.map((a) => ({ ...a, iconOnly: false }))} extra={["divider", { label: "Open notes", icon: <NotebookPen {...I} />, onSelect: onOpen }]} />
-      </div>
+    <div className="flex gap-2 sm:gap-2.5">
+      <Gutter top={item.start_time ? time12(item.start_time) : undefined} bottom={item.end_time ? time12(item.end_time) : undefined} faded={!!resolved} />
+      <Spacer color={item.color} faded={!!resolved} />
+      <DayCard color={item.color} muted={!!resolved} className="flex min-w-0 flex-1 gap-3 px-3.5 py-3 sm:px-4">
+        <div className="pt-px">
+          <Check checked={resolved === "done" || resolved === "daydone"} color={item.color} onChange={resolved ? onUndo : onDone} />
+        </div>
+        <div className="min-w-0 flex-1">
+          <button type="button" onClick={onOpen} className="block w-full rounded-md text-left outline-offset-4">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span className={cx("dc-title text-[15px] font-semibold leading-snug", resolved && "line-through decoration-line-strong")}>{item.topic_title}</span>
+              {resolved ? <Badge>{RESOLVED_LABEL[resolved]}</Badge> : <Badge tone={r.tone}>{r.label}</Badge>}
+            </div>
+            <Meta>
+              <SubjectChip name={item.subject_name} color={item.color} muted={!!resolved} />
+              <span className="tabular-nums text-muted">Day {item.day_index} of {item.day_count}</span>
+            </Meta>
+            {!resolved && <Goal text={item.text} isDefault={item.is_default} />}
+            {!resolved && <Logged notes={item.entry.notes} minutes={0} />}
+          </button>
+        </div>
+        <div className="-mr-1 flex shrink-0 items-start">
+          <InlineActions actions={[...actions, notes]} className="-mt-1" />
+          <MobileMenu actions={actions.map((a) => ({ ...a, iconOnly: false }))} extra={["divider", { label: "Open notes", icon: <NotebookPen {...I} />, onSelect: onOpen }]} />
+        </div>
+      </DayCard>
     </div>
   );
 }
@@ -214,20 +256,24 @@ export function PrepRow({ item, onToggle }: { item: PrepItem; onToggle: () => vo
   const color = item.color ?? "var(--accent)";
   const when = whenLabel(item);
   const KindIcon = item.kind === "deadline" ? Flag : Repeat;
+  const top = item.days_until <= 0 ? "Today" : item.days_until === 1 ? "Tomorrow" : WEEKDAYS_SHORT[new Date(item.occurrence + "T00:00:00Z").getUTCDay()];
   return (
-    <div className={ROW}>
-      <TimeCol top={((t) => t.charAt(0).toUpperCase() + t.slice(1))(when.text.replace(/^Due /, ""))} bottom={item.time ? time12(item.time) : undefined} faded={item.done} />
-      <div className="pt-px"><Check checked={item.done} color={color} onChange={onToggle} /></div>
-      <div className="min-w-0 flex-1">
-        <div className={cx("text-[14px] font-medium leading-snug", item.done ? "text-subtle line-through decoration-line-strong" : "text-fg")}>
-          {item.prep_note || `Prepare for ${item.title}`}
+    <div className="flex gap-2 sm:gap-2.5">
+      <Gutter top={top} bottom={item.time ? time12(item.time) : dayMonth(item.occurrence)} faded={item.done} />
+      <Spacer color={color} faded={item.done} />
+      <DayCard color={color} muted={item.done} className="flex min-w-0 flex-1 gap-3 px-3.5 py-3 sm:px-4">
+        <div className="pt-px"><Check checked={item.done} color={color} onChange={onToggle} /></div>
+        <div className="min-w-0 flex-1">
+          <div className={cx("dc-title text-[15px] font-semibold leading-snug", item.done && "line-through decoration-line-strong")}>
+            {item.prep_note || `Prepare for ${item.title}`}
+          </div>
+          <Meta>
+            <span className="inline-flex items-center gap-1 text-muted"><KindIcon size={12} strokeWidth={1.6} className="shrink-0" />{item.title}</span>
+            <Dot /><span className={cx("font-medium", item.done ? "text-subtle" : when.tone)}>{when.text}</span>
+            {item.subject_name && <><Dot /><SubjectChip name={item.subject_name} color={color} muted={item.done} /></>}
+          </Meta>
         </div>
-        <Meta>
-          <span className="inline-flex items-center gap-1 text-muted"><KindIcon size={12} strokeWidth={1.6} className="shrink-0" />{item.title}</span>
-          <Dot /><span className={cx("font-medium", item.done ? "text-subtle" : when.tone)}>{when.text}</span>
-          {item.subject_name && <><Dot /><SubjectChip name={item.subject_name} color={color} muted={item.done} /></>}
-        </Meta>
-      </div>
+      </DayCard>
     </div>
   );
 }
