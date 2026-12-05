@@ -4,7 +4,7 @@
  * - /api/* is NEVER cached or intercepted.
  * - Web push: shows PushPayload notifications (see shared/types.ts) and handles action buttons.
  */
-const VERSION = "v1";
+const VERSION = "v2"; // bump when cached files change (v2: new logo)
 const CACHE = `planner-${VERSION}`;
 const SHELL = "/";
 const STATIC = ["/", "/manifest.webmanifest", "/icon.svg", "/icon-192.png", "/icon-512.png"];
