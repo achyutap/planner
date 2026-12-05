@@ -1,6 +1,6 @@
 <!doctype html>
 <!--
-  TEMPORARY logo test page (options 1, 4, 10 from design-preview/logos.html).
+  TEMPORARY logo test page (options 1, 4, 4-clearer, 10 from design-preview/logos.html).
   Standalone: nothing in the app links to or imports this file. Delete this one file once a logo is chosen.
   Open at /logo-test.html
 -->
@@ -20,7 +20,7 @@
   h1 { font-size:22px; letter-spacing:-.02em; margin:0; }
   .sub { color:var(--muted); font-size:13px; margin:4px 0 18px; }
   .bar { position:sticky; top:0; z-index:5; background:var(--bg); padding:10px 0 12px; margin:0 -2px; }
-  .pick { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .pick { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
   .pick button { display:flex; flex-direction:column; align-items:center; gap:6px; padding:10px 6px; border-radius:14px; border:1.5px solid var(--line); background:var(--surface); color:var(--fg); font:600 12.5px system-ui, sans-serif; cursor:pointer; }
   .pick button svg { width:40px; height:40px; border-radius:10px; display:block; }
   .pick button span { color:var(--muted); font-weight:500; font-size:11px; }
@@ -100,25 +100,29 @@ const LOGOS = {
     `<rect x="16" y="16" width="8" height="32" rx="3" fill="${W}"/><rect x="28" y="16" width="8" height="24" rx="3" fill="${A}"/><rect x="40" y="16" width="8" height="32" rx="3" fill="${D}"/>` },
   4: { name: "Topic blocks", body:
     `<rect x="14" y="14" width="10" height="22" rx="3.5" fill="${A}"/><rect x="27" y="22" width="10" height="28" rx="3.5" fill="${W}"/><rect x="40" y="14" width="10" height="14" rx="3.5" fill="${D}"/><rect x="40" y="32" width="10" height="18" rx="3.5" fill="${A}" opacity=".55"/>` },
+  // 4, made clearer: darker background, brighter and slightly wider columns, no faded block.
+  "4b": { name: "Topic blocks, clearer", label: "4 clearer", bg: ["#161922", "#0a0c10"], body:
+    `<rect x="12.5" y="13" width="11.5" height="23" rx="3.5" fill="#9fb1ff"/><rect x="26.25" y="21" width="11.5" height="30" rx="3.5" fill="#f4f6fb"/><rect x="40" y="13" width="11.5" height="14" rx="3.5" fill="#7c88a8"/><rect x="40" y="30.5" width="11.5" height="20.5" rx="3.5" fill="#9fb1ff"/>` },
   10: { name: "Progress ring", body:
     `<defs><linearGradient id="ID-r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${A}"/><stop offset="1" stop-color="${PURPLE}"/></linearGradient></defs><circle cx="32" cy="32" r="17" fill="none" stroke="${D}" stroke-width="7" opacity=".6"/><path d="M32 15a17 17 0 1 1-16.2 22.2" fill="none" stroke="url(#ID-r)" stroke-width="7" stroke-linecap="round"/><path d="M25 32.5l5 5 9.5-10" fill="none" stroke="${W}" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>` },
 };
 let uid = 0;
 function svg(n) {
   const id = "g" + (++uid);
-  const back = `<defs><linearGradient id="${id}-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#232733"/><stop offset="1" stop-color="#14171d"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#${id}-bg)"/>`;
+  const [top, bottom] = LOGOS[n].bg || ["#232733", "#14171d"];
+  const back = `<defs><linearGradient id="${id}-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#${id}-bg)"/>`;
   return `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">${back}${LOGOS[n].body.replaceAll("ID", id)}</svg>`;
 }
 
 // Plain placeholder apps around the icon on the mock home screen (no real brands).
 const OTHERS = [["#4f7cf0","Mail"],["#3fbf7f","Phone",1],["#f0a23f","Notes"],["#e2546b","Music",1],["#7a5af0","Photos"],["#2fb6c9","Maps",1],["#6b7280","Settings",1],["#ef7d4f","Clock",1],["#4aa3df","Files"],["#c4579b","Camera",1],["#59a95b","Health"]];
 
-let current = Number(new URLSearchParams(location.search).get("opt")) || Number(localStorage.getItem("logo-test")) || 1;
-if (!LOGOS[current]) current = 1;
+let current = new URLSearchParams(location.search).get("opt") || localStorage.getItem("logo-test") || "1";
+if (!LOGOS[current]) current = "1";
 
 function render() {
-  document.getElementById("pick").innerHTML = Object.keys(LOGOS).map((n) =>
-    `<button aria-pressed="${+n === current}" data-n="${n}">${svg(n)}Option ${n}<span>${LOGOS[n].name}</span></button>`).join("");
+  document.getElementById("pick").innerHTML = ["1", "4", "4b", "10"].map((n) =>
+    `<button aria-pressed="${n === String(current)}" data-n="${n}">${svg(n)}${LOGOS[n].label || "Option " + n}<span>${LOGOS[n].name}</span></button>`).join("");
   document.querySelectorAll("[data-logo]").forEach((el) => (el.innerHTML = svg(current)));
   const apps = OTHERS.map(([c, n, r]) => `<div class="app"><div class="ph${r ? " r" : ""}" style="background:${c}"><i></i></div>${n}</div>`);
   apps.splice(5, 0, `<div class="app">${svg(current)}Planner</div>`);
@@ -131,7 +135,7 @@ function render() {
 
 document.getElementById("pick").addEventListener("click", (e) => {
   const b = e.target.closest("button[data-n]"); if (!b) return;
-  current = +b.dataset.n; localStorage.setItem("logo-test", current); render();
+  current = b.dataset.n; localStorage.setItem("logo-test", current); render();
 });
 document.getElementById("theme").addEventListener("click", () => {
   document.body.classList.toggle("light");
