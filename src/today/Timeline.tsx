@@ -11,8 +11,7 @@ const MIN_GAP = 10;
 type Slot = { task: TaskItem; s: number; e: number };
 type Stop =
   | ({ kind: "task" } & Slot)
-  | { kind: "gap"; s: number; e: number }
-  | { kind: "now"; where: "before" | "after" };
+  | { kind: "gap"; s: number; e: number };
 
 /** "9:00 AM" from minutes since midnight (wraps past midnight). */
 const clock = (m: number) => {
@@ -20,7 +19,7 @@ const clock = (m: number) => {
   return time12(`${String(Math.floor(x / 60)).padStart(2, "0")}:${String(x % 60).padStart(2, "0")}`);
 };
 
-function buildStops(tasks: TaskItem[], nowMin: number | null): Stop[] {
+function buildStops(tasks: TaskItem[]): Stop[] {
   const timed: Slot[] = tasks
     .filter((t) => t.start_time)
     .map((t) => {
@@ -36,10 +35,6 @@ function buildStops(tasks: TaskItem[], nowMin: number | null): Stop[] {
     if (cursor !== null && x.s - cursor >= MIN_GAP) out.push({ kind: "gap", s: cursor, e: x.s });
     out.push({ kind: "task", ...x });
     cursor = Math.max(cursor ?? x.e, x.e);
-  }
-  if (nowMin !== null && timed.length) {
-    if (nowMin < timed[0].s) out.unshift({ kind: "now", where: "before" });
-    else if (cursor !== null && nowMin >= cursor) out.push({ kind: "now", where: "after" });
   }
   return out;
 }
@@ -60,29 +55,27 @@ export function Timeline({ tasks, nowMin, progress, nextKey, onUpdate, onOpen }:
   onUpdate: (t: TaskItem, f: Partial<DayEntryFields>) => void;
   onOpen: (t: TaskItem) => void;
 }) {
-  const stops = buildStops(tasks, nowMin);
+  const stops = buildStops(tasks);
+  const slots = stops.filter((x): x is Extract<Stop, { kind: "task" }> => x.kind === "task");
+  const dayStart = slots[0]?.s ?? 0;
+  const dayEnd = Math.max(0, ...slots.map((x) => x.e));
   const untimed = tasks.filter((t) => !t.start_time);
-  const firstSlot = stops.find((s) => s.kind === "task") as Slot | undefined;
 
   return (
     <div>
       {stops.length > 0 && (
         <ol>
+          <EndCap at="start" progress={progress} edge={dayStart} nowMin={nowMin} />
           {stops.map((st, i) => {
-            const first = i === 0, last = i === stops.length - 1;
+            const last = i === stops.length - 1;
             if (st.kind === "gap") return <GapRow key={`g${st.s}`} s={st.s} e={st.e} progress={progress} nowMin={nowMin} last={last} />;
-            if (st.kind === "now") {
-              return <NowRow key="now" nowMin={nowMin!} first={first} last={last}
-                caption={st.where === "before" && firstSlot
-                  ? `first task in ${fmtMinutes(firstSlot.s - nowMin!)}`
-                  : "today's slots are over"} />;
-            }
             const k = entryKey(st.task.topic_id, st.task.date);
             return (
-              <SlotRow key={k} slot={st} progress={progress} nowMin={nowMin} next={k === nextKey} first={first} last={last}
+              <SlotRow key={k} slot={st} progress={progress} nowMin={nowMin} next={k === nextKey}
                 onUpdate={(f) => onUpdate(st.task, f)} onOpen={() => onOpen(st.task)} />
             );
           })}
+          <EndCap at="end" progress={progress} edge={dayEnd} nowMin={nowMin} />
         </ol>
       )}
 
@@ -137,6 +130,12 @@ function NowDot() {
 /** Distance from a slot row's bottom to the middle of its end-time label (the end tick sits here). */
 const TICK_Y = 18.75;
 
+/** Middle of a slot's start node, from the top of its row. */
+const NODE_Y = 8.5;
+/** Height of the stub above the first slot. The stub below the last slot is sized so the line sticks out
+ *  the same distance past the last end tick as it does before the first start node. */
+const CAP = 40;
+
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 
 /** A piece of the rail, filled from the top by `frac` (0–1). */
@@ -155,8 +154,8 @@ function Node({ passed }: { passed: boolean }) {
   );
 }
 
-function SlotRow({ slot: { task, s, e }, progress, nowMin, next, first, last, onUpdate, onOpen }: {
-  slot: Slot; progress: number; nowMin: number | null; next: boolean; first: boolean; last: boolean;
+function SlotRow({ slot: { task, s, e }, progress, nowMin, next, onUpdate, onOpen }: {
+  slot: Slot; progress: number; nowMin: number | null; next: boolean;
   onUpdate: (f: Partial<DayEntryFields>) => void; onOpen: () => void;
 }) {
   const st = task.entry.status;
@@ -175,7 +174,7 @@ function SlotRow({ slot: { task, s, e }, progress, nowMin, next, first, last, on
       <div className={cx(RAIL, "relative")}>
         {/* one continuous line; the end tick sits on it, level with the end time. The tick uses solid
             colours (not see-through) so it doesn't look brighter where it crosses the line. */}
-        <Line frac={frac} top={first ? 8 : 0} bottom={last ? TICK_Y : 0} />
+        <Line frac={frac} />
         <Node passed={progress >= s} />
         <span className="absolute left-1/2 z-[1] h-[2.5px] w-[11px] -translate-x-1/2 rounded-full transition-colors duration-500"
           style={{ bottom: TICK_Y - 1.25, background: `color-mix(in srgb, var(--fg) ${progress >= e ? 80 : 20}%, var(--app))` }} />
@@ -189,6 +188,34 @@ function SlotRow({ slot: { task, s, e }, progress, nowMin, next, first, last, on
       <div className="min-w-0 flex-1 pb-2.5">
         <TaskCard task={task} dur={e - s} left={live ? e - nowMin! : null} now={here} next={next}
           onUpdate={onUpdate} onOpen={onOpen} minHeight={Math.min(230, Math.max(88, (e - s) * 0.95))} />
+      </div>
+    </li>
+  );
+}
+
+/** A short, fixed stretch of line before the first slot / after the last, fading out at its far end.
+ *  Before the day starts, or once it's over, the blinking dot waits here (it doesn't grow with time). */
+function EndCap({ at, progress, edge, nowMin }: { at: "start" | "end"; progress: number; edge: number; nowMin: number | null }) {
+  const active = nowMin !== null && (at === "start" ? nowMin < edge : nowMin >= edge);
+  const filled = progress >= edge;
+  const fade = `linear-gradient(${at === "start" ? "to bottom" : "to top"}, transparent, #000 75%)`;
+  return (
+    <li className="flex gap-2 sm:gap-2.5" aria-hidden={!active} style={{ height: at === "start" ? CAP : CAP + NODE_Y - TICK_Y }}>
+      <span className={cx(GUTTER, "flex items-center justify-end")}>
+        {active && <Clock m={nowMin!} className="text-[13px] font-semibold text-accent" />}
+      </span>
+      <span className={cx(RAIL, "relative flex items-center justify-center")}>
+        <span className="absolute inset-0" style={{ maskImage: fade, WebkitMaskImage: fade }}>
+          <Line frac={active ? 0.5 : filled ? 1 : 0} />
+        </span>
+        {active && <NowDot />}
+      </span>
+      <div className="flex flex-1 items-center text-[12px]">
+        {active && (
+          <span className="whitespace-nowrap"><span className="font-semibold text-accent">Now</span>
+            <span className="text-subtle"> · {at === "start" ? `first task in ${fmtMinutes(edge - nowMin!)}` : "today's slots are over"}</span>
+          </span>
+        )}
       </div>
     </li>
   );
