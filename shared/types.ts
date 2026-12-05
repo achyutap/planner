@@ -207,7 +207,7 @@ export interface CalendarBundle {
 }
 
 export interface ExportFile {
-  app: "study-planner";
+  app: "planner" | "study-planner"; // "study-planner": backups made before the rename
   version: 1;
   exported_at: string;
   settings: Settings;
@@ -232,6 +232,13 @@ export interface PushPayload {
   url?: string;
   actions?: { action: string; title: string }[];
   data?: { topic_id?: number; date?: string; event_id?: number; occurrence?: string };
+}
+
+/** A reminder at an exact instant, for the Android app to ring as an alarm (GET /api/alarms). */
+export interface AlarmItem extends PushPayload {
+  key: string;   // stable id, same as the web-push dedupe key
+  at: number;    // epoch ms
+  kind: "digest" | "pre" | "nag" | "checkin" | "event" | "prep";
 }
 
 export const DEFAULT_SETTINGS: Settings = {

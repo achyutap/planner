@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { Download, FileJson, Upload } from "lucide-react";
 import type { ExportFile } from "../../shared/types";
 import { api, invalidate } from "../api";
+import { isApp, native } from "../native";
 import { useMe } from "../App";
 import { Button, Card, Modal, Segmented, useConfirm, useToast } from "../ui";
 import { fullDate, plural } from "../today/format";
@@ -11,7 +12,7 @@ type Pending = { name: string; file: ExportFile };
 
 function validate(x: unknown): ExportFile {
   const f = x as ExportFile;
-  if (!f || typeof f !== "object" || f.app !== "study-planner") throw new Error("That isn't a Planner backup file.");
+  if (!f || typeof f !== "object" || (f.app !== "planner" && f.app !== "study-planner")) throw new Error("That isn't a Planner backup file.");
   if (f.version !== 1) throw new Error(`Unsupported backup version (${String(f.version)}).`);
   for (const k of ["subjects", "topics", "entries", "events"] as const) {
     if (!Array.isArray(f[k])) throw new Error(`The backup is missing "${k}".`);
@@ -32,11 +33,13 @@ export function BackupCard({ today }: { today: string }) {
     setBusy(true);
     try {
       const data = await api<ExportFile>("/export");
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const text = JSON.stringify(data, null, 2);
+      if (isApp()) { native.saveFile(`planner-backup-${today}.json`, "application/json", text); return; } // no downloads in the app
+      const blob = new Blob([text], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `study-planner-${today}.json`;
+      a.download = `planner-backup-${today}.json`;
       document.body.appendChild(a);
       a.click();
       a.remove();

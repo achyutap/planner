@@ -17,7 +17,8 @@ const STATE: Record<PushState, { dot: string; title: string; body: string }> = {
 };
 
 /** This device's push status + the notification type toggles. */
-export function NotificationsCard({ s, save }: { s: Settings; save: Save }) {
+/** `app`: inside the Android app, which rings its own alarms (web push doesn't work there), so no device block. */
+export function NotificationsCard({ s, save, app }: { s: Settings; save: Save; app?: boolean }) {
   const toast = useToast();
   const [state, setState] = useState<PushState | null>(null);
   const [busy, setBusy] = useState(false);
@@ -60,7 +61,7 @@ export function NotificationsCard({ s, save }: { s: Settings; save: Save }) {
   return (
     <Card className="divide-y divide-line p-0">
       {/* this device */}
-      <div className="px-5 py-4">
+      {!app && <div className="px-5 py-4">
         {!meta ? <div className="flex h-10 items-center"><Spinner size={16} /></div> : (
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
             <div className="min-w-0">
@@ -82,7 +83,7 @@ export function NotificationsCard({ s, save }: { s: Settings; save: Save }) {
             </div>
           </div>
         )}
-      </div>
+      </div>}
 
       <div className="px-5 py-4">
         <Toggle checked={s.notify.master} onChange={(v) => setNotify("master", v)}

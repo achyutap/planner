@@ -7,6 +7,8 @@ import { PhoneGuide } from "../settings/PhoneGuide";
 import { BackupCard } from "../settings/BackupCard";
 import { SettingRow } from "../settings/Row";
 import { AccountCard } from "../settings/AccountCard";
+import { PhoneAlarmsCard } from "../settings/PhoneAlarmsCard";
+import { isApp } from "../native";
 
 export default function Settings() {
   const { s, save, saving, savedAt } = useSettings();
@@ -59,8 +61,10 @@ export default function Settings() {
       </Card>
 
       <SectionLabel>Notifications</SectionLabel>
-      <NotificationsCard s={s} save={save} />
-      <div className="mt-3"><PhoneGuide /></div>
+      <NotificationsCard s={s} save={save} app={isApp()} />
+      {isApp()
+        ? <><SectionLabel>Phone alarms</SectionLabel><PhoneAlarmsCard /></>
+        : <div className="mt-3"><PhoneGuide /></div>}
 
       <SectionLabel>Backup & sharing</SectionLabel>
       <BackupCard today={today} />

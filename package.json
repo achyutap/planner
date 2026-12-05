@@ -1,5 +1,5 @@
 {
-  "name": "study-planner",
+  "name": "planner",
   "version": "1.0.0",
   "scripts": {
     "dev": "vite",
@@ -7,7 +7,7 @@
     "preview": "vite preview",
     "db:local": "wrangler d1 migrations apply planner-db --local",
     "db:remote": "wrangler d1 migrations apply planner-db --remote",
-    "deploy": "npm run build && node -e \"require('fs').rmSync('dist/study_planner/.dev.vars',{force:true})\" && wrangler deploy"
+    "deploy": "npm run build && node -e \"require('fs').rmSync('dist/planner/.dev.vars',{force:true})\" && wrangler deploy"
   },
   "type": "module",
   "dependencies": {

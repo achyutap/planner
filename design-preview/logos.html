@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Planner · logo options</title>
+<style>
+  @import url("https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500&display=swap");
+  :root { --bg:#0f1115; --surface:#161920; --line:#262a33; --fg:#e9ecf2; --muted:#9097a4; --accent:#8fa3f0; }
+  body.light { --bg:#f4f5f8; --surface:#ffffff; --line:#e2e5eb; --fg:#171a21; --muted:#5d6472; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:14px/1.5 Inter, system-ui, sans-serif; transition:background .2s; }
+  header { max-width:1180px; margin:0 auto; padding:40px 24px 8px; display:flex; align-items:end; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+  h1 { font:700 34px/1.1 "Inter Tight", sans-serif; letter-spacing:-.02em; margin:0; }
+  header p { margin:8px 0 0; color:var(--muted); }
+  .toggle { border:1px solid var(--line); background:var(--surface); color:var(--fg); border-radius:999px; padding:8px 16px; font:500 13px Inter; cursor:pointer; }
+  main { max-width:1180px; margin:0 auto; padding:24px; display:grid; grid-template-columns:repeat(auto-fill,minmax(340px,1fr)); gap:16px; }
+  .card { background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:22px; display:flex; flex-direction:column; gap:18px; }
+  .top { display:flex; align-items:center; gap:18px; }
+  .big svg { width:112px; height:112px; display:block; border-radius:26px; box-shadow:0 10px 28px rgb(0 0 0 / .28); }
+  .name { font:600 17px "Inter Tight", sans-serif; }
+  .num { color:var(--muted); font-size:12px; font-weight:500; }
+  .desc { color:var(--muted); font-size:13px; margin-top:4px; }
+  .sizes { display:flex; align-items:end; gap:14px; padding-top:14px; border-top:1px solid var(--line); }
+  .sizes svg { display:block; }
+  .s64 svg { width:56px; height:56px; border-radius:13px; }
+  .s32 svg { width:32px; height:32px; border-radius:7px; }
+  .s16 svg { width:16px; height:16px; border-radius:4px; }
+  .side { margin-left:auto; display:flex; align-items:center; gap:9px; font:600 17px "Inter Tight", sans-serif; }
+  .side svg { width:26px; height:26px; border-radius:7px; }
+  .sec { grid-column:1/-1; margin:18px 0 -4px; font:600 20px "Inter Tight", sans-serif; letter-spacing:-.01em; }
+  .cap { font-size:10.5px; color:var(--muted); text-align:center; margin-top:4px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Pick a logo</h1>
+    <p>11 options, each about what the app does: subjects, topics on a calendar, today's list and progress. All in the app's Satin Slate colours, shown at app-icon size, 56 / 32 / 16 px and beside the name as in the sidebar. Tell me the number.</p>
+  </div>
+  <button class="toggle" onclick="document.body.classList.toggle('light')">Light / dark page</button>
+</header>
+<main id="grid"></main>
+<script>
+const BG = `<defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#232733"/><stop offset="1" stop-color="#14171d"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#bg)"/>`;
+const W = "#e9ecf2", A = "#8fa3f0", D = "#4a5163";
+const PAL = ["#8b9cf4","#e98aa6","#4fc1a6","#e6b25c","#b391f2","#ef8b6e","#79c27e","#62b3e8","#d5a27a"];
+const CLIP = `<clipPath id="ID-c"><rect width="64" height="64" rx="15"/></clipPath>`;
+const CAL = `<rect x="14" y="17" width="36" height="32" rx="7" fill="none" stroke="${W}" stroke-width="4"/><path d="M14 27h36" stroke="${W}" stroke-width="4"/><path d="M23 13v8M41 13v8" stroke="${W}" stroke-width="4" stroke-linecap="round"/>`;
+// Only logos that say what the app is for (a calendar of subjects and topics, a daily list, progress), in the app's own colours.
+const L = [
+  ["Columns (current)", "Subject columns side by side, like the calendar. The logo you have now.",
+   `<rect x="16" y="16" width="8" height="32" rx="3" fill="${W}"/><rect x="28" y="16" width="8" height="24" rx="3" fill="${A}"/><rect x="40" y="16" width="8" height="32" rx="3" fill="${D}"/>`],
+  ["Calendar of topics", "A calendar page with coloured topic blocks inside: exactly what you build in the app.",
+   CAL + `<rect x="19" y="31" width="8" height="14" rx="2.5" fill="${PAL[0]}"/><rect x="28" y="31" width="8" height="8" rx="2.5" fill="${PAL[1]}"/><rect x="37" y="36" width="8" height="9" rx="2.5" fill="${PAL[2]}"/>`],
+  ["Calendar check", "A calendar page with a tick: plan the days, then finish them.",
+   CAL + `<path d="M24 38l5 5 11-11" fill="none" stroke="${A}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>`],
+  ["Topic blocks", "Topic cards placed across subject columns, the way they sit on your calendar.",
+   `<rect x="14" y="14" width="10" height="22" rx="3.5" fill="${A}"/><rect x="27" y="22" width="10" height="28" rx="3.5" fill="${W}"/><rect x="40" y="14" width="10" height="14" rx="3.5" fill="${D}"/><rect x="40" y="32" width="10" height="18" rx="3.5" fill="${A}" opacity=".55"/>`],
+  ["Today dot", "A month of study days: done ones lit, today picked out, the rest still to come.",
+   (() => { let s = ""; for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) { const x = 17 + c * 10, y = 17 + r * 10; const t = r === 2 && c === 1; const done = r < 2 || (r === 2 && c < 1); s += `<rect x="${x - 3.5}" y="${y - 3.5}" width="7" height="7" rx="2" fill="${t ? A : done ? W : D}"/>`; } return s; })()],
+  ["Month tick", "A big tick over a faint month grid: the day's plan, done.",
+   (() => { let g = ""; for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) g += `<rect x="${13 + c * 10}" y="${13 + r * 10}" width="7" height="7" rx="2" fill="${A}" opacity=".16"/>`; return g + `<path d="M15 33l10 10 24-24" fill="none" stroke="${A}" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>`; })()],
+  ["Today list", "Two tasks done, one to go: the Today tab.",
+   `<circle cx="19" cy="21" r="4" fill="${A}"/><rect x="27" y="18.5" width="21" height="5" rx="2.5" fill="${W}"/><circle cx="19" cy="32" r="4" fill="${A}"/><rect x="27" y="29.5" width="17" height="5" rx="2.5" fill="${W}"/><circle cx="19" cy="43" r="3.2" fill="none" stroke="${D}" stroke-width="1.8"/><rect x="27" y="40.5" width="19" height="5" rx="2.5" fill="${D}"/>`],
+  ["Study book", "An open book with a bookmark: it's a study planner.",
+   `<path d="M32 22c-5-4-11-5-18-4v26c7-1 13 0 18 4z" fill="${W}"/><path d="M32 22c5-4 11-5 18-4v26c-7-1-13 0-18 4z" fill="${D}"/><path d="M40 19v14l3.5-3 3.5 3V18.5" fill="${A}"/>`],
+  ["Progress steps", "Bars rising step by step, like the Progress tab.",
+   `<rect x="14" y="38" width="10" height="12" rx="3" fill="${D}"/><rect x="27" y="29" width="10" height="21" rx="3" fill="${W}"/><rect x="40" y="20" width="10" height="30" rx="3" fill="${A}"/>`],
+  ["Progress ring", "A completion ring in the accent colours, with a tick.",
+   `<defs><linearGradient id="ID-r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${A}"/><stop offset="1" stop-color="${PAL[4]}"/></linearGradient></defs><circle cx="32" cy="32" r="17" fill="none" stroke="${D}" stroke-width="7" opacity=".6"/><path d="M32 15a17 17 0 1 1-16.2 22.2" fill="none" stroke="url(#ID-r)" stroke-width="7" stroke-linecap="round"/><path d="M25 32.5l5 5 9.5-10" fill="none" stroke="${W}" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>`],
+  ["Subject stripes", "Stripes in the app's subject colours with a tick: all your subjects, on track.",
+   `${CLIP}<g clip-path="url(#ID-c)"><rect width="64" height="64" fill="#14171d"/><g transform="rotate(-30 32 32)">${PAL.map((c, i) => `<rect x="${-24 + i * 13}" y="-30" width="13" height="124" fill="${c}"/>`).join("")}</g></g><circle cx="32" cy="32" r="14" fill="#14171d"/><path d="M25 32l5 5 9-10" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`, "none"],
+];
+let uid = 0;
+const svg = (body, bg) => {
+  const id = "g" + (++uid);
+  let back = BG.replaceAll('"bg"', `"${id}-bg"`).replace("url(#bg)", `url(#${id}-bg)`);
+  if (Array.isArray(bg)) back = `<defs><linearGradient id="${id}-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${bg[0]}"/><stop offset="1" stop-color="${bg[1]}"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#${id}-bg)"/>`;
+  else if (bg === "none") back = "";
+  else if (bg) back = `<rect width="64" height="64" rx="15" fill="${bg}"/>`;
+  return `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">${back}${body.replaceAll("ID", id)}</svg>`;
+};
+const card = ([n, d, b, bg], num) => `
+  <div class="card">
+    <div class="top"><div class="big">${svg(b, bg)}</div><div><div class="num">Option ${num}</div><div class="name">${n}</div><div class="desc">${d}</div></div></div>
+    <div class="sizes">
+      <div class="s64">${svg(b, bg)}<div class="cap">56</div></div>
+      <div class="s32">${svg(b, bg)}<div class="cap">32</div></div>
+      <div class="s16">${svg(b, bg)}<div class="cap">16</div></div>
+      <div class="side">${svg(b, bg)}Planner</div>
+    </div>
+  </div>`;
+document.getElementById("grid").innerHTML = L.map((l, i) => card(l, i + 1)).join("");
+</script>
+</body>
+</html>

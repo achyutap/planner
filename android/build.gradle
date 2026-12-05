@@ -1,0 +1,5 @@
+// Android app for Planner: the live website in an app window + native alarms that ring through
+// silent mode and Do Not Disturb. Built on GitHub Actions (.github/workflows/android.yml).
+plugins {
+    id 'com.android.application' version '8.7.3' apply false
+}

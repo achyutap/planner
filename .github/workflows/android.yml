@@ -1,0 +1,65 @@
+# Builds the Android app (android/) on GitHub's servers and publishes the APK as a GitHub release.
+# Runs when android/ changes on main, or by hand from the Actions tab ("Run workflow").
+# Signing key: repository secrets PLANNER_KEYSTORE_B64 (base64 of the .jks), PLANNER_KEYSTORE_PASSWORD,
+# PLANNER_KEY_ALIAS, PLANNER_KEY_PASSWORD. Every build must use the same key, or the phone refuses the update.
+name: Android app
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["android/**", ".github/workflows/android.yml"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+
+      - name: Signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.PLANNER_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/planner.jks"
+            echo "PLANNER_KEYSTORE=$RUNNER_TEMP/planner.jks" >> "$GITHUB_ENV"
+          else
+            echo "::warning::No signing key secret set: this APK uses a throwaway key and can't update a previous install."
+          fi
+
+      - name: Build APK
+        working-directory: android
+        env:
+          PLANNER_KEYSTORE_PASSWORD: ${{ secrets.PLANNER_KEYSTORE_PASSWORD }}
+          PLANNER_KEY_ALIAS: ${{ secrets.PLANNER_KEY_ALIAS }}
+          PLANNER_KEY_PASSWORD: ${{ secrets.PLANNER_KEY_PASSWORD }}
+        run: gradle assembleRelease -PversionCode=${{ github.run_number }} --no-daemon --stacktrace
+
+      - name: Name the APK
+        run: cp android/app/build/outputs/apk/release/app-release.apk "planner-2.0.${{ github.run_number }}.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: planner-2.0.${{ github.run_number }}
+          path: planner-2.0.${{ github.run_number }}.apk
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "app-2.0.${{ github.run_number }}" "planner-2.0.${{ github.run_number }}.apk" \
+            --title "Planner app 2.0.${{ github.run_number }}" --latest \
+            --notes "Download the .apk below on your Android phone and open it to install or update. Built from ${GITHUB_SHA::7}."

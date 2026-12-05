@@ -6,7 +6,7 @@
  * The key is inserted before sending, so concurrent or repeated runs never double-send.
  */
 import { addDays, fromMinutes, nowIn, parse, time12, toMinutes } from "../shared/dates";
-import type { PrepItem, PushPayload, Settings, TaskItem, TodayResponse } from "../shared/types";
+import type { AlarmItem, PrepItem, PushPayload, Settings, TaskItem, TodayResponse } from "../shared/types";
 import type { Env } from "./env";
 import { type StoredSubscription, type VapidKeys, sendPush } from "./push";
 import { parseSettings } from "./settings";
@@ -206,6 +206,41 @@ async function dueForUser(db: D1Database, userId: number, s: Settings, at: Date)
     }
   }
   return out;
+}
+
+/** Local wall-clock "YYYY-MM-DD HH:MM" in time zone `tz` -> epoch milliseconds. */
+export function localToEpoch(local: string, tz: string): number {
+  const [d, t] = local.split(" ");
+  const wall = Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10), +t.slice(0, 2), +t.slice(3, 5));
+  let ts = wall;
+  for (let i = 0; i < 3; i++) { // converge on the zone's offset at that instant (handles DST edges)
+    const n = nowIn(tz, new Date(ts));
+    const shown = Date.UTC(+n.date.slice(0, 4), +n.date.slice(5, 7) - 1, +n.date.slice(8, 10), +n.time.slice(0, 2), +n.time.slice(3, 5));
+    ts += wall - shown;
+  }
+  return ts;
+}
+
+/**
+ * Every reminder for one user from a few minutes before `at` to `hours` ahead, as exact instants, for the
+ * Android app to schedule as alarms. Same candidates and texts as the web-push cron, so both agree; a
+ * reminder whose condition no longer holds (task done, already started...) is left out.
+ */
+export async function upcomingAlarms(db: D1Database, userId: number, s: Settings, at: Date, hours: number): Promise<AlarmItem[]> {
+  if (!s.notify.master) return [];
+  const from = at.getTime() - CATCH_UP_MINUTES * 60_000, to = at.getTime() + hours * 3_600_000;
+  const first = nowIn(s.tz, at).date;
+  const out = new Map<string, AlarmItem>();
+  for (let k = 0; k <= Math.ceil(hours / 24) + 1; k++) {
+    const today = await computeToday(db, userId, addDays(first, k));
+    for (const c of candidatesForDay(userId, s, today, true)) {
+      const when = localToEpoch(c.when, s.tz);
+      if (when < from || when > to || out.has(c.key)) continue;
+      const payload = c.build();
+      if (payload) out.set(c.key, { key: c.key, at: when, kind: c.key.slice(0, c.key.indexOf(":")) as AlarmItem["kind"], ...payload });
+    }
+  }
+  return [...out.values()].sort((a, b) => a.at - b.at);
 }
 
 /** All pushes due at `at` for users with at least one subscription, excluding already-sent keys. */

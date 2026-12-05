@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="b" data-mode="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planner: card styles</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Inter+Tight:wght@400..800&family=Manrope:wght@400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="themes.css">
+<link rel="stylesheet" href="glass.css">
+<style>
+.wrap{max-width:1320px;margin:0 auto;padding:40px 32px 100px}
+.intro h1{font-size:40px}.intro p{color:var(--muted);margin-top:10px;font-size:14px;max-width:70ch;line-height:1.55}
+.sect{margin-top:52px}
+.sect>h2{font-size:22px;margin-bottom:6px}.sect>p{color:var(--muted);font-size:13px;margin-bottom:22px}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:26px}
+.opt-h{display:flex;align-items:baseline;gap:10px;margin:0 4px 12px}
+.opt-h b{font-size:12px;font-weight:600;color:var(--subtle);font-variant-numeric:tabular-nums}
+.opt-h span{font-size:14.5px;font-weight:600}
+.opt-h em{font-style:normal;font-size:12px;color:var(--muted);margin-left:auto}
+.z>*{position:relative;z-index:3}
+
+/* 2 · floating stack */
+.stack{display:flex;flex-direction:column;gap:10px}
+.fc{padding:16px 18px;display:grid;grid-template-columns:22px 1fr auto;gap:13px;align-items:start}
+.tpill{font-size:11.5px;font-weight:500;color:var(--muted);padding:4px 9px;border-radius:99px;background:var(--hover);box-shadow:inset 0 0 0 1px var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
+.fc.now{box-shadow:inset 0 1px 0 var(--spec),0 0 0 1px color-mix(in srgb,var(--c) 35%,transparent),0 20px 50px -24px color-mix(in srgb,var(--c) 45%,transparent)!important}
+.fc.now .tpill{background:color-mix(in srgb,var(--c) 20%,transparent);color:color-mix(in srgb,var(--c) 80%,var(--fg));box-shadow:none}
+
+/* 3 · timeline */
+.tl{position:relative;padding-left:76px}
+.tl::before{content:"";position:absolute;left:62px;top:10px;bottom:10px;width:1px;background:linear-gradient(var(--line2),var(--line2) 60%,transparent)}
+.tli{position:relative;margin-bottom:12px}
+.tli .tt{position:absolute;left:-76px;top:14px;width:50px;text-align:right;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1.4}
+.tli .tt b{display:block;color:var(--fg);font-weight:500}
+.tli .node{position:absolute;left:-19px;top:18px;width:11px;height:11px;border-radius:50%;background:var(--bg);border:2px solid var(--c)}
+.tli.now .node{background:var(--c);box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 22%,transparent);animation:pulse 2.4s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 9px color-mix(in srgb,var(--c) 6%,transparent)}}
+.tli .card{padding:14px 16px;display:grid;grid-template-columns:22px 1fr;gap:12px}
+
+/* 4 · subject glow */
+.sg{padding:18px 18px 0;overflow:hidden;display:grid;grid-template-columns:22px 1fr auto;gap:13px}
+.sg .glow{position:absolute;inset:auto -30% -60% auto;width:70%;height:140%;background:radial-gradient(circle,color-mix(in srgb,var(--c) 35%,transparent),transparent 60%);filter:blur(20px);z-index:0;pointer-events:none}
+.sg .pbar{grid-column:1/-1;height:3px;margin:14px -18px 0;background:var(--line);position:relative;z-index:3}
+.sg .pbar i{display:block;height:100%;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 40%,transparent),var(--c))}
+.sgs{display:flex;flex-direction:column;gap:10px}
+
+/* 5 · now hero */
+.hero{padding:22px}
+.hero .top{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.hero .live{width:7px;height:7px;border-radius:50%;background:var(--c);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 22%,transparent)}
+.hero h3{font-size:30px;margin-top:14px}
+.hero .bot{display:flex;align-items:center;gap:16px;margin-top:20px}
+.hring{width:64px;height:64px;border-radius:50%;background:conic-gradient(var(--c) 65%,var(--line2) 0);-webkit-mask:radial-gradient(circle,transparent 26px,#000 27px);mask:radial-gradient(circle,transparent 26px,#000 27px)}
+.hnum{position:absolute;width:64px;height:64px;display:grid;place-items:center;font-size:13px;font-weight:600}
+.hero .acts2{display:flex;gap:8px;margin-left:auto}
+.next{margin-top:10px;padding:6px 18px}
+.next .r{display:flex;align-items:center;gap:12px;padding:11px 0;font-size:13.5px;position:relative;z-index:3}
+.next .r+.r{border-top:1px solid var(--line)}
+.next .r span{margin-left:auto;color:var(--subtle);font-size:12px;font-variant-numeric:tabular-nums}
+
+/* 6 · compact */
+.cmp{padding:6px}
+.cr{display:flex;align-items:center;gap:12px;height:44px;padding:0 12px;border-radius:calc(var(--rc) * .6);position:relative;z-index:3;font-size:13.5px}
+.cr:hover{background:var(--hover)}
+.cr .tm{width:62px;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.cr .chip{margin-left:auto}
+.cr.now{background:color-mix(in srgb,var(--c) 12%,transparent)}
+
+/* 7 · bento */
+.bento{display:grid;grid-template-columns:1.3fr 1fr;grid-template-rows:auto auto;gap:10px}
+.bt{padding:16px}
+.bt.big{grid-row:span 2;display:flex;flex-direction:column}
+.bt.big h3{font-size:22px;margin-top:auto;padding-top:30px}
+.bt .k{font-size:11.5px;color:var(--muted)}
+
+/* 8 · ticket */
+.tk{display:grid;grid-template-columns:86px 1fr;overflow:hidden;margin-bottom:10px}
+.tk .stub{padding:16px 0;text-align:center;border-right:1px dashed var(--line2);position:relative;z-index:3;font-variant-numeric:tabular-nums}
+.tk .stub b{display:block;font-size:20px;font-weight:600;letter-spacing:-.03em}
+.tk .stub span{font-size:11px;color:var(--muted)}
+.tk .stub::before,.tk .stub::after{content:"";position:absolute;right:-7px;width:13px;height:13px;border-radius:50%;background:var(--bg)}
+.tk .stub::before{top:-7px}.tk .stub::after{bottom:-7px}
+.tk .body{padding:14px 16px;display:grid;grid-template-columns:22px 1fr;gap:12px;position:relative;z-index:3}
+.tk.now .stub b{color:color-mix(in srgb,var(--c) 80%,var(--fg))}
+
+/* topic blocks */
+.blocks{display:grid;grid-template-columns:repeat(5,1fr);gap:18px}
+.bcol{height:250px;position:relative;border-radius:16px;background:var(--hover);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
+.bcol .lines{position:absolute;inset:0;background:repeating-linear-gradient(var(--line) 0 1px,transparent 1px 50px)}
+.tb{position:absolute;left:8px;right:8px;top:10px;height:200px;padding:10px 12px;overflow:hidden}
+.tb b{display:block;font-size:12.5px;font-weight:600}.tb span{font-size:11px;color:var(--muted)}
+.tb .d{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--muted);margin-top:14px}
+.tb .d i{width:13px;height:13px;border-radius:50%;border:1.5px solid var(--line2)}
+.tb .d i.x{background:var(--c);border-color:var(--c)}
+/* v1 tinted gradient glass */
+.tb1{border-radius:12px;background:linear-gradient(170deg,color-mix(in srgb,var(--c) 22%,transparent),color-mix(in srgb,var(--c) 7%,transparent));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 30%,transparent),inset 0 1px 0 rgb(255 255 255/.15)}
+.tb1 b{color:color-mix(in srgb,var(--c) 70%,var(--fg))}
+/* v2 neutral glass + coloured dot header */
+.tb2{border-radius:12px;background:var(--surface);backdrop-filter:blur(14px);box-shadow:inset 0 0 0 1px var(--line2),inset 0 1px 0 var(--spec)}
+.tb2 b::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--c);margin-right:7px;box-shadow:0 0 8px var(--c)}
+/* v3 glowing top edge */
+.tb3{border-radius:12px;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 14%,transparent),transparent 40%),var(--surface);box-shadow:inset 0 0 0 1px var(--line),inset 0 2px 0 color-mix(in srgb,var(--c) 75%,transparent)}
+/* v4 solid soft fill */
+.tb4{border-radius:14px;background:color-mix(in srgb,var(--c) 30%,var(--bg));box-shadow:inset 0 1px 0 rgb(255 255 255/.18),0 10px 24px -14px color-mix(in srgb,var(--c) 60%,transparent)}
+.tb4 b{color:var(--fg)} .tb4 span,.tb4 .d{color:color-mix(in srgb,var(--fg) 70%,transparent)}
+/* v5 outline + gradient title bar */
+.tb5{border-radius:12px;padding:0;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 40%,transparent)}
+.tb5 .hd{padding:9px 12px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 30%,transparent),color-mix(in srgb,var(--c) 6%,transparent))}
+.tb5 .bd{padding:0 12px}
+</style>
+</head>
+<body>
+<div class="ambient" aria-hidden><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>
+<div class="switch">
+  <a class="pill" href="index.html">← Themes</a>
+  <span class="sep"></span>
+  <b>Material</b>
+  <button class="pill" data-set-theme="b">Midnight Glass</button>
+  <button class="pill" data-set-theme="c">Liquid Glass</button>
+  <button class="pill" data-set-theme="d">Aurora</button>
+  <button class="pill" data-set-theme="e">Satin Slate</button>
+  <span class="sep"></span>
+  <button class="pill" data-set-mode="dark">Dark</button>
+  <button class="pill" data-set-mode="light">Light</button>
+</div>
+
+<div class="wrap">
+  <div class="intro"><h1 class="disp">Card styles</h1><p>Each option shows the same three tasks for today. Pick a number, or mix them, for example the Today list from 3 and calendar blocks from v2. Hover over cards to see the glass sheen, and click a circle to tick it.</p></div>
+
+  <div class="sect">
+    <h2 class="disp">Today: task cards</h2><p>How each study task looks on the Today page.</p>
+    <div class="opts">
+
+      <div><div class="opt-h"><b>01</b><span>Agenda list</span><em>one card, time column</em></div>
+        <div class="card glass rows">
+          <div class="row"><div class="time"><b>7:00 AM</b>8:00 AM</div><div class="ck done" style="--c:var(--s1)"></div><div><div class="ti done-t">Normalization</div><div class="meta"><span class="chip" style="--c:var(--s1)">DBMS</span>Day 4 of 5</div></div><div></div></div>
+          <div class="row now" style="--c:var(--s2)"><div class="time"><b>6:00 PM</b>8:00 PM</div><div class="ck" style="--c:var(--s2)"></div><div><div class="ti">Build planner app <span class="badge now">Now</span></div><div class="meta"><span class="chip" style="--c:var(--s2)">Project</span>Day 6 of 15</div></div><div></div></div>
+          <div class="row"><div class="time"><b>8:15 PM</b>9:15 PM</div><div class="ck" style="--c:var(--s3)"></div><div><div class="ti">Module 2: Deadlocks</div><div class="meta"><span class="chip" style="--c:var(--s3)">OS</span>Day 3 of 6</div></div><div></div></div>
+        </div></div>
+
+      <div><div class="opt-h"><b>02</b><span>Floating stack</span><em>one card per task</em></div>
+        <div class="stack">
+          <div class="card glass fc z"><div class="ck done" style="--c:var(--s1)"></div><div><div class="ti done-t">Normalization</div><div class="meta"><span class="chip" style="--c:var(--s1)">DBMS</span>Day 4 of 5</div></div><span class="tpill">7–8 AM</span></div>
+          <div class="card glass fc z now" style="--c:var(--s2)"><div class="ck" style="--c:var(--s2)"></div><div><div class="ti">Build planner app</div><div class="meta"><span class="chip" style="--c:var(--s2)">Project</span>Day 6 of 15 · 42 min left</div></div><span class="tpill">Now · 6–8 PM</span></div>
+          <div class="card glass fc z"><div class="ck" style="--c:var(--s3)"></div><div><div class="ti">Module 2: Deadlocks</div><div class="meta"><span class="chip" style="--c:var(--s3)">OS</span>Day 3 of 6</div></div><span class="tpill">8:15 PM</span></div>
+        </div></div>
+
+      <div><div class="opt-h"><b>03</b><span>Timeline</span><em>a line through the day</em></div>
+        <div class="tl">
+          <div class="tli" style="--c:var(--s1)"><div class="tt"><b>7:00</b>AM</div><div class="node"></div><div class="card glass z"><div class="ck done" style="--c:var(--s1)"></div><div><div class="ti done-t">Normalization</div><div class="meta"><span class="chip" style="--c:var(--s1)">DBMS</span>Day 4 of 5</div></div></div></div>
+          <div class="tli now" style="--c:var(--s2)"><div class="tt"><b>6:00</b>PM</div><div class="node"></div><div class="card glass z"><div class="ck" style="--c:var(--s2)"></div><div><div class="ti">Build planner app <span class="badge now">Now</span></div><div class="meta"><span class="chip" style="--c:var(--s2)">Project</span>until 8:00 PM</div></div></div></div>
+          <div class="tli" style="--c:var(--s3)"><div class="tt"><b>8:15</b>PM</div><div class="node"></div><div class="card glass z"><div class="ck" style="--c:var(--s3)"></div><div><div class="ti">Module 2: Deadlocks</div><div class="meta"><span class="chip" style="--c:var(--s3)">OS</span>Day 3 of 6</div></div></div></div>
+        </div></div>
+
+      <div><div class="opt-h"><b>04</b><span>Subject glow</span><em>colour-lit cards + progress</em></div>
+        <div class="sgs">
+          <div class="card glass sg" style="--c:var(--s1)"><div class="glow"></div><div class="ck done z" style="--c:var(--s1);position:relative;z-index:3"></div><div class="z" style="position:relative;z-index:3"><div class="ti done-t">Normalization</div><div class="meta">DBMS · 7–8 AM</div></div><span class="tpill" style="position:relative;z-index:3">4/5</span><div class="pbar"><i style="width:80%"></i></div></div>
+          <div class="card glass sg" style="--c:var(--s2)"><div class="glow"></div><div class="ck" style="--c:var(--s2);position:relative;z-index:3"></div><div style="position:relative;z-index:3"><div class="ti">Build planner app <span class="badge now">Now</span></div><div class="meta">Project · 6–8 PM</div></div><span class="tpill" style="position:relative;z-index:3">6/15</span><div class="pbar"><i style="width:40%"></i></div></div>
+          <div class="card glass sg" style="--c:var(--s3)"><div class="glow"></div><div class="ck" style="--c:var(--s3);position:relative;z-index:3"></div><div style="position:relative;z-index:3"><div class="ti">Module 2: Deadlocks</div><div class="meta">OS · 8:15–9:15 PM</div></div><span class="tpill" style="position:relative;z-index:3">3/6</span><div class="pbar"><i style="width:50%"></i></div></div>
+        </div></div>
+
+      <div><div class="opt-h"><b>05</b><span>Now hero</span><em>current task big, rest small</em></div>
+        <div class="card glass hero z" style="--c:var(--s2)">
+          <div class="top"><span class="live"></span>Now · Project · Day 6 of 15</div>
+          <h3 class="disp">Build planner app</h3>
+          <div class="bot"><div style="position:relative"><div class="hring"></div><div class="hnum" style="top:0">42m</div></div><div class="meta" style="margin:0">6:00 – 8:00 PM<br>2 hrs of focused building</div><div class="acts2"><button class="btn sec sm">Skip</button><button class="btn sm">Done</button></div></div>
+        </div>
+        <div class="card glass next">
+          <div class="r"><div class="ck done" style="--c:var(--s1)"></div><span style="margin:0;color:var(--subtle);text-decoration:line-through;font-size:13.5px">Normalization</span><span>7:00 AM</span></div>
+          <div class="r"><div class="ck" style="--c:var(--s3)"></div>Module 2: Deadlocks<span>8:15 PM</span></div>
+        </div></div>
+
+      <div><div class="opt-h"><b>06</b><span>Compact</span><em>dense, fits many tasks</em></div>
+        <div class="card glass cmp">
+          <div class="cr"><span class="tm">7:00 AM</span><div class="ck done" style="--c:var(--s1)"></div><span class="done-t">Normalization</span><span class="chip" style="--c:var(--s1)">DBMS</span></div>
+          <div class="cr now" style="--c:var(--s2)"><span class="tm" style="color:var(--fg)">6:00 PM</span><div class="ck" style="--c:var(--s2)"></div><span>Build planner app</span><span class="chip" style="--c:var(--s2)">Project</span></div>
+          <div class="cr"><span class="tm">8:15 PM</span><div class="ck" style="--c:var(--s3)"></div><span>Module 2: Deadlocks</span><span class="chip" style="--c:var(--s3)">OS</span></div>
+          <div class="cr"><span class="tm">11:59 PM</span><div class="ck" style="--c:var(--s3)"></div><span>Submit OS assignment</span><span class="badge miss">Due</span></div>
+        </div></div>
+
+      <div><div class="opt-h"><b>07</b><span>Bento</span><em>dashboard tiles</em></div>
+        <div class="bento">
+          <div class="card glass bt big z" style="--c:var(--s2)"><div class="k">Now · 6–8 PM</div><span class="chip" style="--c:var(--s2);align-self:flex-start;margin-top:10px">Project</span><h3 class="disp">Build planner app</h3><div class="meta">Day 6 of 15 · 42 min left</div></div>
+          <div class="card glass bt z"><div class="k">Done</div><div class="ti done-t" style="margin-top:8px">Normalization</div><div class="meta">DBMS · 7 AM</div></div>
+          <div class="card glass bt z"><div class="k">Next · 8:15 PM</div><div class="ti" style="margin-top:8px">Deadlocks</div><div class="meta">OS · Day 3 of 6</div></div>
+        </div></div>
+
+      <div><div class="opt-h"><b>08</b><span>Ticket</span><em>time stub + perforation</em></div>
+        <div class="card glass tk"><div class="stub"><b>7:00</b><span>AM</span></div><div class="body"><div class="ck done" style="--c:var(--s1)"></div><div><div class="ti done-t">Normalization</div><div class="meta"><span class="chip" style="--c:var(--s1)">DBMS</span>Day 4 of 5</div></div></div></div>
+        <div class="card glass tk now" style="--c:var(--s2)"><div class="stub"><b>6:00</b><span>PM · now</span></div><div class="body"><div class="ck" style="--c:var(--s2)"></div><div><div class="ti">Build planner app</div><div class="meta"><span class="chip" style="--c:var(--s2)">Project</span>Day 6 of 15</div></div></div></div>
+        <div class="card glass tk"><div class="stub"><b>8:15</b><span>PM</span></div><div class="body"><div class="ck" style="--c:var(--s3)"></div><div><div class="ti">Module 2: Deadlocks</div><div class="meta"><span class="chip" style="--c:var(--s3)">OS</span>Day 3 of 6</div></div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sect">
+    <h2 class="disp">Calendar: topic blocks</h2><p>How a topic spanning several days looks in a subject column.</p>
+    <div class="blocks">
+      <div><div class="opt-h"><b>v1</b><span>Tinted glass</span></div><div class="bcol"><div class="lines"></div><div class="tb tb1" style="--c:var(--s2)"><b>Build planner app</b><span>6–8 PM · Day 5–9</span><div class="d"><i class="x" style="--c:var(--s2)"></i>Day 5</div><div class="d"><i></i>Day 6</div><div class="d"><i></i>Day 7</div></div></div></div>
+      <div><div class="opt-h"><b>v2</b><span>Neutral glass + dot</span></div><div class="bcol"><div class="lines"></div><div class="tb tb2" style="--c:var(--s2)"><b>Build planner app</b><span>6–8 PM · Day 5–9</span><div class="d"><i class="x" style="--c:var(--s2)"></i>Day 5</div><div class="d"><i></i>Day 6</div><div class="d"><i></i>Day 7</div></div></div></div>
+      <div><div class="opt-h"><b>v3</b><span>Lit top edge</span></div><div class="bcol"><div class="lines"></div><div class="tb tb3" style="--c:var(--s2)"><b>Build planner app</b><span>6–8 PM · Day 5–9</span><div class="d"><i class="x" style="--c:var(--s2)"></i>Day 5</div><div class="d"><i></i>Day 6</div><div class="d"><i></i>Day 7</div></div></div></div>
+      <div><div class="opt-h"><b>v4</b><span>Soft solid</span></div><div class="bcol"><div class="lines"></div><div class="tb tb4" style="--c:var(--s2)"><b>Build planner app</b><span>6–8 PM · Day 5–9</span><div class="d"><i class="x" style="--c:var(--fg)"></i>Day 5</div><div class="d"><i></i>Day 6</div><div class="d"><i></i>Day 7</div></div></div></div>
+      <div><div class="opt-h"><b>v5</b><span>Gradient header</span></div><div class="bcol"><div class="lines"></div><div class="tb tb5" style="--c:var(--s2)"><div class="hd"><b>Build planner app</b><span>6–8 PM · Day 5–9</span></div><div class="bd"><div class="d"><i class="x" style="--c:var(--s2)"></i>Day 5</div><div class="d"><i></i>Day 6</div><div class="d"><i></i>Day 7</div></div></div></div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const html=document.documentElement;
+const saved=JSON.parse(localStorage.getItem("pv")||"{}");if(saved.t&&saved.t!=="a")html.dataset.theme=saved.t;if(saved.m)html.dataset.mode=saved.m;
+function sync(){document.querySelectorAll("[data-set-theme]").forEach(b=>b.classList.toggle("on",b.dataset.setTheme===html.dataset.theme));
+document.querySelectorAll("[data-set-mode]").forEach(b=>b.classList.toggle("on",b.dataset.setMode===html.dataset.mode));
+localStorage.setItem("pv",JSON.stringify({t:html.dataset.theme,m:html.dataset.mode}))}
+document.querySelectorAll("[data-set-theme]").forEach(b=>b.onclick=()=>{html.dataset.theme=b.dataset.setTheme;sync()});
+document.querySelectorAll("[data-set-mode]").forEach(b=>b.onclick=()=>{html.dataset.mode=b.dataset.setMode;sync()});
+document.querySelectorAll(".ck").forEach(c=>c.onclick=()=>c.classList.toggle("done"));
+sync();
+</script>
+<script src="glass.js"></script>
+</body>
+</html>

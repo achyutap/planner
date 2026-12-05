@@ -1,0 +1,56 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Version comes from the CI run number (-PversionCode=N) so every build installs over the last one.
+def vc = (project.findProperty('versionCode') ?: '1').toString().toInteger()
+
+android {
+    namespace 'app.planner.android'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'app.planner.android'
+        minSdk 26
+        targetSdk 35
+        versionCode vc
+        versionName "2.0.${vc}"
+    }
+
+    // Release signing from environment variables (set by the GitHub workflow from repository secrets).
+    // The same key must sign every build, or Android refuses to install an update over the old app.
+    signingConfigs {
+        release {
+            def ks = System.getenv('PLANNER_KEYSTORE')
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv('PLANNER_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('PLANNER_KEY_ALIAS')
+                keyPassword System.getenv('PLANNER_KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig System.getenv('PLANNER_KEYSTORE') ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    // Lint warnings are reported but never fail the build (the build runs unattended on GitHub).
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.work:work-runtime:2.9.1'
+    implementation 'androidx.annotation:annotation:1.8.2'
+}

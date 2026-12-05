@@ -1,4 +1,4 @@
-/* Study Planner service worker — plain JS, no build step.
+/* Planner service worker — plain JS, no build step.
  * - App shell: network-first for navigations, cached shell as offline fallback.
  * - Hashed build assets (/assets/*) and icons: cache-first (immutable).
  * - /api/* is NEVER cached or intercepted.
@@ -95,15 +95,15 @@ self.addEventListener("push", (event) => {
   try {
     p = event.data ? event.data.json() : null;
   } catch {
-    p = { title: "Study Planner", body: event.data ? event.data.text() : "" };
+    p = { title: "Planner", body: event.data ? event.data.text() : "" };
   }
-  if (!p) p = { title: "Study Planner", body: "" };
+  if (!p) p = { title: "Planner", body: "" };
   const tag = p.tag || "planner";
   const kind = String(p.type || tag).toLowerCase();
   const sticky = /nag|check-?in/.test(kind); // nag + check-in prompts stay until answered
   const max = (self.Notification && Notification.maxActions) || 2;
   event.waitUntil(
-    self.registration.showNotification(p.title || "Study Planner", {
+    self.registration.showNotification(p.title || "Planner", {
       body: p.body || "",
       tag,
       renotify: true,

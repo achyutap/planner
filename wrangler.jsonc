@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "study-planner",
+  "name": "planner",
   "main": "worker/index.ts",
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat"],
@@ -18,5 +18,5 @@
   ],
   // Runs every minute: sends digests, reminders, nags and check-ins.
   "triggers": { "crons": ["* * * * *"] },
-  "vars": { "VAPID_SUBJECT": "https://study-planner.achyuta.workers.dev" }
+  "vars": { "VAPID_SUBJECT": "https://planner.achyuta.workers.dev" }
 }

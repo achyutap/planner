@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="b" data-mode="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planner: theme preview</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Inter+Tight:wght@400..800&family=Manrope:wght@400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="glass.css">
+<link rel="stylesheet" href="themes.css">
+</head>
+<body>
+<div class="ambient" aria-hidden><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>
+
+<div class="switch">
+  <b>Theme</b>
+  <button class="pill" data-set-theme="b">B · Midnight Glass ★</button>
+  <button class="pill" data-set-theme="c">C · Liquid Glass</button>
+  <button class="pill" data-set-theme="d">D · Aurora</button>
+  <button class="pill" data-set-theme="e">E · Satin Slate</button>
+  <button class="pill" data-set-theme="a">A · Monochrome Pro</button>
+  <span class="sep"></span>
+  <button class="pill" data-set-mode="dark">Dark</button>
+  <button class="pill" data-set-mode="light">Light</button>
+  <span class="sep"></span>
+  <a class="pill" href="cards.html">Card styles →</a>
+  <div class="desc" id="desc"></div>
+</div>
+
+<div class="app">
+  <aside class="side glass">
+    <div class="brand"><div class="logo"><i style="height:12px"></i><i style="height:8px"></i><i style="height:10px"></i></div><span>Planner</span></div>
+    <a class="nav on"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="m8 12 3 3 5-6"/></svg>Today</a>
+    <a class="nav"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="4"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendar</a>
+    <a class="nav"><svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg>Subjects</a>
+    <a class="nav"><svg viewBox="0 0 24 24"><path d="M5 21V4h11l-1.5 4L16 12H5"/></svg>Deadlines</a>
+    <a class="nav"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Progress</a>
+    <a class="nav"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M4 7h4M16 7h4M4 17h10M18 17h2"/></svg>Settings</a>
+    <div class="me"><div class="av">A</div>akshaya</div>
+  </aside>
+
+  <main class="main">
+    <section class="col">
+      <div>
+        <div style="display:flex;align-items:flex-start">
+          <div>
+            <div class="eyebrow"><b>Today</b>·<span>Friday</span></div>
+            <h1 class="disp big">4 December</h1>
+          </div>
+          <div class="navbtns glass seg-pill">
+            <button class="ib"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+            <button class="ib"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="4"/><path d="M3 10h18"/></svg></button>
+            <button class="ib"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+          </div>
+        </div>
+        <div class="progress"><div class="bar"><i></i></div><span><b>1 of 4</b> done · 4h planned</span></div>
+      </div>
+
+      <div>
+        <div class="label">Study <em>3</em></div>
+        <div class="card glass rows">
+          <div class="row">
+            <div class="time"><b>7:00 AM</b>8:00 AM</div>
+            <div class="ck done" style="--c:var(--s1)"></div>
+            <div><div class="ti done-t">Normalization</div><div class="meta"><span class="chip" style="--c:var(--s1)">DBMS</span>Day 4 of 5</div></div>
+            <div class="acts"></div>
+          </div>
+          <div class="row now" style="--c:var(--s2)">
+            <div class="time"><b>6:00 PM</b>8:00 PM</div>
+            <div class="ck" style="--c:var(--s2)"></div>
+            <div><div class="ti">Build planner app <span class="badge now">Now</span></div><div class="meta"><span class="chip" style="--c:var(--s2)">Project</span>Day 6 of 15 · 42 min left</div><div class="note">2 hrs of focused building</div></div>
+            <div class="acts" style="opacity:1"><button class="act">Start</button><button class="act">Partial</button><button class="act">Skip</button></div>
+          </div>
+          <div class="row">
+            <div class="time"><b>8:15 PM</b>9:15 PM</div>
+            <div class="ck half" style="--c:var(--s3)"></div>
+            <div><div class="ti">Module 2: Deadlocks <span class="badge">Next</span></div><div class="meta"><span class="chip" style="--c:var(--s3)">OS</span>Day 3 of 6</div><div class="note">Read 1 section + solve 5 PYQs</div></div>
+            <div class="acts"><button class="act">Start</button><button class="act">Notes</button></div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="label">Carried over <em>1</em></div>
+        <div class="card glass rows">
+          <div class="row">
+            <div class="time"><b>Yesterday</b></div>
+            <div class="ck" style="--c:var(--s1)"></div>
+            <div><div class="ti">Normalization <span class="badge miss">Missed</span></div><div class="meta"><span class="chip" style="--c:var(--s1)">DBMS</span>Day 3 of 5</div></div>
+            <div class="acts" style="opacity:1"><button class="act">Done</button></div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="label">New topic: form</div>
+        <div class="card glass modal">
+          <h3 class="disp">New topic</h3>
+          <div class="fgrid">
+            <div class="f"><label>Subject</label><div class="inp"><i style="width:8px;height:8px;border-radius:50%;background:var(--s3)"></i>OS<svg viewBox="0 0 24 24" style="margin-left:auto"><path d="m6 9 6 6 6-6"/></svg></div></div>
+            <div class="f"><label>Title</label><div class="inp">Module 3: Memory</div></div>
+            <div class="f"><label>Start date</label><div class="inp"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18"/></svg>Mon, 7 Dec 2026</div></div>
+            <div class="f"><label>End date</label><div class="inp"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18"/></svg>Fri, 11 Dec 2026</div></div>
+            <div class="f"><label>Start</label><div class="inp focus"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>6:30<div class="ap"><span class="off">AM</span><span>PM</span></div></div>
+              <div class="card glass list"><div class="opt">5:00 PM</div><div class="opt">6:00 PM</div><div class="opt hi">6:30 PM <span>typed</span></div><div class="opt">7:00 PM</div></div></div>
+            <div class="f"><label>End</label><div class="inp"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>7:30<div class="ap"><span class="off">AM</span><span>PM</span></div></div></div>
+          </div>
+          <div class="f" style="margin-top:14px"><label>Study days</label><div class="days"><div class="day on">Mon</div><div class="day on">Tue</div><div class="day on">Wed</div><div class="day on">Thu</div><div class="day on">Fri</div><div class="day">Sat</div><div class="day">Sun</div></div></div>
+          <div class="f" style="margin-top:14px"><label>Time</label><div class="seg"><button class="on">Subject default · 7–8 PM</button><button>Custom</button></div></div>
+          <div class="foot"><button class="btn sec">Cancel</button><button class="btn">Add topic</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="col">
+      <div>
+        <div class="label">Calendar</div>
+        <div class="card glass cal">
+          <div class="calhead"><span class="disp">December 2026</span><span style="margin-left:auto"></span><button class="btn sec sm">Today</button><button class="btn sm">+ New topic</button></div>
+          <div class="grid">
+            <div class="gh"></div>
+            <div class="gh" style="--c:var(--s3)"><i></i>OS</div>
+            <div class="gh" style="--c:var(--s2)"><i></i>Project</div>
+            <div class="gh" style="--c:var(--s1)"><i></i>DBMS</div>
+            <div><div class="gd">THU<b>3</b></div><div class="gd today">FRI<b>4</b></div><div class="gd">SAT<b>5</b></div><div class="gd">SUN<b>6</b></div><div class="gd">MON<b>7</b></div></div>
+            <div class="gc" style="--c:var(--s3)"><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="blk" style="top:4px;height:180px"><b>Module 2: Deadlocks</b><span>8:15–9:15 PM</span></div></div>
+            <div class="gc" style="--c:var(--s2)"><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="blk" style="top:4px;height:226px"><b>Build planner app</b><span>6–8 PM</span></div></div>
+            <div class="gc" style="--c:var(--s1)"><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="blk" style="top:4px;height:88px"><b>Normalization</b><span>7–8 AM</span></div><div class="blk" style="top:142px;height:88px"><b>SQL Joins</b><span>7–8 AM · default</span></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="label">Progress</div>
+        <div class="stats">
+          <div class="card glass stat"><div class="k">Completion</div><div class="n disp">64%</div><div class="ring" style="--p:64"></div></div>
+          <div class="card glass stat"><div class="k">Streak</div><div class="n disp">5 <small>days</small></div></div>
+          <div class="card glass stat"><div class="k">Logged</div><div class="n disp">14<small>h</small> 30<small>m</small></div></div>
+        </div>
+        <div class="card glass heat" style="margin-top:12px"><div class="k">Activity</div><div class="hm" id="hm"></div></div>
+      </div>
+
+      <div>
+        <div class="label">Subjects</div>
+        <div class="subs">
+          <div class="card glass sub" style="--c:var(--s3)"><div class="top"><div class="ini">O</div><div><h4>Operating Systems</h4><p>2 topics · 75% on track</p></div></div><div class="pb"><i style="width:75%"></i></div></div>
+          <div class="card glass sub" style="--c:var(--s2)"><div class="top"><div class="ini">P</div><div><h4>Project</h4><p>1 topic · 60% on track</p></div></div><div class="pb"><i style="width:60%"></i></div></div>
+          <div class="card glass sub" style="--c:var(--s1)"><div class="top"><div class="ini">D</div><div><h4>DBMS</h4><p>2 topics · default 7–8 AM</p></div></div><div class="pb"><i style="width:33%"></i></div></div>
+          <div class="card sub add">+ New subject</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="label">Settings</div>
+        <div class="card glass">
+          <div class="setrow"><div><b>Daily task list</b><span>6:00 AM and 5:00 PM</span></div><div class="tog"></div></div>
+          <div class="setrow"><div><b>Before a task starts</b><span>5 min heads-up</span></div><div class="tog"></div></div>
+          <div class="setrow"><div><b>Nudge if not started</b><span>10 min after the slot begins</span></div><div class="tog off"></div></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+const D={
+ b:"Midnight Glass (refined): frosted cards with a bright top-left edge, an inner highlight, faint grain, a sheen that follows your cursor and a slowly drifting dim backdrop.",
+ c:"Liquid Glass: Apple's 2025 look. Clearer glass, pill buttons, extra-round corners and a floating sidebar.",
+ d:"Aurora: glass over a richer, softly glowing aurora backdrop, with Manrope headings.",
+ e:"Satin Slate: no glass. Matte cool slate with soft raised layers. Very calm and easy to read.",
+ a:"Monochrome Pro: flat black and white, like Linear or Vercel. Subjects are the only colour."};
+const html=document.documentElement;
+const saved=JSON.parse(localStorage.getItem("pv")||"{}");if(saved.t)html.dataset.theme=saved.t;if(saved.m)html.dataset.mode=saved.m;
+function sync(){document.querySelectorAll("[data-set-theme]").forEach(b=>b.classList.toggle("on",b.dataset.setTheme===html.dataset.theme));
+document.querySelectorAll("[data-set-mode]").forEach(b=>b.classList.toggle("on",b.dataset.setMode===html.dataset.mode));
+document.getElementById("desc").textContent=D[html.dataset.theme];localStorage.setItem("pv",JSON.stringify({t:html.dataset.theme,m:html.dataset.mode}))}
+document.querySelectorAll("[data-set-theme]").forEach(b=>b.onclick=()=>{html.dataset.theme=b.dataset.setTheme;sync()});
+document.querySelectorAll("[data-set-mode]").forEach(b=>b.onclick=()=>{html.dataset.mode=b.dataset.setMode;sync()});
+const hm=document.getElementById("hm");const lv=["","l1","l2","l3","l4"];let seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+for(let i=0;i<26*7;i++){const e=document.createElement("i");const r=i>140?Math.floor(rnd()*5):(rnd()<.18?1+Math.floor(rnd()*2):0);if(r)e.className=lv[r];hm.appendChild(e)}
+document.querySelectorAll(".ck").forEach(c=>c.onclick=()=>c.classList.toggle("done"));
+</script>
+<script src="glass.js"></script>
+<script>sync()</script>
+</body>
+</html>

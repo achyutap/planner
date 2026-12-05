@@ -1,3 +1,4 @@
+import { syncAlarmsSoon } from "./native";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 
 export class ApiError extends Error {
@@ -29,6 +30,7 @@ export async function api<T = any>(path: string, opts: { method?: string; body?:
     if (res.status === 401 && !path.startsWith("/auth")) window.dispatchEvent(new Event("auth:lost"));
     throw new ApiError(res.status, data?.error ?? res.statusText, data);
   }
+  if ((opts.method ?? "GET") !== "GET") syncAlarmsSoon(); // the Android app re-reads its alarms
   return data as T;
 }
 

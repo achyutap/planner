@@ -1,0 +1,7 @@
+{
+  // The old address (study-planner.achyuta.workers.dev) now only redirects to the new one. See worker.js.
+  "name": "study-planner",
+  "main": "worker.js",
+  "compatibility_date": "2026-11-01",
+  "triggers": { "crons": [] }
+}

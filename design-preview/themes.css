@@ -1,0 +1,32 @@
+/* ───────────── THEMES: each one is a set of variables ───────────── */
+
+/* A · Monochrome Pro (flat, no glass) */
+[data-theme=a][data-mode=dark]{--bg:#09090b;--surface:#111113;--raised:#18181b;--sunken:#0c0c0e;--line:#1f1f23;--line2:#2a2a30;--hover:#ffffff08;--fg:#fafafa;--muted:#a1a1aa;--subtle:#63636b;--btn:#fafafa;--btnfg:#09090b;--now:#ffffff07;--s1:#34d399;--s2:#fb7185;--s3:#a5b4fc;--heat:#fafafa;--warn:#fbbf24}
+[data-theme=a][data-mode=light]{--bg:#fff;--surface:#fff;--raised:#fff;--sunken:#f4f4f5;--line:#ececef;--line2:#dcdce0;--hover:#0000000a;--fg:#09090b;--muted:#52525b;--subtle:#a1a1aa;--btn:#09090b;--btnfg:#fff;--now:#00000005;--s1:#059669;--s2:#e11d48;--s3:#4f46e5;--heat:#09090b;--warn:#d97706}
+[data-theme=a]{--display:'Inter Tight';--dw:650;--dtrack:-.045em;--rc:14px;--rs:10px;--glass:0;--side-bg:var(--bg)}
+
+/* B · Midnight Glass (refined) */
+[data-theme=b][data-mode=dark]{--bg:#07080c;--surface:rgb(255 255 255/.045);--raised:rgb(28 30 38/.92);--sunken:rgb(0 0 0/.28);--line:rgb(255 255 255/.075);--line2:rgb(255 255 255/.13);--hover:rgb(255 255 255/.055);--fg:#f1f3f8;--muted:#a3a8b7;--subtle:#666c7c;--btn:#f4f6fb;--btnfg:#07080c;--now:rgb(255 255 255/.04);--s1:#6ee7d2;--s2:#fda4b8;--s3:#aab8ff;--heat:#aab8ff;--warn:#fcd38a;
+  --amb1:#2a3a66;--amb2:#4a2a5e;--amb3:#163f44;--edge:rgb(255 255 255/.16);--spec:rgb(255 255 255/.07)}
+[data-theme=b][data-mode=light]{--bg:#eef1f6;--surface:rgb(255 255 255/.55);--raised:rgb(255 255 255/.92);--sunken:rgb(15 23 42/.04);--line:rgb(15 23 42/.07);--line2:rgb(15 23 42/.13);--hover:rgb(15 23 42/.045);--fg:#0e1117;--muted:#4f5869;--subtle:#97a0b1;--btn:#0e1117;--btnfg:#fff;--now:rgb(255 255 255/.5);--s1:#0d9488;--s2:#e11d63;--s3:#5b5bd6;--heat:#5b5bd6;--warn:#b45309;
+  --amb1:#c9d6f2;--amb2:#ecd3ea;--amb3:#cfeae6;--edge:rgb(255 255 255/.95);--spec:rgb(255 255 255/.55)}
+[data-theme=b]{--display:'Geist';--dw:600;--dtrack:-.04em;--rc:22px;--rs:12px;--glass:1;--blur:28px}
+
+/* C · Liquid Glass (Apple 2025-style: clearer glass, pills, floating sidebar) */
+[data-theme=c][data-mode=dark]{--bg:#05060a;--surface:rgb(255 255 255/.06);--raised:rgb(30 32 40/.85);--sunken:rgb(255 255 255/.04);--line:rgb(255 255 255/.09);--line2:rgb(255 255 255/.16);--hover:rgb(255 255 255/.07);--fg:#fff;--muted:#b3b8c6;--subtle:#727888;--btn:rgb(255 255 255/.95);--btnfg:#05060a;--now:rgb(255 255 255/.06);--s1:#7cf0d9;--s2:#ffadc4;--s3:#b8c4ff;--heat:#b8c4ff;--warn:#ffd88f;
+  --amb1:#1f4fa8;--amb2:#7a2f8c;--amb3:#0f6b66;--edge:rgb(255 255 255/.28);--spec:rgb(255 255 255/.12)}
+[data-theme=c][data-mode=light]{--bg:#e9edf5;--surface:rgb(255 255 255/.42);--raised:rgb(255 255 255/.85);--sunken:rgb(255 255 255/.35);--line:rgb(255 255 255/.7);--line2:rgb(15 23 42/.1);--hover:rgb(255 255 255/.5);--fg:#0b0e14;--muted:#475066;--subtle:#8e97aa;--btn:#0b0e14;--btnfg:#fff;--now:rgb(255 255 255/.55);--s1:#0f9a8a;--s2:#e0245e;--s3:#4f5bd5;--heat:#4f5bd5;--warn:#b45309;
+  --amb1:#a9c4f5;--amb2:#f0c3e6;--amb3:#b8ece3;--edge:rgb(255 255 255/1);--spec:rgb(255 255 255/.7)}
+[data-theme=c]{--display:'Geist';--dw:620;--dtrack:-.035em;--rc:28px;--rs:999px;--glass:1;--blur:36px}
+
+/* D · Aurora (glass over a brighter, subject-coloured aurora) */
+[data-theme=d][data-mode=dark]{--bg:#060810;--surface:rgb(12 14 24/.45);--raised:rgb(22 24 36/.92);--sunken:rgb(0 0 0/.3);--line:rgb(255 255 255/.08);--line2:rgb(255 255 255/.14);--hover:rgb(255 255 255/.06);--fg:#f3f5fb;--muted:#a9afc2;--subtle:#69708a;--btn:#f3f5fb;--btnfg:#060810;--now:rgb(255 255 255/.05);--s1:#5eead4;--s2:#f9a8d4;--s3:#a5b4fc;--heat:#c4b5fd;--warn:#fcd34d;
+  --amb1:#1b5c7a;--amb2:#5b2a86;--amb3:#7a2a4e;--edge:rgb(255 255 255/.18);--spec:rgb(255 255 255/.08)}
+[data-theme=d][data-mode=light]{--bg:#f4f3fb;--surface:rgb(255 255 255/.5);--raised:rgb(255 255 255/.92);--sunken:rgb(20 20 60/.04);--line:rgb(20 20 60/.07);--line2:rgb(20 20 60/.13);--hover:rgb(20 20 60/.045);--fg:#11121c;--muted:#535670;--subtle:#9ca0b8;--btn:#11121c;--btnfg:#fff;--now:rgb(255 255 255/.55);--s1:#0d9488;--s2:#db2777;--s3:#6d5bd0;--heat:#7c6be0;--warn:#b45309;
+  --amb1:#b6e3f0;--amb2:#dccaf7;--amb3:#f7cfe0;--edge:rgb(255 255 255/.95);--spec:rgb(255 255 255/.6)}
+[data-theme=d]{--display:'Manrope';--dw:700;--dtrack:-.04em;--rc:20px;--rs:12px;--glass:1;--blur:30px}
+
+/* E · Satin Slate (no glass: matte cool slate, soft raised layers) */
+[data-theme=e][data-mode=dark]{--bg:#0f1115;--surface:#161920;--raised:#1d2129;--sunken:#0c0e12;--line:#232731;--line2:#2e3340;--hover:rgb(255 255 255/.04);--fg:#e9ecf2;--muted:#9aa1b1;--subtle:#5f6677;--btn:#e9ecf2;--btnfg:#0f1115;--now:#1a1e26;--s1:#5fc9b0;--s2:#e58ea4;--s3:#8fa3f0;--heat:#8fa3f0;--warn:#e3b66b}
+[data-theme=e][data-mode=light]{--bg:#eceef2;--surface:#f7f8fa;--raised:#fff;--sunken:#e3e6eb;--line:#dde0e6;--line2:#cdd1d9;--hover:rgb(15 20 30/.04);--fg:#14171d;--muted:#545b69;--subtle:#9aa0ac;--btn:#14171d;--btnfg:#fff;--now:#fff;--s1:#16907a;--s2:#c2416a;--s3:#4b5fc9;--heat:#4b5fc9;--warn:#a66a0f}
+[data-theme=e]{--display:'Manrope';--dw:700;--dtrack:-.035em;--rc:16px;--rs:10px;--glass:0;--side-bg:var(--bg)}

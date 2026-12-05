@@ -22,7 +22,7 @@ backup.get("/export", async (c) => {
   ]);
   // Export each topic's own time: inherited slots come from the subject's default on import.
   const own = topics.map((t) => (t.time_inherited ? { ...t, start_time: null, end_time: null } : t));
-  const file: ExportFile = { app: "study-planner", version: 1, exported_at: new Date().toISOString(), settings, subjects, topics: own, entries, events };
+  const file: ExportFile = { app: "planner", version: 1, exported_at: new Date().toISOString(), settings, subjects, topics: own, entries, events };
   return c.json(file);
 });
 
@@ -49,7 +49,7 @@ const fileId = (v: unknown) => int(v, "id", 1, Number.MAX_SAFE_INTEGER);
 function parseFile(raw: unknown) {
   if (!isObject(raw)) bad("file must be an export object");
   const file = raw as Record<string, unknown>;
-  if (file.app !== "study-planner" || file.version !== 1) bad("This is not a Study Planner backup (version 1)");
+  if ((file.app !== "planner" && file.app !== "study-planner") || file.version !== 1) bad("This is not a Planner backup (version 1)");
 
   const settings: Settings = at("settings", () => applySettingsPatch(
     { ...DEFAULT_SETTINGS, notify: { ...DEFAULT_SETTINGS.notify } }, isObject(file.settings) ? file.settings : {}));

@@ -4,6 +4,7 @@ import { bodyLimit } from "hono/body-limit";
 import { requireAuth } from "./auth";
 import { runCron } from "./cron";
 import type { AppEnv, Env } from "./env";
+import alarmRoutes from "./routes/alarms";
 import authRoutes from "./routes/auth";
 import backupRoutes from "./routes/backup";
 import devRoutes from "./routes/dev";
@@ -43,6 +44,7 @@ app.route("/topics", topicRoutes);
 app.route("/entries", entryRoutes);
 app.route("/events", eventRoutes);
 app.route("/push", pushRoutes);
+app.route("/alarms", alarmRoutes);
 app.route("/", viewRoutes);
 app.route("/", backupRoutes);
 
