@@ -30,7 +30,7 @@ const STEPS: Step[] = [
   { tab: "progress", target: "nav-progress", title: "7. Progress", body: "See your completion rate, streak, time logged and an activity map of every study day." },
   { tab: "settings", target: "reminders", title: "8. Turn on reminders",
     body: (app) => app
-      ? "Important: tap Fix on everything marked ⚠ here (notifications, exact alarms, battery, auto-start), then tap Test alarm with your phone on silent. After that, reminders ring even on silent and Do Not Disturb."
+      ? "Important: after the tour, scroll down to Phone setup on this page and tap Fix on everything marked ⚠ (notifications, exact alarms, battery, auto-start). Then tap Test alarm here with your phone on silent. After that, reminders ring even on silent and Do Not Disturb."
       : "Tap Enable on this device on every phone and laptop you use, and choose below when the daily list arrives. On Android, the Planner app can ring reminders like an alarm, even on silent." },
   { target: "mode", desktopOnly: true, title: "Light or dark", body: "Switch between light and dark mode with this button." },
   { title: "You're all set", body: (app) => app
@@ -39,6 +39,13 @@ const STEPS: Step[] = [
 ];
 
 const PAD = 6;
+const M = 12, GAP = 14; // card margin from the screen edges, gap between card and target
+/** Bottom of the usable screen: the top of the phone tab bar when it's showing, else the window bottom. */
+const visibleBottom = () => {
+  const nav = document.querySelector<HTMLElement>("nav.fixed");
+  const r = nav?.getBoundingClientRect();
+  return r && r.height > 0 && r.top < window.innerHeight ? r.top : window.innerHeight;
+};
 const visible = (el: Element) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
 const find = (t?: string) => (t ? [...document.querySelectorAll(`[data-tour="${t}"]`)].find(visible) ?? null : null);
 
@@ -74,10 +81,17 @@ export function Tour() {
       // Retried a few times: the tab may still be laying out when the step starts.
       if (el && tries < 6 && performance.now() - lastScroll > 450) {
         const b = el.getBoundingClientRect();
-        if (b.left < 0 || b.top < 0 || b.right > window.innerWidth || b.bottom > window.innerHeight) {
+        const bottom = visibleBottom();
+        const offScreen = b.left < 0 || b.top < 0 || b.right > window.innerWidth || b.bottom > bottom;
+        // Phones: the card goes above or below the target, so there must be room for it too.
+        const h = card.current?.offsetHeight ?? 200;
+        const cardFits = desktop || b.top - GAP - h >= M || b.bottom + GAP + h <= bottom - M;
+        if (offScreen || (!cardFits && step.tab !== "calendar")) {
           tries++; lastScroll = performance.now();
-          // Calendar: only sideways (don't jump to another month). Other pages: to the middle, clear of the tab bar.
-          el.scrollIntoView({ block: step.tab === "calendar" ? "nearest" : "center", inline: "center", behavior: "smooth" });
+          // Calendar: only sideways (don't jump to another month). Laptop pages: to the middle.
+          // Phone pages: target near the top with the card under it, clear of the tab bar.
+          (el as HTMLElement).style.scrollMarginTop = `${M}px`;
+          el.scrollIntoView({ block: step.tab === "calendar" ? "nearest" : desktop ? "center" : "start", inline: "center", behavior: "smooth" });
         }
       }
       const r = el?.getBoundingClientRect() ?? null;
@@ -108,8 +122,7 @@ export function Tour() {
 
   // Card placement, always fully on screen: beside the target on wide screens, else below / above it;
   // centred when there's no target. Uses the card's measured height.
-  const M = 12, GAP = 14;
-  const vw = window.innerWidth, vh = window.innerHeight;
+  const vw = window.innerWidth, vh = visibleBottom();
   const W = Math.min(340, vw - M * 2);
   const H = cardH;
   const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(v, Math.max(lo, hi)));

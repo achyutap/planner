@@ -341,19 +341,22 @@ export const fmtTime = (t: string) => { const [h, m] = t.split(":").map(Number);
 const fmtDur = (n: number) => (n < 60 ? `${n} min` : n % 60 === 0 ? `${n / 60} hr${n === 60 ? "" : "s"}` : `${(n / 60).toFixed(n % 30 === 0 ? 1 : 2).replace(/0$/, "")} hrs`);
 
 /**
- * Masks typed digits into "h:mm" — the colon is inserted for you: "630" → "6:30", "1145" → "11:45", "9" → "9:".
- * Hours are 12-hour (AM/PM is chosen separately). Deleting is left alone so backspace behaves normally.
+ * Formats what's typed into "h:mm", reading the digits like a microwave / alarm clock:
+ * "9" → 9, "10" → 10, "105" → 1:05, "930" → 9:30, "1045" → 10:45, "64" → 6:4 (on the way to 6:45).
+ * A colon the user typed themselves is respected: "1:5" stays 1:5 (→ 1:05 once a 2nd minute digit comes).
+ * Hours are 12-hour; 24-hour input like "1830" is handled by the caller (see TimeSelect onChange).
  */
-export function maskTime(raw: string, prev: string): string {
-  if (raw.length < prev.length) return raw.replace(/[^\d:]/g, "");
+export function maskTime(raw: string, colonTyped = false): string {
+  if (colonTyped && raw.includes(":")) {
+    const [a, b = ""] = raw.split(":");
+    const h = a.replace(/\D/g, "").slice(-2), m = b.replace(/\D/g, "").slice(0, 2);
+    return h ? `${h}:${m}` : "";
+  }
   const d = raw.replace(/\D/g, "").slice(0, 4);
-  if (!d) return "";
-  if (d.length === 1) return d >= "2" ? `${d}:` : d;
-  const two = d[0] === "0" || (d[0] === "1" && "012".includes(d[1]));
-  const h = two ? d.slice(0, 2) : d[0];
-  let m = d.slice(two ? 2 : 1, two ? 4 : 3);
-  if (m && Number(m[0]) > 5) m = ""; // minutes can't start with 6–9
-  return m ? `${h}:${m}` : `${h}:`;
+  if (d.length <= 1) return d;
+  if (d.length === 2) return Number(d) >= 1 && Number(d) <= 12 ? d : `${d[0]}:${d[1]}`;
+  if (d.length === 3) return `${d[0]}:${d.slice(1)}`;
+  return `${d.slice(0, 2)}:${d.slice(2)}`;
 }
 
 /** "6:30" + "PM" → "18:30"; "6" or "6:" → "18:00". Null while incomplete/invalid. */
@@ -386,6 +389,8 @@ export function TimeSelect({ value, onChange, placeholder = "--:--", after, step
   const [text, setText] = useState(value ? to12(value) : "");
   const [ap, setAp] = useState<"AM" | "PM" | null>(value ? periodOf(value) : null); // null = guessed until chosen
   const [hi, setHi] = useState<number | null>(null); // keyboard-highlighted option
+  /** The user typed a ":" themselves (then the digits are split there instead of read clock-style). */
+  const colonTyped = useRef(false);
 
   // Follow outside changes (e.g. the end time moving with the start) while not editing.
   useEffect(() => {
@@ -450,14 +455,26 @@ export function TimeSelect({ value, onChange, placeholder = "--:--", after, step
         <input
           ref={inputRef} inputMode="numeric" autoComplete="off" value={text} placeholder={placeholder} aria-label={ariaLabel}
           role="combobox" aria-expanded={open} aria-autocomplete="list"
-          onFocus={(e) => { setFocused(true); setOpen(true); e.currentTarget.select(); }}
+          onFocus={(e) => { setFocused(true); setOpen(true); colonTyped.current = false; e.currentTarget.select(); }}
           onClick={() => setOpen(true)}
           onBlur={() => { setFocused(false); setOpen(false); commit(); }}
           onChange={(e) => {
             const raw = e.target.value;
             if (/a/i.test(raw)) setAp("AM");
             else if (/p/i.test(raw)) setAp("PM");
-            setText(maskTime(raw, text));
+            const digits = (t: string) => t.replace(/\D/g, "").length;
+            const colons = (t: string) => (t.match(/:/g) ?? []).length;
+            if (!raw.includes(":")) colonTyped.current = false;
+            else if (colons(raw) > colons(text) && digits(raw) === digits(text)) colonTyped.current = true; // they typed ":"
+            let next = maskTime(raw, colonTyped.current);
+            // 24-hour input: "1830" → 6:30 PM, "0015" → 12:15 AM.
+            const d = raw.replace(/\D/g, "");
+            if (!colonTyped.current && d.length === 4) {
+              const hh = Number(d.slice(0, 2)), mm = d.slice(2);
+              if (hh >= 13 && hh <= 23) { next = `${hh - 12}:${mm}`; setAp("PM"); }
+              else if (hh === 0) { next = `12:${mm}`; setAp("AM"); }
+            }
+            setText(next);
             setHi(null); setOpen(true);
           }}
           onKeyDown={(e) => {
