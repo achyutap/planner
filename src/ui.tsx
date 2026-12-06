@@ -378,9 +378,11 @@ const periodOf = (t: string): "AM" | "PM" => (toMin(t) < 720 ? "AM" : "PM");
  * AM/PM switch inside. Focusing it drops down a list of times (hourly by default). With `after`, the list counts
  * from that time and shows durations (for end times). Typed values are applied on Enter or when leaving the field.
  */
-export function TimeSelect({ value, onChange, placeholder = "--:--", after, step = 60, clearable, className, ariaLabel, compact, invalid }:
+export function TimeSelect({ value, onChange, placeholder = "--:--", after, step = 60, clearable, className, ariaLabel, compact, invalid, autoFocus, onBlur }:
   { value: string | null | undefined; onChange: (v: string | null) => void; placeholder?: string; after?: string | null; step?: number;
-    clearable?: boolean; className?: string; ariaLabel?: string; compact?: boolean; invalid?: boolean }) {
+    clearable?: boolean; className?: string; ariaLabel?: string; compact?: boolean; invalid?: boolean;
+    /** Focus (and open the list) as soon as it appears. */ autoFocus?: boolean;
+    /** Called after the field is left (what was typed has been applied by then). */ onBlur?: () => void }) {
   const [open, setOpen] = useState(false);
   const [wrap, setWrap] = useState<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -391,6 +393,8 @@ export function TimeSelect({ value, onChange, placeholder = "--:--", after, step
   const [hi, setHi] = useState<number | null>(null); // keyboard-highlighted option
   /** The user typed a ":" themselves (then the digits are split there instead of read clock-style). */
   const colonTyped = useRef(false);
+  // Open with the list showing, so a time can be tapped straight away (phones may not raise the keyboard by themselves).
+  useEffect(() => { if (autoFocus) { inputRef.current?.focus(); setOpen(true); } }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Follow outside changes (e.g. the end time moving with the start) while not editing.
   useEffect(() => {
@@ -457,7 +461,7 @@ export function TimeSelect({ value, onChange, placeholder = "--:--", after, step
           role="combobox" aria-expanded={open} aria-autocomplete="list"
           onFocus={(e) => { setFocused(true); setOpen(true); colonTyped.current = false; e.currentTarget.select(); }}
           onClick={() => setOpen(true)}
-          onBlur={() => { setFocused(false); setOpen(false); commit(); }}
+          onBlur={() => { setFocused(false); setOpen(false); commit(); onBlur?.(); }}
           onChange={(e) => {
             const raw = e.target.value;
             if (/a/i.test(raw)) setAp("AM");

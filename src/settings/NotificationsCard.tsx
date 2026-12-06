@@ -126,11 +126,8 @@ function allZones(): string[] {
 export function ScheduleCard({ s, save }: { s: Settings; save: Save }) {
   const off = !s.notify.master;
   const setTimes = (times: string[]) => save({ digestTimes: [...new Set(times.filter(Boolean))].sort() });
-  const addTime = () => {
-    const last = s.digestTimes[s.digestTimes.length - 1];
-    const next = !last ? "06:00" : last < "17:00" ? "17:00" : "21:00";
-    setTimes([...s.digestTimes, s.digestTimes.includes(next) ? "12:00" : next]);
-  };
+  /** "Add time" opens an empty time field; the time is added once one is picked or typed. */
+  const [adding, setAdding] = useState(false);
 
   const rawDevice = useMemo(() => Intl.DateTimeFormat().resolvedOptions().timeZone, []);
   const device = rawDevice && sameZone(rawDevice, s.tz) ? s.tz : rawDevice;
@@ -158,8 +155,17 @@ export function ScheduleCard({ s, save }: { s: Settings; save: Save }) {
               </IconButton>
             </span>
           ))}
-          <Button size="sm" variant="ghost" onClick={addTime} className="h-8"><Plus size={14} strokeWidth={1.75} />Add time</Button>
-          {s.digestTimes.length === 0 && <span className="text-[12px] text-warning">Add a time to get the daily list.</span>}
+          {adding ? (
+            <span className="inline-flex items-center gap-0.5">
+              <TimeSelect compact autoFocus value={null} ariaLabel="New list time" className="!w-[142px]"
+                onChange={(v) => { if (v) setTimes([...s.digestTimes, v]); setAdding(false); }}
+                onBlur={() => setAdding(false)} />
+              <IconButton label="Cancel" size="sm" onClick={() => setAdding(false)}><X size={13} strokeWidth={1.75} /></IconButton>
+            </span>
+          ) : (
+            <Button size="sm" variant="ghost" onClick={() => setAdding(true)} className="h-8"><Plus size={14} strokeWidth={1.75} />Add time</Button>
+          )}
+          {s.digestTimes.length === 0 && !adding && <span className="text-[12px] text-warning">Add a time to get the daily list.</span>}
         </div>
       </div>
 
