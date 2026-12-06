@@ -124,7 +124,7 @@ export function PhoneAlarmsCard() {
         </div>
       </SettingRow>
       <SettingRow title="Ring for" description="Then it stops by itself (or tap Stop)." disabled={off}>
-        <NumberInput value={p.durationSec} min={2} max={60} unit="sec" label="Ring length" onSave={(durationSec) => set({ durationSec })} />
+        <NumberInput value={p.durationSec} min={1} max={60} unit="sec" label="Ring length" onSave={(durationSec) => set({ durationSec })} />
       </SettingRow>
       <SettingRow title="Minimum volume" description="If the alarm volume is lower, it's raised just for the ring." disabled={off}>
         <NumberInput value={p.minVolume} min={0} max={100} unit="%" label="Minimum volume" onSave={(minVolume) => set({ minVolume })} />

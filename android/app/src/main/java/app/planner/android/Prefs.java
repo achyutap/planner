@@ -37,7 +37,7 @@ final class Prefs {
 
     // ── how it rings ──
     boolean enabled() { return sp.getBoolean("enabled", true); }
-    int durationSec() { return clamp(sp.getInt("durationSec", 8), 2, 60); }
+    int durationSec() { return clamp(sp.getInt("durationSec", 8), 1, 60); }
     boolean vibrate() { return sp.getBoolean("vibrate", true); }
     /** Lowest alarm volume to ring at, in percent (raised just for the ring, then put back). 0 = leave as is. */
     int minVolume() { return clamp(sp.getInt("minVolume", 60), 0, 100); }
@@ -94,7 +94,7 @@ final class Prefs {
     void update(JSONObject o) {
         SharedPreferences.Editor e = sp.edit();
         if (o.has("enabled")) e.putBoolean("enabled", o.optBoolean("enabled", true));
-        if (o.has("durationSec")) e.putInt("durationSec", clamp(o.optInt("durationSec", 8), 2, 60));
+        if (o.has("durationSec")) e.putInt("durationSec", clamp(o.optInt("durationSec", 8), 1, 60));
         if (o.has("vibrate")) e.putBoolean("vibrate", o.optBoolean("vibrate", true));
         if (o.has("minVolume")) e.putInt("minVolume", clamp(o.optInt("minVolume", 60), 0, 100));
         if (o.has("sound")) {
