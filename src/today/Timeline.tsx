@@ -1,4 +1,4 @@
-import { Contrast, NotebookPen, Play, SkipForward, Undo2 } from "lucide-react";
+import { Contrast, NotebookPen, Pencil, Play, SkipForward, Undo2 } from "lucide-react";
 import type { DayEntryFields, TaskItem } from "../../shared/types";
 import { time12, toMinutes } from "../../shared/dates";
 import { Badge, Check, SubjectChip, cx } from "../ui";
@@ -272,7 +272,9 @@ function TaskCard({ task, dur, left, now, next, onUpdate, onOpen, minHeight }: {
   if (!done) actions.push(skipped
     ? { label: "Unskip", icon: <Undo2 {...I} />, onSelect: () => onUpdate({ status: "pending" }) }
     : { label: "Skip", icon: <SkipForward {...I} />, onSelect: () => onUpdate({ status: "skipped" }) });
-  const notes: RowAction = { label: "Notes", icon: <NotebookPen {...I} />, onSelect: onOpen, iconOnly: true };
+  const notes: RowAction = task.quick_id
+    ? { label: "Edit", icon: <Pencil {...I} />, onSelect: onOpen, iconOnly: true }
+    : { label: "Notes", icon: <NotebookPen {...I} />, onSelect: onOpen, iconOnly: true };
 
   return (
     <DayCard color={color} live={live} muted={muted} className="flex gap-3 px-3.5 py-3 sm:px-4" style={{ minHeight }}>
@@ -292,7 +294,7 @@ function TaskCard({ task, dur, left, now, next, onUpdate, onOpen, minHeight }: {
         </div>
         <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-muted">
           <SubjectChip name={task.subject_name} color={color} muted={muted} />
-          <span className="tabular-nums">Day {task.day_index} of {task.day_count}</span>
+          {!task.quick_id && <span className="tabular-nums">Day {task.day_index} of {task.day_count}</span>}
           {dur !== null && task.end_time && <><span aria-hidden className="opacity-40">·</span><span className="tabular-nums">{fmtMinutes(dur)}</span></>}
         </div>
         <Goal text={task.text} isDefault={task.is_default} struck={done} />
@@ -311,7 +313,9 @@ function TaskCard({ task, dur, left, now, next, onUpdate, onOpen, minHeight }: {
         <MobileMenu actions={actions} extra={[
           ...(done ? [{ label: "Mark not done", icon: <Undo2 {...I} />, onSelect: () => onUpdate({ status: "pending" }) }] : []),
           ...(actions.length || done ? ["divider" as const] : []),
-          { label: "Open notes", icon: <NotebookPen {...I} />, onSelect: onOpen },
+          task.quick_id
+            ? { label: "Edit or delete", icon: <Pencil {...I} />, onSelect: onOpen }
+            : { label: "Open notes", icon: <NotebookPen {...I} />, onSelect: onOpen },
         ]} />
       </div>
     </DayCard>

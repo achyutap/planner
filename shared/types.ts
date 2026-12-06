@@ -47,6 +47,14 @@
  *   DELETE /api/events/:id                              -> {ok:true}
  *   PUT    /api/events/:id/check/:occurrence {done:boolean} -> {ok:true}  (ticks the prep task of that occurrence)
  *
+ * QUICK TASKS (one-off task on one day with its own time slot; may overlap anything)
+ *   GET    /api/quick?from&to                           -> QuickTask[]
+ *   POST   /api/quick       QuickTaskInput              -> QuickTask   (400 if date is before the user's today)
+ *   PATCH  /api/quick/:id   Partial<QuickTaskInput>     -> QuickTask   (can't be moved to a past day)
+ *   DELETE /api/quick/:id                               -> {ok:true}
+ *   In Today they appear as TaskItems with quick_id set and topic_id = -quick_id, so
+ *   PUT /api/entries/-<quick_id>/<date> updates their status / started / notes / minutes (push actions use this).
+ *
  * TODAY
  *   GET  /api/today?date=YYYY-MM-DD (default: user's today)  -> TodayResponse
  *
@@ -156,8 +164,26 @@ export interface Event extends EventInput {
   done_occurrences: string[]; // occurrence dates whose prep task is ticked. Server-managed.
 }
 
-/** A scheduled topic-day as shown in lists. */
+export interface QuickTaskInput {
+  date: string;
+  title: string;
+  start_time: string;
+  end_time: string;
+  note: string;              // optional detail, shown like a topic day's goal
+}
+
+export interface QuickTask extends QuickTaskInput {
+  id: number;
+  status: Status;
+  notes: string;
+  minutes: number;
+  started: boolean;
+}
+
+/** A scheduled topic-day (or a quick task, see quick_id) as shown in lists. */
 export interface TaskItem {
+  /** Set for a quick task: then topic_id is -quick_id and subject_* describe no real subject. */
+  quick_id?: number;
   topic_id: number;
   subject_id: number;
   subject_name: string;
@@ -216,6 +242,7 @@ export interface ExportFile {
   topics: Topic[];      // subject_id refers to subjects[].id in this file
   entries: DayEntry[];  // topic_id refers to topics[].id in this file
   events: Event[];
+  quick?: QuickTask[];  // missing in backups made before quick tasks existed
 }
 
 /**

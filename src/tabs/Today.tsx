@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
-import { AlertTriangle, ArrowUpRight, CalendarDays, CalendarPlus, ChevronLeft, ChevronRight, CircleCheck } from "lucide-react";
+import { AlertTriangle, ArrowUpRight, CalendarDays, CalendarPlus, ChevronLeft, ChevronRight, CircleCheck, Plus } from "lucide-react";
 import type { DayEntryFields, ExtraItem, PrepItem, TaskItem, TodayResponse } from "../../shared/types";
 import { addDays, diffDays, nowIn, toMinutes, weekday } from "../../shared/dates";
 import { invalidate, mutate, useApi } from "../api";
@@ -8,6 +8,7 @@ import { Button, Card, DatePopover, Empty, IconButton, SectionLabel, Spinner, cx
 import { DayProgress, ExtraRow, PrepRow, Resolution } from "../today/cards";
 import { Timeline } from "../today/Timeline";
 import { EntryEditor, EntryTarget } from "../today/EntryEditor";
+import { QuickTaskForm, type QuickTarget } from "../components/QuickTaskForm";
 import { WEEKDAYS, dayMonthLong, entryKey, fmtMinutes, isDate, relDay, relDayCap, shortDate, slotMinutes } from "../today/format";
 
 /** Ticks every 30 s so "Now / Next" and the default date stay current. */
@@ -34,6 +35,9 @@ export default function Today() {
   const [pickBtn, setPickBtn] = useState<HTMLButtonElement | null>(null);
   const [pickOpen, setPickOpen] = useState(false);
   const [editing, setEditing] = useState<EntryTarget | null>(null);
+  // Quick task form: open with no task = add one; with a task = edit it.
+  const [quick, setQuick] = useState<{ task: QuickTarget | null } | null>(null);
+  const canAddQuick = date >= now.date; // not on past days
   // Extras resolved while viewing this day stay visible (struck through) with an Undo.
   const [resolved, setResolved] = useState<{ date: string; map: Record<string, { item: ExtraItem; how: Resolution }> }>({ date, map: {} });
   const resolvedMap = resolved.date === date ? resolved.map : {};
@@ -190,7 +194,10 @@ export default function Today() {
       {fresh && nothing && (
         <Card className="animate-rise p-0">
           <Empty icon={<CalendarPlus size={20} strokeWidth={1.6} />} title={isToday ? "Nothing planned for today" : "Nothing planned for this day"}
-            action={<Button variant="secondary" onClick={() => go("calendar", date)}><CalendarDays size={15} strokeWidth={1.6} />Open calendar</Button>}>
+            action={<div className="flex flex-wrap justify-center gap-2">
+              {canAddQuick && <Button onClick={() => setQuick({ task: null })}><Plus size={15} strokeWidth={1.75} />Quick task</Button>}
+              <Button variant="secondary" onClick={() => go("calendar", date)}><CalendarDays size={15} strokeWidth={1.6} />Open calendar</Button>
+            </div>}>
             No study, prep or carried-over work. Plan topics on the calendar and they'll show up here.
           </Empty>
         </Card>
@@ -200,10 +207,18 @@ export default function Today() {
         <div>
           <SectionLabel count={tasks.length || undefined}
             action={
-              <button onClick={() => go("calendar", date)}
-                className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[12px] text-subtle transition hover:bg-hover hover:text-fg">
-                Open in calendar<ArrowUpRight size={13} strokeWidth={1.6} />
-              </button>
+              <span className="flex items-center gap-1">
+                {canAddQuick && (
+                  <button onClick={() => setQuick({ task: null })}
+                    className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[12px] font-medium text-accent transition hover:bg-accent/10">
+                    <Plus size={13} strokeWidth={2} />Quick task
+                  </button>
+                )}
+                <button onClick={() => go("calendar", date)}
+                  className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[12px] text-subtle transition hover:bg-hover hover:text-fg">
+                  Open in calendar<ArrowUpRight size={13} strokeWidth={1.6} />
+                </button>
+              </span>
             }>
             {isToday ? "Today's tasks" : `Tasks for ${relDay(date, now.date) === "tomorrow" || relDay(date, now.date) === "yesterday" ? relDay(date, now.date) : dayMonthLong(date)}`}
           </SectionLabel>
@@ -216,7 +231,9 @@ export default function Today() {
             <div className="animate-rise" style={{ animationDelay: "40ms" }}>
               <Timeline tasks={tasks} nowMin={isToday ? now.minutes : null} progress={isToday ? now.minutes : date < now.date ? 1e6 : -1} nextKey={nextKey}
                 onUpdate={(t, f) => updateEntry(t.topic_id, t.date, f)}
-                onOpen={(t) => setEditing({ topic_id: t.topic_id, date: t.date, entry: t.entry })} />
+                onOpen={(t) => t.quick_id
+                  ? setQuick({ task: { id: t.quick_id, date: t.date, title: t.topic_title, start_time: t.start_time!, end_time: t.end_time!, note: t.text } })
+                  : setEditing({ topic_id: t.topic_id, date: t.date, entry: t.entry })} />
             </div>
           )}
 
@@ -266,6 +283,7 @@ export default function Today() {
       )}
 
       <EntryEditor target={editing} onClose={() => setEditing(null)} />
+      <QuickTaskForm open={!!quick} task={quick?.task} date={date} onClose={() => setQuick(null)} />
     </div>
   );
 }

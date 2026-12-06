@@ -2,6 +2,7 @@
 import { addDays, diffDays, eventOccurrences, topicDates } from "../shared/dates";
 import type { DayEntry, ExtraItem, PrepItem, Subject, TaskItem, Topic, TodayResponse } from "../shared/types";
 import { type EntryRow, TOPIC_SELECT, defaultEntry, listEvents, listSubjects, toEntry, toTopic, type TopicRow } from "./db";
+import { listQuick, quickTaskItem } from "./quick";
 
 const EXTRA_LOOKBACK_DAYS = 14;
 const MAX_PREP_DAYS = 30; // matches the prep_days validation limit
@@ -17,7 +18,7 @@ const byStartTime = (a: TaskItem, b: TaskItem) =>
 export async function computeToday(db: D1Database, userId: number, date: string, realToday?: string): Promise<TodayResponse> {
   const future = realToday !== undefined && date > realToday;
   const lookbackStart = addDays(date, -EXTRA_LOOKBACK_DAYS);
-  const [subjects, topicRes, entryRes, events, checkRes] = await Promise.all([
+  const [subjects, topicRes, entryRes, events, checkRes, quick] = await Promise.all([
     listSubjects(db, userId),
     db.prepare(`${TOPIC_SELECT} WHERE t.user_id = ? AND t.start_date <= ? AND t.end_date >= ?`)
       .bind(userId, date, lookbackStart).all<TopicRow>(),
@@ -30,6 +31,7 @@ export async function computeToday(db: D1Database, userId: number, date: string,
       `SELECT c.event_id, c.occurrence FROM event_checks c JOIN events e ON e.id = c.event_id
        WHERE e.user_id = ? AND c.done = 1 AND c.occurrence BETWEEN ? AND ?`,
     ).bind(userId, date, addDays(date, MAX_PREP_DAYS)).all<{ event_id: number; occurrence: string }>(),
+    listQuick(db, userId, { from: date, to: date }),
   ]);
 
   const activeSubjects = new Map<number, Subject>(subjects.filter((s) => !s.archived).map((s) => [s.id, s]));
@@ -53,6 +55,7 @@ export async function computeToday(db: D1Database, userId: number, date: string,
       }
     });
   }
+  tasks.push(...quick.map(quickTaskItem));
   tasks.sort(byStartTime);
   extras.sort((a, b) => b.date.localeCompare(a.date) || byStartTime(a, b));
 

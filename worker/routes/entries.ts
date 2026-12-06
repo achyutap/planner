@@ -4,6 +4,7 @@ import { topicDates } from "../../shared/dates";
 import type { DayEntry } from "../../shared/types";
 import { type EntryRow, defaultEntry, getTopic, listEntries, toEntry } from "../db";
 import type { AppEnv } from "../env";
+import { getQuick, parseQuickEntry, quickEntry } from "../quick";
 import { bad, bool, date, idParam, int, jsonBody, oneOf, rangeQuery, str } from "../validate";
 
 const entries = new Hono<AppEnv>();
@@ -13,6 +14,16 @@ entries.get("/", async (c) => c.json(await listEntries(c.env.DB, c.get("userId")
 /** Upsert: fields not in the body keep their current (or default) values. */
 entries.put("/:topicId/:date", async (c) => {
   const userId = c.get("userId");
+  // A negative id is a quick task (see TaskItem.quick_id): same fields, stored on the quick task itself.
+  const raw = c.req.param("topicId");
+  if (raw.startsWith("-")) {
+    const q = await getQuick(c.env.DB, userId, idParam(raw.slice(1), "quick task id"));
+    if (date(c.req.param("date"), "date") !== q.date) bad(`"${q.title}" is not on ${c.req.param("date")}`);
+    const f = parseQuickEntry(await jsonBody(c), q);
+    await c.env.DB.prepare("UPDATE quick_tasks SET status = ?, notes = ?, minutes = ?, started = ? WHERE id = ? AND user_id = ?")
+      .bind(f.status, f.notes, f.minutes, f.started ? 1 : 0, q.id, userId).run();
+    return c.json(quickEntry({ ...q, ...f }));
+  }
   const topic = await getTopic(c.env.DB, userId, idParam(c.req.param("topicId"), "topic id"));
   const day = date(c.req.param("date"), "date");
   if (!topicDates(topic).includes(day)) bad(`${day} is not a study day of "${topic.title}"`);

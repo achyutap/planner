@@ -1,15 +1,16 @@
 /** /api/export and /api/import — whole-account backup / sharing. */
 import { Hono } from "hono";
 import { eventOccurrences, topicDates } from "../../shared/dates";
-import { DEFAULT_SETTINGS, SUBJECT_COLORS, type DayEntry, type Event, type ExportFile, type Settings, type Subject, type Topic } from "../../shared/types";
+import { DEFAULT_SETTINGS, SUBJECT_COLORS, type DayEntry, type Event, type ExportFile, type QuickTask, type Settings, type Subject, type Topic } from "../../shared/types";
 import { listEntries, listEvents, listSubjects, listTopics } from "../db";
 import type { AppEnv } from "../env";
 import { EVENT_COLS, eventValues, parseEventFields } from "../events";
+import { QUICK_COLS, listQuick, parseQuick, parseQuickEntry, quickValues } from "../quick";
 import { applySettingsPatch, getSettings, saveSettings } from "../settings";
 import { TOPIC_COLS, finalize, parseTopicFields, topicValues } from "../topics";
 import { HttpError, bad, bool, color, date, int, isObject, jsonBody, oneOf, str, defaultSlot } from "../validate";
 
-const LIMITS = { subjects: 100, topics: 5000, entries: 50_000, events: 1000 };
+const LIMITS = { subjects: 100, topics: 5000, entries: 50_000, events: 1000, quick: 5000 };
 const BATCH = 200; // statements per D1 batch
 
 const backup = new Hono<AppEnv>();
@@ -17,12 +18,13 @@ const backup = new Hono<AppEnv>();
 backup.get("/export", async (c) => {
   const userId = c.get("userId");
   const db = c.env.DB;
-  const [settings, subjects, topics, entries, events] = await Promise.all([
+  const [settings, subjects, topics, entries, events, quick] = await Promise.all([
     getSettings(db, userId), listSubjects(db, userId), listTopics(db, userId), listEntries(db, userId), listEvents(db, userId),
+    listQuick(db, userId),
   ]);
   // Export each topic's own time: inherited slots come from the subject's default on import.
   const own = topics.map((t) => (t.time_inherited ? { ...t, start_time: null, end_time: null } : t));
-  const file: ExportFile = { app: "planner", version: 1, exported_at: new Date().toISOString(), settings, subjects, topics: own, entries, events };
+  const file: ExportFile = { app: "planner", version: 1, exported_at: new Date().toISOString(), settings, subjects, topics: own, entries, events, quick };
   return c.json(file);
 });
 
@@ -116,7 +118,13 @@ function parseFile(raw: unknown) {
     return { id: 0, ...ev, done_occurrences };
   }));
 
-  return { settings, subjects, topics, entries, events };
+  // Quick tasks: older backups have none. Past days are fine here (it restores what was there).
+  const quick: QuickTask[] = list(file, "quick").map((q, i) => at(`quick[${i}]`, () => {
+    const base = { id: 0, ...parseQuick(q), status: "pending" as const, notes: "", minutes: 0, started: false };
+    return { ...base, ...parseQuickEntry(q, base) };
+  }));
+
+  return { settings, subjects, topics, entries, events, quick };
 }
 
 /** Runs statements in chunks; returns each statement's first result row (for RETURNING id). */
@@ -144,6 +152,7 @@ backup.post("/import", async (c) => {
       db.prepare("DELETE FROM event_checks WHERE event_id IN (SELECT id FROM events WHERE user_id = ?)").bind(userId),
       db.prepare("DELETE FROM events WHERE user_id = ?").bind(userId),
       db.prepare("DELETE FROM subjects WHERE user_id = ?").bind(userId),
+      db.prepare("DELETE FROM quick_tasks WHERE user_id = ?").bind(userId),
     ]);
     await saveSettings(db, userId, data.settings);
   } else {
@@ -174,6 +183,8 @@ backup.post("/import", async (c) => {
         .bind(topicMap.get(e.topic_id)!, e.date, e.status, e.goal, e.notes, e.minutes, e.started ? 1 : 0, e.carry)),
     ...data.events.flatMap((e, i) => e.done_occurrences.map((d) =>
       db.prepare("INSERT INTO event_checks (event_id, occurrence, done) VALUES (?, ?, 1)").bind(eventRows[i]!.id, d))),
+    ...data.quick.map((q) =>
+      db.prepare(`INSERT INTO quick_tasks (user_id, ${QUICK_COLS}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).bind(userId, ...quickValues(q))),
   ]);
 
   return c.json({ ok: true, subjects: data.subjects.length, topics: data.topics.length, events: data.events.length });

@@ -110,6 +110,7 @@ auth.delete("/account", requireAuth, async (c) => {
     db.prepare("DELETE FROM topics WHERE user_id = ?").bind(userId),
     db.prepare("DELETE FROM events WHERE user_id = ?").bind(userId),
     db.prepare("DELETE FROM subjects WHERE user_id = ?").bind(userId),
+    db.prepare("DELETE FROM quick_tasks WHERE user_id = ?").bind(userId),
     db.prepare("DELETE FROM push_subs WHERE user_id = ?").bind(userId),
     db.prepare("DELETE FROM sessions WHERE user_id = ?").bind(userId),
     db.prepare("DELETE FROM users WHERE id = ?").bind(userId),

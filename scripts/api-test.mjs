@@ -126,6 +126,38 @@ check("deleting a subject removes its topics", !topicsLeft.some((t) => t.subject
 // ── push key
 r = await call("GET", "/push/key"); check("push public key", r.status === 200 && typeof r.data.publicKey === "string" && r.data.publicKey.length > 40);
 
+// ── quick tasks: one day, own time slot, may overlap, no past days
+r = await call("POST", "/quick", { date: addDays(today, -1), title: "late", start_time: "10:00", end_time: "10:30", note: "" });
+check("quick task on a past day is rejected (400)", r.status === 400, J(r));
+r = await call("POST", "/quick", { date: today, title: "", start_time: "10:00", end_time: "10:30", note: "" });
+check("quick task needs a title", r.status === 400, J(r));
+r = await call("POST", "/quick", { date: today, title: "same", start_time: "10:00", end_time: "10:00", note: "" });
+check("quick task end must differ from start", r.status === 400, J(r));
+r = await call("POST", "/quick", { date: addDays(today, 1), title: "Call bank", start_time: "07:00", end_time: "07:30", note: "ask about card" });
+const q1 = r.data; check("add quick task tomorrow", r.status === 200 && q1?.id && q1.status === "pending", J(r));
+r = await call("POST", "/quick", { date: addDays(today, 1), title: "Overlapping", start_time: "07:15", end_time: "08:00" });
+const q2 = r.data; check("overlapping quick task is allowed", r.status === 200 && q2?.note === "", J(r));
+r = await call("GET", `/today?date=${addDays(today, 1)}`);
+const qi = r.data?.tasks?.find((t) => t.quick_id === q1.id);
+check("quick task shows in Today as a task", qi && qi.topic_id === -q1.id && qi.topic_title === "Call bank" && qi.text === "ask about card" && qi.start_time === "07:00", J(r.data?.tasks));
+check("both overlapping quick tasks listed", r.data?.tasks?.filter((t) => t.quick_id).length === 2);
+r = await call("PUT", `/entries/-${q1.id}/${addDays(today, 1)}`, { status: "done" });
+check("mark quick task done via entries", r.status === 200 && r.data?.status === "done", J(r));
+r = await call("PUT", `/entries/-${q1.id}/${today}`, { status: "done" });
+check("quick entry on the wrong date is rejected", r.status === 400, J(r));
+r = await call("PATCH", `/quick/${q1.id}`, { date: addDays(today, -3) });
+check("quick task can't move to a past day", r.status === 400, J(r));
+r = await call("PATCH", `/quick/${q1.id}`, { title: "Call the bank", start_time: "18:00", end_time: "18:20" });
+check("edit quick task keeps status", r.status === 200 && r.data.title === "Call the bank" && r.data.status === "done" && r.data.note === "ask about card", J(r));
+r = await call("GET", `/quick?from=${today}&to=${addDays(today, 7)}`);
+check("list quick tasks", r.data?.length === 2, J(r));
+r = await call("GET", "/export");
+check("backup includes quick tasks", r.data?.quick?.length === 2, J(r.data?.quick));
+r = await call("DELETE", `/quick/${q2.id}`); check("delete quick task", r.status === 200);
+r = await call("GET", `/quick/${q2.id}`); check("deleted quick task is gone", r.status === 404 || r.status === 405, J(r));
+r = await call("GET", `/today?date=${addDays(today, 1)}`);
+check("deleted quick task left Today", r.data?.tasks?.filter((t) => t.quick_id).length === 1);
+
 // ── account: username, password, delete
 const NEWNAME = USER + "_r";
 r = await call("PUT", "/auth/username", { username: NEWNAME, password: "wrong-pass-xx" }); check("rename needs correct password (400)", r.status === 400, J(r));

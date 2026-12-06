@@ -113,13 +113,16 @@ function candidatesForDay(userId: number, s: Settings, today: TodayResponse, inc
     const data = { topic_id: t.topic_id, date };
     const id = `${userId}:${t.topic_id}:${date}`;
     const status = t.entry.status;
+    // quick tasks have no subject: they're named by their own title
+    const name = t.quick_id ? t.topic_title : t.subject_name;
+    const detail = `${t.quick_id ? "" : `${t.topic_title} · `}${range}${t.text ? `\n${t.text}` : ""}`;
     if (n.preTask) {
       const when = slot(date, start - s.leadMinutes);
       out.push({
         when, key: `pre:${id}:${when}`, ttl: 900,
         build: () => status === "done" || status === "skipped" ? null : {
-          title: s.leadMinutes ? `${t.subject_name} starts in ${s.leadMinutes} min` : `${t.subject_name} starts now`,
-          body: `${t.topic_title} · ${range}${t.text ? `\n${t.text}` : ""}`,
+          title: s.leadMinutes ? `${name} starts in ${s.leadMinutes} min` : `${name} starts now`,
+          body: detail,
           tag: `pre-${t.topic_id}-${date}`, url: APP_URL, data,
           actions: [{ action: "start", title: "Started" }, { action: "skip", title: "Skip" }],
         },
@@ -130,8 +133,8 @@ function candidatesForDay(userId: number, s: Settings, today: TodayResponse, inc
       out.push({
         when, key: `nag:${id}:${when}`, ttl: 900,
         build: () => status !== "pending" || t.entry.started ? null : {
-          title: `Have you started ${t.subject_name}?`,
-          body: `${t.topic_title} · ${range}${t.text ? `\n${t.text}` : ""}`,
+          title: `Have you started ${name}?`,
+          body: detail,
           tag: `nag-${t.topic_id}-${date}`, url: APP_URL, data,
           actions: [{ action: "start", title: "Started" }, { action: "skip", title: "Skip" }],
         },
@@ -142,8 +145,8 @@ function candidatesForDay(userId: number, s: Settings, today: TodayResponse, inc
       out.push({
         when, key: `checkin:${id}:${when}`, ttl: 900,
         build: () => status !== "pending" ? null : {
-          title: `How did ${t.subject_name} go?`,
-          body: `${t.topic_title} · ${range}${t.text ? `\n${t.text}` : ""}`,
+          title: `How did ${name} go?`,
+          body: detail,
           tag: `checkin-${t.topic_id}-${date}`, url: APP_URL, data,
           actions: [{ action: "done", title: "Done" }, { action: "partial", title: "Partial" }],
         },
