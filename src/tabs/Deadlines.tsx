@@ -1,12 +1,13 @@
 import { ReactNode, useMemo, useState } from "react";
-import { AlertTriangle, ChevronRight, Clock, Flag, Plus, Repeat } from "lucide-react";
-import type { Event, EventInput, Subject } from "../../shared/types";
+import { AlertTriangle, ChevronRight, Clock, Flag, Plus, Repeat, Zap } from "lucide-react";
+import type { Event, EventInput, QuickTask, Subject } from "../../shared/types";
 import { addDays, diffDays, eventOccurrences, nowIn, parse, time12 } from "../../shared/dates";
 import { invalidate, mutate, useApi } from "../api";
 import { useMe } from "../App";
 import { Button, Card, Check, Empty, PageHeader, SectionLabel, Spinner, SubjectTag, cx, useToast } from "../ui";
 import { EventForm } from "../components/EventForm";
-import { WEEKDAYS, WEEKDAYS_SHORT, monthShort, plural, relDayCap, shortDate } from "../today/format";
+import { QuickTaskForm, type QuickTarget } from "../components/QuickTaskForm";
+import { WEEKDAYS, WEEKDAYS_SHORT, monthShort, plural, relDayCap, shortDate, timeRange } from "../today/format";
 
 /** Prep state of the next occurrence (from event.done_occurrences). */
 type Prep = { event_id: number; occurrence: string; done: boolean };
@@ -38,6 +39,19 @@ export default function Deadlines() {
   const subjects = useApi<Subject[]>("/subjects");
   const [form, setForm] = useState<FormState>(null);
   const [showPast, setShowPast] = useState(false);
+  const quick = useApi<QuickTask[]>("/quick");
+  const [quickForm, setQuickForm] = useState<{ task: QuickTarget | null } | null>(null);
+  const [showPastQuick, setShowPastQuick] = useState(false);
+  const quickRows = useMemo(() => {
+    const all = [...(quick.data ?? [])].sort((a, b) => a.date.localeCompare(b.date) || a.start_time.localeCompare(b.start_time));
+    return { upcoming: all.filter((q) => q.date >= today), past: all.filter((q) => q.date < today).reverse() };
+  }, [quick.data, today]);
+  const toggleQuick = (q: QuickTask) => {
+    const status = q.status === "done" ? "pending" : "done";
+    quick.setData((prev) => prev?.map((x) => (x.id === q.id ? { ...x, status } : x)));
+    mutate(`/entries/-${q.id}/${q.date}`, "PUT", { status }).catch((e) => { toast(e.message, "err"); invalidate(); });
+  };
+  const quickProps = (q: QuickTask) => ({ q, today, onEdit: () => setQuickForm({ task: q }), onToggle: () => toggleQuick(q) });
 
   const newDeadline = () => setForm({ defaults: { kind: "deadline", date: addDays(today, 7) } });
   const newWeekly = () => setForm({ defaults: { kind: "weekly", weekday: parse(today).getUTCDay() } });
@@ -72,10 +86,11 @@ export default function Deadlines() {
 
   return (
     <div className="mx-auto max-w-[760px] px-4 py-6 md:px-8 md:py-10">
-      <PageHeader title="Deadlines" description="Due dates and weekly classes. Each can add a prep task to Today."
+      <PageHeader title="Deadlines" description="Due dates, weekly classes and quick tasks. They all show up in Today."
         actions={<>
+          <Button variant="secondary" onClick={() => setQuickForm({ task: null })}><Zap size={15} strokeWidth={1.75} />Quick task</Button>
           <Button variant="secondary" onClick={newWeekly}><Repeat size={15} strokeWidth={1.75} />Weekly</Button>
-          <Button onClick={newDeadline}><Plus size={16} strokeWidth={1.75} />Deadline</Button>
+          <Button variant="secondary" onClick={newDeadline}><Flag size={15} strokeWidth={1.75} />Deadline</Button>
         </>} />
 
       {loading && <div className="grid h-40 place-items-center"><Spinner /></div>}
@@ -83,7 +98,28 @@ export default function Deadlines() {
 
       {events.data && (
         <>
-          <SectionLabel count={rows.upcoming.length || undefined}>Upcoming</SectionLabel>
+          <SectionLabel count={quickRows.upcoming.filter((q) => q.status !== "done").length || undefined}>Quick tasks</SectionLabel>
+          {quickRows.upcoming.length === 0 ? (
+            <Card className="p-0">
+              <Empty icon={<Zap size={20} strokeWidth={1.75} />} title="No upcoming quick tasks"
+                action={<Button variant="secondary" onClick={() => setQuickForm({ task: null })}><Plus size={16} strokeWidth={1.75} />Add quick task</Button>}>
+                One-off things for a single day at a set time. They can overlap your study slots.
+              </Empty>
+            </Card>
+          ) : (
+            <Card className="divide-y divide-line overflow-hidden p-0">
+              {quickRows.upcoming.map((q) => <QuickRow key={q.id} {...quickProps(q)} />)}
+            </Card>
+          )}
+          {quickRows.past.length > 0 && (
+            <Collapsible label="Past" count={quickRows.past.length} open={showPastQuick} onToggle={() => setShowPastQuick((v) => !v)}>
+              <Card className="divide-y divide-line overflow-hidden p-0">
+                {quickRows.past.map((q) => <QuickRow key={q.id} {...quickProps(q)} />)}
+              </Card>
+            </Collapsible>
+          )}
+
+          <SectionLabel count={rows.upcoming.length || undefined}>Upcoming deadlines</SectionLabel>
           {rows.upcoming.length === 0 ? (
             <Card className="p-0">
               <Empty icon={<Flag size={20} strokeWidth={1.75} />} title="No upcoming deadlines"
@@ -129,6 +165,7 @@ export default function Deadlines() {
       )}
 
       <EventForm open={!!form} onClose={() => setForm(null)} event={form?.event} defaults={form?.defaults} />
+      <QuickTaskForm open={!!quickForm} task={quickForm?.task} date={today} onClose={() => setQuickForm(null)} />
     </div>
   );
 }
@@ -244,6 +281,32 @@ function WeeklyRow({ row, today, onEdit, onTogglePrep }: RowProps) {
         {remaining != null && <><Dot /><span>{plural(remaining, "session")} left</span></>}
       </MetaLine>
       <PrepLine row={row} today={today} onToggle={onTogglePrep} />
+    </RowShell>
+  );
+}
+
+function QuickRow({ q, today, onEdit, onToggle }: { q: QuickTask; today: string; onEdit: () => void; onToggle: () => void }) {
+  const days = diffDays(q.date, today);
+  const past = days < 0;
+  const done = q.status === "done";
+  const d = due(q.date, today);
+  return (
+    <RowShell onEdit={onEdit} faded={past || done}
+      block={<DateBlock top={monthShort(q.date)} main={String(parse(q.date).getUTCDate())} highlight={!past && !done && days <= 1} tint={days === 0 ? "var(--danger)" : "var(--warning)"} />}>
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex min-w-0 items-start gap-2.5" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+          <Check size={18} checked={done} onChange={onToggle} />
+          <span className={cx("min-w-0 pt-px text-[14px] font-medium leading-snug", done ? "text-subtle line-through decoration-line-strong" : past ? "text-muted" : "text-fg")}>{q.title}</span>
+        </div>
+        <span className={cx("shrink-0 pt-px text-[12.5px] font-medium tabular-nums", d.cls)}>{d.text}</span>
+      </div>
+      <MetaLine>
+        <span>{WEEKDAYS[parse(q.date).getUTCDay()]}</span>
+        <Dot /><span className="inline-flex items-center gap-1 tabular-nums"><Clock size={11} strokeWidth={1.75} />{timeRange(q.start_time, q.end_time)}</span>
+        {q.status === "skipped" && <><Dot /><span>Skipped</span></>}
+        {q.status === "partial" && <><Dot /><span>Partly done</span></>}
+      </MetaLine>
+      {q.note && <div className="mt-1.5 text-[13px] leading-snug text-muted">{q.note}</div>}
     </RowShell>
   );
 }

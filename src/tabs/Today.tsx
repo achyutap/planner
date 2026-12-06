@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
-import { AlertTriangle, ArrowUpRight, CalendarDays, CalendarPlus, ChevronLeft, ChevronRight, CircleCheck, Plus } from "lucide-react";
+import { AlertTriangle, CalendarDays, CalendarPlus, ChevronLeft, ChevronRight, CircleCheck, Zap } from "lucide-react";
 import type { DayEntryFields, ExtraItem, PrepItem, TaskItem, TodayResponse } from "../../shared/types";
 import { addDays, diffDays, nowIn, toMinutes, weekday } from "../../shared/dates";
 import { invalidate, mutate, useApi } from "../api";
@@ -175,13 +175,27 @@ export default function Today() {
         <h1 className="mt-3 font-display text-[44px] leading-[1.04] text-fg md:text-[48px]">
           {dayMonthLong(date)}{!sameYear && <span className="text-subtle"> {date.slice(0, 4)}</span>}
         </h1>
-        <div className="mt-3 flex h-5 items-center gap-3">
-          {fresh ? (
-            total > 0 ? (
-              <DayProgress done={doneCount} total={total}
-                extra={planned > 0 && <span className="text-subtle">· {fmtMinutes(planned)} planned</span>} />
-            ) : <span className="text-[13px] text-subtle">Nothing scheduled</span>
-          ) : data ? <Spinner size={14} /> : null}
+        <div className="mt-3 flex min-h-8 flex-wrap items-center justify-between gap-x-3 gap-y-2">
+          <div className="flex h-5 items-center gap-3">
+            {fresh ? (
+              total > 0 ? (
+                <DayProgress done={doneCount} total={total}
+                  extra={planned > 0 && <span className="text-subtle">· {fmtMinutes(planned)} planned</span>} />
+              ) : <span className="text-[13px] text-subtle">Nothing scheduled</span>
+            ) : data ? <Spinner size={14} /> : null}
+          </div>
+          <div className="flex items-center gap-2">
+            <Button size="sm" variant="secondary" onClick={() => go("calendar", date)}>
+              <CalendarDays size={14} strokeWidth={1.75} />Open in calendar
+            </Button>
+            {canAddQuick && (
+              <span className="inline-flex" data-tour="quick-task">
+                <Button size="sm" onClick={() => setQuick({ task: null })}>
+                  <Zap size={14} strokeWidth={1.75} />Quick task
+                </Button>
+              </span>
+            )}
+          </div>
         </div>
       </header>
 
@@ -195,7 +209,7 @@ export default function Today() {
         <Card className="animate-rise p-0">
           <Empty icon={<CalendarPlus size={20} strokeWidth={1.6} />} title={isToday ? "Nothing planned for today" : "Nothing planned for this day"}
             action={<div className="flex flex-wrap justify-center gap-2">
-              {canAddQuick && <Button onClick={() => setQuick({ task: null })}><Plus size={15} strokeWidth={1.75} />Quick task</Button>}
+              {canAddQuick && <Button onClick={() => setQuick({ task: null })}><Zap size={15} strokeWidth={1.75} />Quick task</Button>}
               <Button variant="secondary" onClick={() => go("calendar", date)}><CalendarDays size={15} strokeWidth={1.6} />Open calendar</Button>
             </div>}>
             No study, prep or carried-over work. Plan topics on the calendar and they'll show up here.
@@ -205,21 +219,7 @@ export default function Today() {
 
       {fresh && !nothing && (
         <div>
-          <SectionLabel count={tasks.length || undefined}
-            action={
-              <span className="flex items-center gap-1">
-                {canAddQuick && (
-                  <button onClick={() => setQuick({ task: null })}
-                    className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[12px] font-medium text-accent transition hover:bg-accent/10">
-                    <Plus size={13} strokeWidth={2} />Quick task
-                  </button>
-                )}
-                <button onClick={() => go("calendar", date)}
-                  className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[12px] text-subtle transition hover:bg-hover hover:text-fg">
-                  Open in calendar<ArrowUpRight size={13} strokeWidth={1.6} />
-                </button>
-              </span>
-            }>
+          <SectionLabel count={tasks.length || undefined}>
             {isToday ? "Today's tasks" : `Tasks for ${relDay(date, now.date) === "tomorrow" || relDay(date, now.date) === "yesterday" ? relDay(date, now.date) : dayMonthLong(date)}`}
           </SectionLabel>
           {tasks.length === 0 ? (

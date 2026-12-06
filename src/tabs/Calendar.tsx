@@ -206,13 +206,11 @@ export default function Calendar() {
   const handledParam = useRef(param && ISO.test(param) ? param : undefined); // initial scroll is already queued
   useEffect(() => {
     if (!param || !ISO.test(param)) return;
-    setFlash(param);
-    const id = setTimeout(() => setFlash(null), 2200);
+    setFlash(param); // stays highlighted while you stay here, so you can see which day you came from
     if (handledParam.current !== param) {
       handledParam.current = param;
       jumpTo(param, true);
     }
-    return () => clearTimeout(id);
   }, [param, jumpTo]);
 
   /* ───────── column widths ───────── */
@@ -421,8 +419,16 @@ export default function Calendar() {
             </div>
           )}
 
+          {/* ── the day opened from Today: a light band across the columns ── */}
+          {flash && diffDays(flash, from) >= 0 && diffDays(flash, from) < rowCount && (
+            <div className="pointer-events-none relative z-[2]" style={{ gridRow: 2, gridColumn: "2 / -1" }}>
+              <div className="absolute inset-x-0 animate-fade border-y border-accent/25 bg-[color-mix(in_srgb,var(--accent)_5%,transparent)]"
+                style={{ top: diffDays(flash, from) * ROW_H, height: ROW_H }} />
+            </div>
+          )}
+
           {/* ── sticky date gutter ── */}
-          <DateGutter rows={rows} from={from} today={today} events={events} narrow={narrow} rowCount={rowCount} />
+          <DateGutter rows={rows} from={from} today={today} flash={flash} events={events} narrow={narrow} rowCount={rowCount} />
         </div>
       </div>
     );

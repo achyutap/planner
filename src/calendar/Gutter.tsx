@@ -22,7 +22,6 @@ export const RowLayer = memo(function RowLayer({ rows, from, today, flash }: { r
               "absolute inset-x-0 border-b border-line transition-colors duration-700",
               isWeekend(weekday(d)) && WEEKEND_BG,
               d === today && TODAY_BG,
-              d === flash && "!bg-[color-mix(in_srgb,var(--accent)_14%,transparent)]",
               d.endsWith("-01") && "border-t border-t-line-strong",
             )}
             style={{ top: i * ROW_H, height: ROW_H }}
@@ -34,8 +33,8 @@ export const RowLayer = memo(function RowLayer({ rows, from, today, flash }: { r
 });
 
 /** Sticky left column: weekday + date number, plus event markers (deadlines, weekly items). */
-export const DateGutter = memo(function DateGutter({ rows, from, today, events, narrow, rowCount }:
-  { rows: number[]; from: string; today: string; events: Map<string, EventMarker[]>; narrow: boolean; rowCount: number }) {
+export const DateGutter = memo(function DateGutter({ rows, from, today, flash, events, narrow, rowCount }:
+  { rows: number[]; from: string; today: string; flash?: string | null; events: Map<string, EventMarker[]>; narrow: boolean; rowCount: number }) {
   return (
     <div className="sticky left-0 z-[3] border-r border-line bg-app" style={{ gridRow: 2, gridColumn: 1, height: rowCount * ROW_H }}>
       {rows.map((i) => {
@@ -56,6 +55,7 @@ export const DateGutter = memo(function DateGutter({ rows, from, today, events, 
               narrow ? "gap-1 pl-1.5 pr-1" : "gap-2 pl-2.5 pr-2",
               isWeekend(wd) && WEEKEND_BG,
               isToday && TODAY_BG,
+              d === flash && "!bg-[color-mix(in_srgb,var(--accent)_8%,var(--app))] shadow-[inset_3px_0_0_color-mix(in_srgb,var(--accent)_60%,transparent)]",
               monthStart && "border-t border-t-line-strong",
             )}
             style={{ top: i * ROW_H, height: ROW_H }}

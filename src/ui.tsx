@@ -588,8 +588,11 @@ export function PageHeader({ title, description, actions, eyebrow }: { title: Re
 export function SectionLabel({ children, count, action }: { children: ReactNode; count?: number; action?: ReactNode }) {
   return (
     <div className="mb-2.5 mt-9 flex items-center justify-between px-0.5 first:mt-0">
-      <h2 className="flex items-center gap-2 text-[13px] font-semibold text-muted">
-        {children}{count != null && <span className="tabular-nums tracking-normal text-muted">{count}</span>}
+      <h2 className="flex items-center gap-2 text-[14.5px] font-semibold text-fg">
+        {children}
+        {count != null && (
+          <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-active px-1.5 text-[11.5px] font-semibold tabular-nums tracking-normal text-muted">{count}</span>
+        )}
       </h2>
       {action}
     </div>

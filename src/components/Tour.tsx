@@ -25,10 +25,11 @@ const STEPS: Step[] = [
   { tab: "calendar", target: "subject-head", title: "2. Plan topics", body: "A topic is one chunk of study spread over several days, like \"Normalization, 5 days, 7–8 AM\". Click a day in a subject's column, or drag down across several days, to plan one. Rest days such as Sundays are skipped automatically." },
   { tab: "calendar", target: "nav-calendar", title: "3. Work with the calendar", body: "Click a day inside a topic to set that day's goal or write notes, and tick the box when it's done. Drag a topic to move it, or its top or bottom edge to change its dates. Tap a subject's name for its options." },
   { tab: "today", target: "nav-today", title: "4. Today", body: "Your day as a timeline, from the first task to the last, with a dot showing the time now. Use Start, Partial, Skip and Notes on each task. Anything you didn't finish shows up under \"Carried from yesterday\", so nothing gets lost." },
-  { tab: "subjects", target: "nav-subjects", title: "5. Subjects", body: "Every subject with its topics, progress and notes. Sort them by time, name or number of topics, and search all your goals and notes." },
-  { tab: "deadlines", target: "nav-deadlines", title: "6. Deadlines and weekly items", body: "Add due dates and repeating things like labs. Their prep tasks appear on Today a few days before." },
-  { tab: "progress", target: "nav-progress", title: "7. Progress", body: "See your completion rate, streak, time logged and an activity map of every study day." },
-  { tab: "settings", target: "reminders", title: "8. Turn on reminders",
+  { tab: "today", target: "quick-task", title: "5. Quick tasks", body: "Something one-off to do, like a call or an errand? Tap Quick task, give it a time, and it joins that day's timeline with its own reminders. It can overlap your study slots, and you can add one for today or any later day." },
+  { tab: "subjects", target: "nav-subjects", title: "6. Subjects", body: "Every subject with its topics, progress and notes. Sort them by time, name or number of topics, and search all your goals and notes." },
+  { tab: "deadlines", target: "nav-deadlines", title: "7. Deadlines, weekly items and quick tasks", body: "All your quick tasks are listed here at the top. Below them, add due dates and repeating things like labs; their prep tasks appear on Today a few days before." },
+  { tab: "progress", target: "nav-progress", title: "8. Progress", body: "See your completion rate, streak, time logged and an activity map of every study day." },
+  { tab: "settings", target: "reminders", title: "9. Turn on reminders",
     body: (app) => app
       ? "Important: after the tour, scroll down to Phone setup on this page and tap Fix on everything marked ⚠ (notifications, exact alarms, battery, auto-start). Then tap Test alarm here with your phone on silent. After that, reminders ring even on silent and Do Not Disturb."
       : "Tap Enable on this device on every phone and laptop you use, and choose below when the daily list arrives. On Android, the Planner app can ring reminders like an alarm, even on silent." },
