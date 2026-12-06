@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { AlarmClock, Check as CheckIcon, FileAudio, Music, Play, RotateCw, Smartphone, TriangleAlert } from "lucide-react";
+import { AlarmClock, Check as CheckIcon, FileAudio, Play, RotateCw, Smartphone, TriangleAlert } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button, Card, Toggle, cx, useToast } from "../ui";
 import { native, type AlarmKind, type AlarmPrefs, type AlarmStatus } from "../native";
@@ -121,14 +121,18 @@ export function PhoneAlarmsCard() {
 
       {/* sound */}
       <SettingRow title="Sound" description="Tap one to hear it. Plays on the alarm volume; Default is your phone's own alarm tone." stack disabled={off}>
-        <div className="grid w-full grid-cols-3 gap-2 sm:w-[340px]">
-          {p.sounds.map((s) => (
-            <SoundButton key={s.id} active={p.sound === s.id} onClick={() => pickPreset(s.id)} label={s.name} />
-          ))}
-          <SoundButton active={from === "ringtone"} onClick={() => native.pickSound("ringtone")}
-            icon={<Smartphone size={13} strokeWidth={1.75} />} label="Phone sound" sub={from === "ringtone" ? p.soundName : undefined} />
-          <SoundButton active={from === "file"} onClick={() => native.pickSound("file")}
-            icon={<FileAudio size={13} strokeWidth={1.75} />} label="My own file" sub={from === "file" ? p.soundName : undefined} />
+        <div className="flex w-full flex-col gap-2 sm:w-[340px]">
+          <div className="flex gap-1.5">
+            {p.sounds.map((s) => (
+              <SoundButton key={s.id} active={p.sound === s.id} onClick={() => pickPreset(s.id)} label={s.name} />
+            ))}
+          </div>
+          <div className="flex gap-2">
+            <SoundButton active={from === "ringtone"} onClick={() => native.pickSound("ringtone")}
+              icon={<Smartphone size={13} strokeWidth={1.75} />} label="Phone sound" sub={from === "ringtone" ? p.soundName : undefined} />
+            <SoundButton active={from === "file"} onClick={() => native.pickSound("file")}
+              icon={<FileAudio size={13} strokeWidth={1.75} />} label="My own file" sub={from === "file" ? p.soundName : undefined} />
+          </div>
         </div>
       </SettingRow>
       <SettingRow title="Ring for" description="Then it stops by itself (or tap Stop)." disabled={off}>
@@ -160,11 +164,11 @@ function SoundButton({ active, onClick, label, sub, icon }: { active: boolean; o
   return (
     <button
       type="button" onClick={onClick} aria-pressed={active}
-      className={cx("flex min-h-9 min-w-0 flex-col items-center justify-center rounded-[10px] border px-2 py-1.5 text-center transition duration-200",
+      className={cx("flex min-h-9 min-w-0 flex-1 flex-col items-center justify-center rounded-[10px] border px-1.5 py-1.5 text-center transition duration-200",
         active ? "border-accent/60 bg-accent/10 text-accent" : "border-line bg-sunken text-muted hover:border-line-strong hover:text-fg")}
     >
       <span className="flex items-center gap-1.5 text-xs font-medium">
-        {active ? <CheckIcon size={13} strokeWidth={2.25} /> : icon ?? <Music size={13} strokeWidth={1.75} />}
+        {active && !icon ? null : active ? <CheckIcon size={13} strokeWidth={2.25} /> : icon}
         {label}
       </span>
       {sub && <span className="mt-0.5 w-full truncate text-[11px] opacity-80">{sub}</span>}

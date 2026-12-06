@@ -112,6 +112,12 @@ final class NativeBridge {
         });
     }
 
+    /** Stops a preview early (the user tapped somewhere else). */
+    @JavascriptInterface
+    public void stopPreview() {
+        a.runOnUiThread(Sounds::stopPreview);
+    }
+
     /** "ringtone": pick one of the phone's sounds. "file": pick any audio file. */
     @JavascriptInterface
     public void pickSound(String how) {

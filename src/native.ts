@@ -47,6 +47,7 @@ interface Bridge {
   test(): void;
   pickSound(how: "ringtone" | "file"): void;
   preview?(sound: string): void; // newer app versions only
+  stopPreview?(): void;
   open(what: "notifications" | "channel" | "exact" | "battery" | "autostart" | "volume" | "dnd" | "guide" | "app"): void;
   saveFile(name: string, mime: string, text: string): void;
   openExternal(url: string): void;
@@ -69,7 +70,13 @@ export const native = {
   test: () => bridge()?.test(),
   pickSound: (how: "ringtone" | "file") => bridge()?.pickSound(how),
   /** Plays a sound for a few seconds ("" = the chosen one). Does nothing on older app versions. */
-  preview: (sound = "") => { const b = bridge(); try { b?.preview?.(sound); } catch { /* old app */ } },
+  preview: (sound = "") => {
+    const b = bridge();
+    try { b?.preview?.(sound); } catch { return; /* old app */ }
+    // a tap anywhere else stops it (a tap on another sound stops it, then plays that one)
+    const stop = () => { try { b?.stopPreview?.(); } catch { /* old app */ } };
+    setTimeout(() => document.addEventListener("pointerdown", stop, { once: true, capture: true }), 0);
+  },
   open: (what: Parameters<Bridge["open"]>[0]) => bridge()?.open(what),
   saveFile: (name: string, mime: string, text: string) => bridge()?.saveFile(name, mime, text),
   openExternal: (url: string) => bridge()?.openExternal(url),
