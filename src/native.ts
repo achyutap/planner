@@ -71,10 +71,15 @@ export const native = {
 };
 
 let syncTimer: ReturnType<typeof setTimeout> | undefined;
-/** Ask the app to re-read the plan soon (after a change), so its alarms match. Batched. */
+/**
+ * After a change, ask the app to re-read the plan so its alarms match. Right away (the phone may be locked or the
+ * app left a moment later, when a timer might never fire), plus once more shortly after to catch the last of
+ * several quick changes. The app runs overlapping requests once.
+ */
 export function syncAlarmsSoon() {
   const b = bridge();
   if (!b) return;
+  try { b.sync(); } catch { /* app updating */ }
   clearTimeout(syncTimer);
-  syncTimer = setTimeout(() => { try { b.sync(); } catch { /* app updating */ } }, 1500);
+  syncTimer = setTimeout(() => { try { b.sync(); } catch { /* app updating */ } }, 3000);
 }

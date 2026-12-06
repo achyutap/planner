@@ -109,6 +109,7 @@ public class MainActivity extends Activity {
     protected void onPause() {
         super.onPause();
         CookieManager.getInstance().flush(); // keep the login for the background sync
+        AlarmScheduler.syncSoonEvenIfClosed(this); // a change made just before leaving still gets its alarms
     }
 
     @Override

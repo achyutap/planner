@@ -94,6 +94,7 @@ final class NativeBridge {
     @JavascriptInterface
     public void sync() {
         AlarmScheduler.syncAsync(a);
+        AlarmScheduler.syncSoonEvenIfClosed(a); // backup in case the app is closed before that finishes
     }
 
     @JavascriptInterface

@@ -10,6 +10,8 @@ import android.util.Log;
 
 import androidx.work.Constraints;
 import androidx.work.ExistingPeriodicWorkPolicy;
+import androidx.work.ExistingWorkPolicy;
+import androidx.work.OneTimeWorkRequest;
 import androidx.work.NetworkType;
 import androidx.work.PeriodicWorkRequest;
 import androidx.work.WorkManager;
@@ -48,6 +50,18 @@ final class AlarmScheduler {
             .enqueueUniquePeriodicWork("planner-sync", ExistingPeriodicWorkPolicy.KEEP, req);
     }
 
+    /**
+     * Sync in the background in a way that survives the app closing (e.g. leaving the app right after a change):
+     * a one-off job that runs as soon as there's internet, even if the app is gone by then.
+     */
+    static void syncSoonEvenIfClosed(Context c) {
+        OneTimeWorkRequest req = new OneTimeWorkRequest.Builder(SyncWorker.class)
+            .setConstraints(new Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+            .build();
+        WorkManager.getInstance(c.getApplicationContext())
+            .enqueueUniqueWork("planner-sync-now", ExistingWorkPolicy.REPLACE, req);
+    }
+
     /** Sync soon on a background thread; several calls close together run once. */
     static void syncAsync(Context c) {
         final Context app = c.getApplicationContext();
@@ -58,8 +72,11 @@ final class AlarmScheduler {
         });
     }
 
-    /** Blocking sync. Returns true when the server answered (even if signed out). */
-    static boolean sync(Context c) {
+    /**
+     * Blocking sync. Returns true when the server answered (even if signed out).
+     * One at a time: otherwise a slow older sync could finish last and put back the alarms from before a change.
+     */
+    static synchronized boolean sync(Context c) {
         Prefs p = new Prefs(c);
         if (!p.enabled()) {
             cancelAll(c, p);
