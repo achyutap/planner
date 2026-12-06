@@ -103,6 +103,15 @@ final class NativeBridge {
         });
     }
 
+    /** Plays a sound for a few seconds so the user can hear it. Empty = the chosen sound. */
+    @JavascriptInterface
+    public void preview(String sound) {
+        a.runOnUiThread(() -> {
+            String s = sound == null || sound.isEmpty() ? new Prefs(a).sound() : sound;
+            if (s.startsWith("builtin:") || "system".equals(s) || s.equals(new Prefs(a).sound())) Sounds.preview(a, s);
+        });
+    }
+
     /** "ringtone": pick one of the phone's sounds. "file": pick any audio file. */
     @JavascriptInterface
     public void pickSound(String how) {

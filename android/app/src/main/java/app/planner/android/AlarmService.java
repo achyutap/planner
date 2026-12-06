@@ -5,12 +5,9 @@ import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ServiceInfo;
-import android.content.res.AssetFileDescriptor;
 import android.media.AudioAttributes;
 import android.media.AudioManager;
 import android.media.MediaPlayer;
-import android.media.RingtoneManager;
-import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
@@ -118,53 +115,10 @@ public class AlarmService extends Service {
     }
 
     private MediaPlayer startPlayer(String sound) {
-        MediaPlayer mp = tryPlay(sound);
-        if (mp == null && !"builtin:chime".equals(sound)) mp = tryPlay("builtin:chime"); // chosen file gone etc.
+        Sounds.stopPreview();
+        MediaPlayer mp = Sounds.play(this, sound, true);
+        if (mp == null && !"builtin:chime".equals(sound)) mp = Sounds.play(this, "builtin:chime", true); // chosen file gone etc.
         return mp;
-    }
-
-    private MediaPlayer tryPlay(String sound) {
-        MediaPlayer mp = new MediaPlayer();
-        try {
-            mp.setAudioAttributes(new AudioAttributes.Builder()
-                .setUsage(AudioAttributes.USAGE_ALARM)
-                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                .build());
-            if (sound.startsWith("builtin:")) {
-                int res = rawSound(sound.substring(8));
-                try (AssetFileDescriptor fd = getResources().openRawResourceFd(res)) {
-                    mp.setDataSource(fd.getFileDescriptor(), fd.getStartOffset(), fd.getLength());
-                }
-            } else {
-                Uri uri = "system".equals(sound) ? systemAlarmUri() : Uri.parse(sound.replaceFirst("^uri:", ""));
-                if (uri == null) throw new IllegalStateException("no system sound");
-                mp.setDataSource(this, uri);
-            }
-            mp.setLooping(true);
-            mp.prepare();
-            mp.start();
-            return mp;
-        } catch (Exception e) {
-            Log.w(TAG, "couldn't play " + sound, e);
-            mp.release();
-            return null;
-        }
-    }
-
-    private Uri systemAlarmUri() {
-        Uri u = RingtoneManager.getActualDefaultRingtoneUri(this, RingtoneManager.TYPE_ALARM);
-        if (u == null) u = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
-        if (u == null) u = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
-        return u;
-    }
-
-    static int rawSound(String name) {
-        switch (name) {
-            case "beep": return R.raw.beep;
-            case "bell": return R.raw.bell;
-            case "pulse": return R.raw.pulse;
-            default: return R.raw.chime;
-        }
     }
 
     private void raiseVolume(int minPercent) {

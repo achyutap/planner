@@ -33,6 +33,8 @@ export interface AlarmPrefs {
   minVolume: number; // %
   sound: string;
   soundName: string;
+  /** Where the sound came from (missing on app versions before 2026-12-06). */
+  soundFrom?: "preset" | "ringtone" | "file";
   ring: Record<AlarmKind, boolean>;
   sounds: { id: string; name: string }[];
 }
@@ -44,6 +46,7 @@ interface Bridge {
   sync(): void;
   test(): void;
   pickSound(how: "ringtone" | "file"): void;
+  preview?(sound: string): void; // newer app versions only
   open(what: "notifications" | "channel" | "exact" | "battery" | "autostart" | "volume" | "dnd" | "guide" | "app"): void;
   saveFile(name: string, mime: string, text: string): void;
   openExternal(url: string): void;
@@ -65,6 +68,8 @@ export const native = {
   sync: () => bridge()?.sync(),
   test: () => bridge()?.test(),
   pickSound: (how: "ringtone" | "file") => bridge()?.pickSound(how),
+  /** Plays a sound for a few seconds ("" = the chosen one). Does nothing on older app versions. */
+  preview: (sound = "") => { const b = bridge(); try { b?.preview?.(sound); } catch { /* old app */ } },
   open: (what: Parameters<Bridge["open"]>[0]) => bridge()?.open(what),
   saveFile: (name: string, mime: string, text: string) => bridge()?.saveFile(name, mime, text),
   openExternal: (url: string) => bridge()?.openExternal(url),

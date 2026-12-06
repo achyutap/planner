@@ -43,6 +43,17 @@ final class Prefs {
     int minVolume() { return clamp(sp.getInt("minVolume", 60), 0, 100); }
     String sound() { return sp.getString("sound", "builtin:chime"); }
     String soundName() { return sp.getString("soundName", "Chime"); }
+    /**
+     * Where the sound came from: "preset" (built-in list), "ringtone" (one of the phone's sounds) or "file"
+     * (the user's own audio file). Older installs didn't store it, so it's guessed from the sound's URI.
+     */
+    String soundFrom() {
+        String s = sound();
+        for (String[] x : SOUNDS) if (x[0].equals(s)) return "preset";
+        String from = sp.getString("soundFrom", "");
+        if (!from.isEmpty()) return from;
+        return s.contains("content://media/") || s.contains("content://settings/") ? "ringtone" : "file";
+    }
 
     /** Whether reminders of this kind ring (true) or arrive as a normal notification (false). */
     boolean rings(String kind) {
@@ -50,8 +61,8 @@ final class Prefs {
         return sp.getBoolean("ring_" + kind, def);
     }
 
-    void setSound(String id, String name) {
-        sp.edit().putString("sound", id).putString("soundName", name).apply();
+    void setSound(String id, String name, String from) {
+        sp.edit().putString("sound", id).putString("soundName", name).putString("soundFrom", from).apply();
     }
 
     // ── sync state ──
@@ -81,6 +92,7 @@ final class Prefs {
         o.put("minVolume", minVolume());
         o.put("sound", sound());
         o.put("soundName", soundName());
+        o.put("soundFrom", soundFrom());
         JSONObject ring = new JSONObject();
         for (String k : KINDS) ring.put(k, rings(k));
         o.put("ring", ring);
@@ -99,7 +111,7 @@ final class Prefs {
         if (o.has("minVolume")) e.putInt("minVolume", clamp(o.optInt("minVolume", 60), 0, 100));
         if (o.has("sound")) {
             String id = o.optString("sound");
-            for (String[] s : SOUNDS) if (s[0].equals(id)) e.putString("sound", id).putString("soundName", s[1]);
+            for (String[] s : SOUNDS) if (s[0].equals(id)) e.putString("sound", id).putString("soundName", s[1]).putString("soundFrom", "preset");
         }
         JSONObject ring = o.optJSONObject("ring");
         if (ring != null) for (String k : KINDS) if (ring.has(k)) e.putBoolean("ring_" + k, ring.optBoolean(k));

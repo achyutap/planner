@@ -108,6 +108,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onPause() {
         super.onPause();
+        Sounds.stopPreview(); // don't keep previewing after leaving the app
         CookieManager.getInstance().flush(); // keep the login for the background sync
         // A change made just before leaving that hasn't reached the alarms yet: finish it in the background.
         if (AlarmScheduler.hasUnsyncedChange()) AlarmScheduler.syncSoonEvenIfClosed(this);
@@ -194,14 +195,16 @@ public class MainActivity extends Activity {
             if (uri != null) {
                 String name = "Phone sound";
                 try { name = RingtoneManager.getRingtone(this, uri).getTitle(this); } catch (Exception ignored) {}
-                p.setSound("uri:" + uri, name);
+                p.setSound("uri:" + uri, name, "ringtone");
+                Sounds.preview(this, p.sound());
             }
         } else if (code == REQ_SOUND_FILE && result == RESULT_OK && data != null && data.getData() != null) {
             Uri uri = data.getData();
             try { // keep access to the file after a restart
                 getContentResolver().takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
             } catch (Exception ignored) {}
-            p.setSound("uri:" + uri, displayName(uri));
+            p.setSound("uri:" + uri, displayName(uri), "file");
+            Sounds.preview(this, p.sound());
         } else if (code == REQ_SAVE) {
             if (result == RESULT_OK && data != null && data.getData() != null && pendingSave != null) {
                 try (OutputStream os = getContentResolver().openOutputStream(data.getData())) {
