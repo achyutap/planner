@@ -71,7 +71,7 @@ r = await call("POST", "/topics", { subject_id: dbms.id, title: "overlap", start
 check("same-subject date overlap rejected (409)", r.status === 409, J(r));
 r = await call("POST", "/topics", { subject_id: proj.id, title: "clash", start_date: today, days: 2, skip_weekdays: [], start_time: "07:30", end_time: "08:30", default_note: "" });
 check("cross-subject time clash rejected (409)", r.status === 409, J(r));
-r = await call("POST", "/topics", { subject_id: proj.id, title: "build app", start_date: today, days: 6, skip_weekdays: [0], start_time: "18:00", end_time: "20:00", default_note: "2 hrs" });
+r = await call("POST", "/topics", { subject_id: proj.id, title: "build app", start_date: today, days: 6, skip_weekdays: [(new Date(today + "T00:00:00Z").getUTCDay() + 2) % 7], start_time: "18:00", end_time: "20:00", default_note: "2 hrs" });
 const t2 = r.data; check("create topic with own time + rest day", r.status === 200 && !t2.time_inherited, J(r));
 r = await call("POST", "/topics", { subject_id: proj.id, title: "bad", start_date: addDays(today, 30), days: 1, skip_weekdays: [], start_time: "20:00", end_time: "19:00", default_note: "" });
 check("end time before start rejected", r.status === 400, J(r));
