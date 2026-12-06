@@ -71,15 +71,18 @@ export const native = {
 };
 
 let syncTimer: ReturnType<typeof setTimeout> | undefined;
+let lastSync = 0;
+const GAP = 3000;
 /**
- * After a change, ask the app to re-read the plan so its alarms match. Right away (the phone may be locked or the
- * app left a moment later, when a timer might never fire), plus once more shortly after to catch the last of
- * several quick changes. The app runs overlapping requests once.
+ * After a change, ask the app to re-read the plan so its alarms match. Only called when something was changed.
+ * One change → one sync, right away (the phone may be locked a moment later). Several changes in a row → one more
+ * sync after the last of them, at most one per 3 seconds; nothing runs while nothing changes.
  */
 export function syncAlarmsSoon() {
   const b = bridge();
   if (!b) return;
-  try { b.sync(); } catch { /* app updating */ }
-  clearTimeout(syncTimer);
-  syncTimer = setTimeout(() => { try { b.sync(); } catch { /* app updating */ } }, 3000);
+  const run = () => { lastSync = Date.now(); syncTimer = undefined; try { b.sync(); } catch { /* app updating */ } };
+  const since = Date.now() - lastSync;
+  if (since >= GAP && !syncTimer) run();
+  else if (!syncTimer) syncTimer = setTimeout(run, GAP - Math.max(0, since));
 }

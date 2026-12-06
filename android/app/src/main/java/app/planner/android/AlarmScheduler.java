@@ -38,6 +38,11 @@ final class AlarmScheduler {
 
     private static final ExecutorService IO = Executors.newSingleThreadExecutor();
     private static final AtomicBoolean pending = new AtomicBoolean(false);
+    /** When a sync was last asked for, and when the last one that started after it finished OK (ms). */
+    private static volatile long askedAt = 0, doneFrom = 0;
+
+    /** A sync was asked for (e.g. after a change) and hasn't completed yet. */
+    static boolean hasUnsyncedChange() { return askedAt > doneFrom; }
 
     private AlarmScheduler() {}
 
@@ -65,6 +70,7 @@ final class AlarmScheduler {
     /** Sync soon on a background thread; several calls close together run once. */
     static void syncAsync(Context c) {
         final Context app = c.getApplicationContext();
+        askedAt = System.currentTimeMillis();
         if (!pending.compareAndSet(false, true)) return;
         IO.execute(() -> {
             pending.set(false);
@@ -77,6 +83,13 @@ final class AlarmScheduler {
      * One at a time: otherwise a slow older sync could finish last and put back the alarms from before a change.
      */
     static synchronized boolean sync(Context c) {
+        final long started = System.currentTimeMillis();
+        boolean answered = syncOnce(c);
+        if (answered) doneFrom = started; // the server's answer includes every change asked for before `started`
+        return answered;
+    }
+
+    private static boolean syncOnce(Context c) {
         Prefs p = new Prefs(c);
         if (!p.enabled()) {
             cancelAll(c, p);
@@ -116,9 +129,21 @@ final class AlarmScheduler {
     }
 
     private static void schedule(Context c, Prefs p, JSONArray items, boolean fresh) throws Exception {
-        cancelAll(c, p);
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
         long now = System.currentTimeMillis();
+        // Nothing changed and every alarm is still set: leave them alone (just note the sync time).
+        if (fresh) {
+            JSONArray want = new JSONArray();
+            for (int i = 0; i < items.length() && want.length() < MAX_ALARMS; i++) {
+                JSONObject it = items.getJSONObject(i);
+                if (it.getLong("at") > now + 1000 && !it.optString("key").isEmpty()) want.put(it);
+            }
+            if (want.toString().equals(p.scheduled()) && allSet(c, want)) {
+                p.saveSync(want.toString(), null, false);
+                return;
+            }
+        }
+        cancelAll(c, p);
         JSONArray kept = new JSONArray();
         for (int i = 0; i < items.length() && kept.length() < MAX_ALARMS; i++) {
             JSONObject it = items.getJSONObject(i);
@@ -135,6 +160,12 @@ final class AlarmScheduler {
         }
         if (fresh) p.saveSync(kept.toString(), null, false);
         else p.saveScheduledOnly(kept.toString());
+    }
+
+    /** True if Android still holds an alarm for every item (it drops them after a force-stop, for example). */
+    private static boolean allSet(Context c, JSONArray items) throws Exception {
+        for (int i = 0; i < items.length(); i++) if (alarmIntent(c, items.getJSONObject(i), true) == null) return false;
+        return true;
     }
 
     /** Cancels every alarm set by the last sync. */
