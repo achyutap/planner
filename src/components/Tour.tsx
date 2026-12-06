@@ -3,16 +3,17 @@
  * Shows automatically while settings.tourDone is false; "Show tutorial" in Settings replays it
  * (dispatches the `planner:tour` event). Finishing or skipping saves tourDone = true.
  */
-import { useEffect, useLayoutEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { useMe } from "../App";
 import { useSettings } from "../settings/useSettings";
 import { Button, cx } from "../ui";
+import { isApp } from "../native";
 
 interface Step {
   title: string;
-  body: string;
+  body: string | ((app: boolean) => string);
   tab?: string;            // switch to this tab first
   target?: string;         // data-tour value to spotlight (first visible match)
   desktopOnly?: boolean;
@@ -20,15 +21,21 @@ interface Step {
 
 const STEPS: Step[] = [
   { title: "Welcome to Planner", body: "Plan what to study and when, then follow it day by day. This quick tour shows you where everything is. It takes about a minute." },
-  { tab: "calendar", target: "add-subject", title: "1. Add your subjects", body: "Each subject is a column on the calendar, for example DBMS or OS. Give it a colour and, if you like, a default study time that its topics will use." },
-  { tab: "calendar", target: "new-topic", title: "2. Plan topics", body: "A topic is one chunk of study spread over several days, like \"Normalization, 5 days, 7–8 AM\". You can also drag down a subject's column to pick the days. Rest days such as Sundays are skipped automatically." },
-  { tab: "calendar", target: "nav-calendar", title: "3. Work with the calendar", body: "Click a day inside a topic to set that day's goal or write notes. Tick the box when it's done. Drag a topic to move it, or drag its top or bottom edge to change its dates. Right-click a column for subject options." },
-  { tab: "today", target: "nav-today", title: "4. Today", body: "Your daily list, in time order. Use Start, Partial, Skip and Notes on each task. Anything you didn't finish shows up under \"Carried over\" the next day, so nothing gets lost." },
-  { tab: "deadlines", target: "nav-deadlines", title: "5. Deadlines and weekly items", body: "Add due dates and repeating things like labs. Their prep tasks appear on Today a few days before." },
-  { tab: "progress", target: "nav-progress", title: "6. Progress", body: "See your completion rate, streak, time logged and an activity map of every study day." },
-  { tab: "settings", target: "nav-settings", title: "7. Reminders and settings", body: "Turn on notifications on each device you use, choose when the daily list arrives, and pick your style. You can replay this tour from here at any time." },
+  { tab: "calendar", target: "add-subject", title: "1. Add your subjects", body: "Each subject is a column on the calendar, for example DBMS or OS. Give it a colour and a default study time; its topics use that time unless you set their own." },
+  { tab: "calendar", target: "subject-head", title: "2. Plan topics", body: "A topic is one chunk of study spread over several days, like \"Normalization, 5 days, 7–8 AM\". Click a day in a subject's column, or drag down across several days, to plan one. Rest days such as Sundays are skipped automatically." },
+  { tab: "calendar", target: "nav-calendar", title: "3. Work with the calendar", body: "Click a day inside a topic to set that day's goal or write notes, and tick the box when it's done. Drag a topic to move it, or its top or bottom edge to change its dates. Tap a subject's name for its options." },
+  { tab: "today", target: "nav-today", title: "4. Today", body: "Your day as a timeline, from the first task to the last, with a dot showing the time now. Use Start, Partial, Skip and Notes on each task. Anything you didn't finish shows up under \"Carried from yesterday\", so nothing gets lost." },
+  { tab: "subjects", target: "nav-subjects", title: "5. Subjects", body: "Every subject with its topics, progress and notes. Sort them by time, name or number of topics, and search all your goals and notes." },
+  { tab: "deadlines", target: "nav-deadlines", title: "6. Deadlines and weekly items", body: "Add due dates and repeating things like labs. Their prep tasks appear on Today a few days before." },
+  { tab: "progress", target: "nav-progress", title: "7. Progress", body: "See your completion rate, streak, time logged and an activity map of every study day." },
+  { tab: "settings", target: "reminders", title: "8. Turn on reminders",
+    body: (app) => app
+      ? "Important: tap Fix on everything marked ⚠ here (notifications, exact alarms, battery, auto-start), then tap Test alarm with your phone on silent. After that, reminders ring even on silent and Do Not Disturb."
+      : "Tap Enable on this device on every phone and laptop you use, and choose below when the daily list arrives. On Android, the Planner app can ring reminders like an alarm, even on silent." },
   { target: "mode", desktopOnly: true, title: "Light or dark", body: "Switch between light and dark mode with this button." },
-  { title: "You're all set", body: "Start by adding a subject on the calendar. Good luck with your studies!" },
+  { title: "You're all set", body: (app) => app
+      ? "Start by adding a subject on the calendar. If anything under Phone alarms still shows ⚠, fix it so reminders can ring. Good luck with your studies!"
+      : "Start by adding a subject on the calendar. You can replay this tour from Settings at any time. Good luck with your studies!" },
 ];
 
 const PAD = 6;
@@ -41,6 +48,8 @@ export function Tour() {
   const [open, setOpen] = useState(false);
   const [i, setI] = useState(0);
   const [rect, setRect] = useState<DOMRect | null>(null);
+  const [cardH, setCardH] = useState(200);
+  const card = useRef<HTMLDivElement>(null);
   const desktop = typeof window !== "undefined" && matchMedia("(min-width: 768px)").matches;
   const steps = STEPS.filter((s) => desktop || !s.desktopOnly);
   const step = steps[Math.min(i, steps.length - 1)];
@@ -58,10 +67,23 @@ export function Tour() {
     if (!open) return;
     if (step.tab && location.hash.slice(1).split("/")[0] !== step.tab) location.hash = step.tab;
     let raf = 0;
+    let tries = 0, lastScroll = 0;
     const track = () => {
       const el = find(step.target);
+      // Bring a target that's off screen (e.g. "Add subject" at the far end of the calendar) into view.
+      // Retried a few times: the tab may still be laying out when the step starts.
+      if (el && tries < 6 && performance.now() - lastScroll > 450) {
+        const b = el.getBoundingClientRect();
+        if (b.left < 0 || b.top < 0 || b.right > window.innerWidth || b.bottom > window.innerHeight) {
+          tries++; lastScroll = performance.now();
+          // Calendar: only sideways (don't jump to another month). Other pages: to the middle, clear of the tab bar.
+          el.scrollIntoView({ block: step.tab === "calendar" ? "nearest" : "center", inline: "center", behavior: "smooth" });
+        }
+      }
       const r = el?.getBoundingClientRect() ?? null;
       setRect((prev) => (prev?.x === r?.x && prev?.y === r?.y && prev?.width === r?.width && prev?.height === r?.height ? prev : r));
+      const h = card.current?.offsetHeight;
+      if (h) setCardH((prev) => (prev === h ? prev : h));
       raf = requestAnimationFrame(track);
     };
     track();
@@ -84,20 +106,28 @@ export function Tour() {
   const finish = () => { setOpen(false); if (!me.settings.tourDone) save({ tourDone: true }); };
   const next = () => (last ? finish() : setI((n) => n + 1));
 
-  // Card placement: beside the target if there's room, else below/above it; centred when there's no target.
-  const W = Math.min(340, window.innerWidth - 24);
-  let style: React.CSSProperties = { width: W, left: "50%", top: "50%", transform: "translate(-50%, -50%)" };
+  // Card placement, always fully on screen: beside the target on wide screens, else below / above it;
+  // centred when there's no target. Uses the card's measured height.
+  const M = 12, GAP = 14;
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const W = Math.min(340, vw - M * 2);
+  const H = cardH;
+  const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(v, Math.max(lo, hi)));
+  let left = (vw - W) / 2, top = (vh - H) / 2;
   if (rect) {
-    const vw = window.innerWidth, vh = window.innerHeight;
-    if (rect.right + 16 + W < vw && rect.left < vw / 2) {
-      style = { width: W, left: rect.right + 16, top: Math.min(Math.max(12, rect.top - 8), vh - 260) };
-    } else if (rect.left - 16 - W > 0) {
-      style = { width: W, left: rect.left - 16 - W, top: Math.min(Math.max(12, rect.top - 8), vh - 260) };
+    const sideTop = clamp(rect.top - 8, M, vh - H - M);
+    if (desktop && rect.right + GAP + W <= vw - M && rect.left < vw / 2) {
+      left = rect.right + GAP; top = sideTop;
+    } else if (desktop && rect.left - GAP - W >= M) {
+      left = rect.left - GAP - W; top = sideTop;
     } else {
-      const left = Math.min(Math.max(12, rect.left + rect.width / 2 - W / 2), vw - W - 12);
-      style = rect.top > vh / 2 ? { width: W, left, bottom: vh - rect.top + 14 } : { width: W, left, top: rect.bottom + 14 };
+      left = clamp(rect.left + rect.width / 2 - W / 2, M, vw - W - M);
+      const below = rect.bottom + GAP, above = rect.top - GAP - H;
+      const roomBelow = below + H <= vh - M, roomAbove = above >= M;
+      top = roomBelow && (!roomAbove || vh - rect.bottom >= rect.top) ? below : roomAbove ? above : clamp(below, M, vh - H - M);
     }
   }
+  const style: React.CSSProperties = { width: W, left, top };
 
   return createPortal(
     <div className="fixed inset-0 z-[100]" role="dialog" aria-modal="true" aria-label="Tutorial">
@@ -111,12 +141,13 @@ export function Tour() {
       )}
       <div className="fixed inset-0" onClick={(e) => e.stopPropagation()} />
 
-      <div key={i} className="fixed animate-rise rounded-[16px] bg-elevated p-5 shadow-modal" style={style}>
+      <div className="fixed transition-[left,top] duration-300 ease-calm" style={style}>
+      <div key={i} ref={card} className="relative animate-rise rounded-[16px] bg-elevated p-5 shadow-modal">
         <button onClick={finish} aria-label="Close tutorial" className="absolute right-3 top-3 grid h-7 w-7 place-items-center rounded-full text-subtle transition hover:bg-hover hover:text-fg">
           <X size={15} strokeWidth={1.75} />
         </button>
         <div className="pr-6 font-display text-[19px] leading-snug text-fg">{step.title}</div>
-        <p className="mt-2 text-[13.5px] leading-relaxed text-muted">{step.body}</p>
+        <p className="mt-2 text-[13.5px] leading-relaxed text-muted">{typeof step.body === "function" ? step.body(isApp()) : step.body}</p>
         <div className="mt-5 flex items-center gap-2">
           <div className="flex gap-1" aria-label={`Step ${i + 1} of ${steps.length}`}>
             {steps.map((_, k) => <span key={k} className={cx("h-1.5 rounded-full transition-all duration-300", k === i ? "w-4 bg-ink" : "w-1.5 bg-line-strong")} />)}
@@ -127,6 +158,7 @@ export function Tour() {
             <Button size="sm" onClick={next} autoFocus>{i === 0 ? "Start tour" : last ? "Done" : "Next"}</Button>
           </div>
         </div>
+      </div>
       </div>
     </div>,
     document.body,

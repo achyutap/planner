@@ -46,7 +46,7 @@ export function PhoneAlarmsCard() {
   return (
     <Card className="divide-y divide-line p-0">
       {/* status */}
-      <div className="px-5 py-4">
+      <div className="px-5 py-4" data-tour="reminders">
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
             <div className="flex items-center gap-2 text-[13.5px] font-medium">

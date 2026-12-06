@@ -662,8 +662,10 @@ export function Modal({ open, onClose, title, description, children, footer, wid
           </div>
           <IconButton label="Close" size="sm" onClick={onClose} className="-mr-1.5 -mt-0.5"><X size={16} strokeWidth={1.75} /></IconButton>
         </div>
-        <div className="space-y-4 overflow-y-auto px-6 pb-6 pt-1">{children}</div>
-        {footer && <div className="flex items-center justify-end gap-2 border-t border-line bg-surface/60 px-6 py-3.5 sm:rounded-b-[20px]">{footer}</div>}
+        {/* Phones: the buttons go on top, so the keyboard (at the bottom) can't hide them. */}
+        {footer && <div className="flex items-center justify-end gap-2 border-y border-line bg-surface/60 px-5 py-2.5 sm:hidden">{footer}</div>}
+        <div className="space-y-4 overflow-y-auto px-6 pb-6 pt-1 max-sm:pt-4">{children}</div>
+        {footer && <div className="hidden items-center justify-end gap-2 border-t border-line bg-surface/60 px-6 py-3.5 sm:flex sm:rounded-b-[20px]">{footer}</div>}
       </div>
     </div>,
     document.body,

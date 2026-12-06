@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { CalendarDays, ChevronLeft, ChevronRight, Columns3, Plus, TriangleAlert } from "lucide-react";
+import { ArrowDownWideNarrow, CalendarDays, ChevronLeft, ChevronRight, Columns3, GripVertical, Plus, TriangleAlert } from "lucide-react";
 import type { CalendarBundle, DayEntry, Subject, Topic } from "../../shared/types";
 import { addDays, diffDays, nowIn } from "../../shared/dates";
 import { mutate, useApi } from "../api";
 import { Button, DatePopover, Empty, IconButton, Popover, Spinner, cx, useToast } from "../ui";
 import { useMe, useRoute } from "../App";
+import { useSettings } from "../settings/useSettings";
 import { TopicFormModal } from "../components/TopicForm";
 import { DayEntryModal } from "../components/DayEntryModal";
 import { HEAD_H, ROW_H, buildEntryMap, buildEventMap, buildLayouts, entryKey, type TopicLayout } from "../calendar/model";
@@ -15,6 +16,7 @@ import { clampWidth, gridTemplate, useColWidths } from "../calendar/colWidths";
 import { touchDragActive } from "../calendar/drag";
 import type { TopicPatch } from "../calendar/TopicBlock";
 import { fmtMonth } from "../calendar/format";
+import { ColumnDragOverlay, useColumnDrag } from "../calendar/useColumnDrag";
 
 const BACK = 60;      // days loaded before today initially
 const AHEAD = 120;    // days loaded after today initially
@@ -70,10 +72,15 @@ export default function Calendar() {
 
   const { data, error } = useApi<CalendarBundle>(`/calendar?from=${from}&to=${to}`);
 
-  const subjects = useMemo(
-    () => (data?.subjects ?? []).filter((s) => !s.archived).sort((a, b) => a.position - b.position || a.id - b.id),
-    [data?.subjects],
-  );
+  /** Column order just dropped by a drag, shown until the server's copy comes back. */
+  const [order, setOrder] = useState<number[] | null>(null);
+  useEffect(() => setOrder(null), [data?.subjects]);
+  const subjects = useMemo(() => {
+    const base = (data?.subjects ?? []).filter((s) => !s.archived).sort((a, b) => a.position - b.position || a.id - b.id);
+    if (!order) return base;
+    const at = new Map(order.map((id, i) => [id, i]));
+    return [...base].sort((a, b) => (at.get(a.id) ?? 1e9) - (at.get(b.id) ?? 1e9));
+  }, [data?.subjects, order]);
   const subjectsById = useMemo(() => new Map(subjects.map((s) => [s.id, s])), [subjects]);
   const layouts = useMemo(() => buildLayouts(data?.topics ?? []), [data?.topics]);
   const entries = useMemo(() => buildEntryMap(data?.entries ?? []), [data?.entries]);
@@ -81,6 +88,22 @@ export default function Calendar() {
 
   /* ───────── scrolling / virtualization ───────── */
   const scroller = useRef<HTMLDivElement>(null);
+  const colDrag = useColumnDrag(subjects.map((s) => s.id), scroller, (ids) => {
+    setOrder(ids);
+    mutate("/subjects/reorder", "POST", { ids }).catch((e) => { setOrder(null); toast(e instanceof Error ? e.message : "Could not move the subject", "err"); });
+  });
+  /** Columns in order of their default time (earliest first, no time last); equal ones keep their order. */
+  const sortByTime = () => {
+    const sorted = [...subjects].sort((a, b) =>
+      a.default_start && b.default_start ? a.default_start.localeCompare(b.default_start) : a.default_start ? -1 : b.default_start ? 1 : 0);
+    const ids = sorted.map((s) => s.id);
+    if (ids.every((id, i) => id === subjects[i].id)) return toast("Already in time order");
+    setOrder(ids);
+    mutate("/subjects/reorder", "POST", { ids })
+      .then(() => toast("Subjects sorted by time"))
+      .catch((e) => { setOrder(null); toast(e instanceof Error ? e.message : "Could not sort", "err"); });
+  };
+  const dragFlags = useMemo(() => ({ justDragged: colDrag.justDragged, pressing: colDrag.pressing }), [colDrag.justDragged, colDrag.pressing]);
   const [vis, setVis] = useState(() => ({ first: addDays(initial, -OVERSCAN), n: 24 }));
   /** First (partially) visible date — used to name topics whose title bar is scrolled above the view. */
   const [topDate, setTopDate] = useState(initial);
@@ -308,6 +331,8 @@ export default function Calendar() {
 
   const [jumpBtn, setJumpBtn] = useState<HTMLSpanElement | null>(null);
   const [jumpOpen, setJumpOpen] = useState(false);
+  const [newSubBtn, setNewSubBtn] = useState<HTMLSpanElement | null>(null);
+  const [newSubOpen, setNewSubOpen] = useState(false);
   const toolbar = (
     <div className="relative z-10 flex h-14 shrink-0 items-center gap-1.5 border-b border-line bg-app/85 px-3 backdrop-blur-xl sm:gap-2 sm:px-6">
       <h1 className="mr-1 min-w-0 truncate font-display text-[26px] font-normal leading-none tracking-tight sm:mr-2 sm:text-[30px]">{fmtMonth(`${month}-01`)}</h1>
@@ -323,10 +348,25 @@ export default function Calendar() {
           </IconButton>
         </span>
         <DatePopover anchor={jumpBtn} open={jumpOpen} onClose={() => setJumpOpen(false)} today={today} align="end" onPick={jumpTo} />
-        {hasGrid && (
+        {subjects.length >= 2 && (
           narrow
-            ? <Button size="sm" data-tour="new-topic" className="!px-2" aria-label="New topic" onClick={() => setModal({ kind: "topic", startDate: today })}><Plus size={16} strokeWidth={1.6} /></Button>
-            : <Button size="sm" data-tour="new-topic" onClick={() => setModal({ kind: "topic", startDate: today })}><Plus size={15} strokeWidth={1.6} />New topic</Button>
+            ? <IconButton label="Sort subjects by time" onClick={sortByTime}><ArrowDownWideNarrow size={16} strokeWidth={1.6} className="-rotate-90" /></IconButton>
+            : <Button variant="secondary" size="sm" onClick={sortByTime} title="Put the subject columns in order of their default time">
+                <ArrowDownWideNarrow size={15} strokeWidth={1.6} className="-rotate-90" />Sort by time
+              </Button>
+        )}
+        {hasGrid && (
+          <>
+            <span ref={setNewSubBtn} className="inline-flex" data-tour="add-subject">
+              {narrow
+                ? <Button size="sm" className="!px-2" aria-label="New subject" onClick={() => setNewSubOpen((o) => !o)}><Plus size={16} strokeWidth={1.6} /></Button>
+                : <Button size="sm" onClick={() => setNewSubOpen((o) => !o)}><Plus size={15} strokeWidth={1.6} />New subject</Button>}
+            </span>
+            <Popover anchor={newSubBtn} open={newSubOpen} onClose={() => setNewSubOpen(false)} width={316} align="end" className="!p-3">
+              <div className="mb-2.5 text-[12px] font-medium text-subtle">New subject</div>
+              <AddSubjectForm subjects={data?.subjects ?? []} onDone={() => setNewSubOpen(false)} />
+            </Popover>
+          </>
         )}
       </div>
     </div>
@@ -349,9 +389,10 @@ export default function Calendar() {
             <span className="text-[10.5px] font-medium tabular-nums tracking-[.02em] text-subtle">{narrow ? tzLabel(me.settings.tz).replace("GMT", "") : tzLabel(me.settings.tz)}</span>
           </div>
           {subjects.map((s, i) => (
-            <div key={s.id} className="sticky top-0 z-[4] border-b border-l border-line bg-app/90 backdrop-blur-xl" style={{ gridRow: 1, gridColumn: i + 2 }}>
+            <div key={s.id} data-tour={i === 0 ? "subject-head" : undefined} className="sticky top-0 z-[4] border-b border-l border-line bg-app/90 backdrop-blur-xl" style={{ gridRow: 1, gridColumn: i + 2 }}>
               <SubjectHeader subject={s} current={layouts.get(s.id)?.find((l) => l.first < topDate && l.last >= topDate)?.topic.title ?? null} index={i} ordered={subjects} topicCount={layouts.get(s.id)?.length ?? 0}
-                onResizeStart={onResizeStart} onResetWidth={onResetWidth} />
+                onResizeStart={onResizeStart} onResetWidth={onResetWidth}
+                onDragStart={colDrag.start} dragFlags={dragFlags} dragging={colDrag.drag?.id === s.id} />
             </div>
           ))}
           <div className="sticky top-0 z-[4] flex items-center border-b border-l border-line bg-app/90 px-1.5 backdrop-blur-xl" style={{ gridRow: 1, gridColumn: subjects.length + 2 }}>
@@ -391,7 +432,11 @@ export default function Calendar() {
     <div className="flex h-full flex-col">
       <style>{DRAG_CSS}</style>
       {toolbar}
-      {body}
+      <div className="relative flex min-h-0 flex-1 flex-col">
+        {body}
+        {subjects.length >= 2 && !me.settings.dragHintDone && <DragHint narrow={narrow} />}
+      </div>
+      <ColumnDragOverlay drag={colDrag.drag} />
       <TopicFormModal
         open={modal?.kind === "topic"} onClose={closeModal}
         topic={modal?.kind === "topic" ? modal.topic : undefined}
@@ -407,6 +452,30 @@ export default function Calendar() {
 }
 
 const EMPTY_LAYOUTS: TopicLayout[] = [];
+
+/** One-time tip, shown once there are two or more subjects: columns can be dragged into any order. */
+function DragHint({ narrow }: { narrow: boolean }) {
+  const { save } = useSettings();
+  const [gone, setGone] = useState(false);
+  if (gone) return null;
+  return (
+    <div className="absolute z-[8] w-[min(300px,calc(100%-24px))] animate-rise rounded-[14px] bg-elevated p-3.5 shadow-pop"
+      style={{ top: HEAD_H + 10, left: narrow ? 12 : 76 }} role="status">
+      <span className="absolute -top-1.5 left-8 h-3 w-3 rotate-45 rounded-[2px] bg-elevated" />
+      <div className="flex items-start gap-2.5">
+        <GripVertical size={16} strokeWidth={1.75} className="mt-0.5 shrink-0 text-accent" />
+        <div className="min-w-0">
+          <div className="text-[13.5px] font-medium text-fg">Arrange your subjects</div>
+          <p className="mt-1 text-[12.5px] leading-relaxed text-muted">
+            {narrow ? "Press and hold" : "Hold"} a subject's name, then drag it left or right to put the columns in any order.
+            Move left / right in its menu works too.
+          </p>
+          <Button size="sm" className="mt-2.5" onClick={() => { setGone(true); save({ dragHintDone: true }); }}>Got it</Button>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 /** "GMT+5:30" for the corner cell. */
 function tzLabel(tz: string): string {

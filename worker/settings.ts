@@ -51,6 +51,7 @@ export function applySettingsPatch(current: Settings, patch: Record<string, unkn
   if (patch.nagAfterMinutes !== undefined) next.nagAfterMinutes = int(patch.nagAfterMinutes, "nagAfterMinutes", 1, 120);
   if (patch.theme !== undefined) next.theme = oneOf(patch.theme, "theme", ["dark", "light", "system"] as const);
   if (patch.tourDone !== undefined) next.tourDone = bool(patch.tourDone, "tourDone");
+  if (patch.dragHintDone !== undefined) next.dragHintDone = bool(patch.dragHintDone, "dragHintDone");
   if (patch.style !== undefined) next.style = oneOf(patch.style, "style", ["mono", "satin"] as const);
   if (patch.notify !== undefined) {
     if (!isObject(patch.notify)) bad("notify must be an object");

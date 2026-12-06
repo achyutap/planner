@@ -61,7 +61,7 @@ export function NotificationsCard({ s, save, app }: { s: Settings; save: Save; a
   return (
     <Card className="divide-y divide-line p-0">
       {/* this device */}
-      {!app && <div className="px-5 py-4">
+      {!app && <div className="px-5 py-4" data-tour="reminders">
         {!meta ? <div className="flex h-10 items-center"><Spinner size={16} /></div> : (
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
             <div className="min-w-0">

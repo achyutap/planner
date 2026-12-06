@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { CircleAlert, Trash2 } from "lucide-react";
 import type { Subject, Topic, TopicInput } from "../../shared/types";
 import { addDays, diffDays, nowIn, slotShort, topicDates, toMinutes } from "../../shared/dates";
@@ -67,6 +67,9 @@ function TopicFormInner({ onClose, topic, subjectId, startDate, days, endDate }:
   const [error, setError] = useState<string | null>(null);
   const [conflict, setConflict] = useState<Topic | null>(null);
   const [clashDate, setClashDate] = useState<string | null>(null);
+  const errorRef = useRef<HTMLDivElement>(null);
+  // Bring a save error into view (the form scrolls; the message sits next to the field that caused it).
+  useEffect(() => { if (error) errorRef.current?.scrollIntoView({ block: "center", behavior: "smooth" }); }, [error]);
 
   /** Earliest allowed start: today for new topics; editing may keep (but not extend) past days. */
   const minStart = topic && topic.start_date < today ? topic.start_date : today;
@@ -153,6 +156,37 @@ function TopicFormInner({ onClose, topic, subjectId, startDate, days, endDate }:
       setBusy(false);
     }
   }
+
+  // The clash message is about the old values: clear it as soon as the dates, days or time change.
+  useEffect(() => { setError(null); setConflict(null); }, [start, end, skip, startTime, endTime, usesDefault, effectiveSubject]);
+
+  /** Show a save error next to what caused it: a time clash under Time, a date overlap under the dates. */
+  const errorAt: "time" | "dates" | "other" | null = !error ? null
+    : conflict && conflict.subject_id !== effectiveSubject ? "time" : conflict ? "dates" : "other";
+  const errorBox = error && (
+          <div ref={errorRef} role="alert" className="flex gap-2.5 rounded-[10px] bg-[color-mix(in_srgb,var(--danger)_8%,transparent)] px-3.5 py-3 text-[13px] ring-1 ring-inset ring-[color-mix(in_srgb,var(--danger)_22%,transparent)]">
+            <CircleAlert size={16} strokeWidth={1.75} className="mt-px shrink-0 text-danger" />
+            <div className="min-w-0">
+              {conflict && conflict.subject_id !== effectiveSubject ? (
+                <>
+                  <div className="font-medium text-fg">Time clash with “{conflict.title}”</div>
+                  <div className="mt-0.5 text-[12.5px] leading-relaxed text-muted">
+                    {subjects.find((x) => x.id === conflict.subject_id)?.name ?? "Another subject"} is scheduled{" "}
+                    <span className="tabular-nums text-fg">{slotShort(conflict.start_time, conflict.end_time)}</span>
+                    {clashDate && <> on {fmtLong(clashDate)}</>}. Topics can't share a time slot on the same day — pick another time.
+                  </div>
+                </>
+              ) : conflict ? (
+                <>
+                  <div className="font-medium text-fg">Overlaps “{conflict.title}”</div>
+                  <div className="mt-0.5 text-[12.5px] text-muted">
+                    It runs {fmtLong(conflict.start_date)} → {fmtLong(conflict.end_date)} in the same subject. Topics in one subject can't overlap — adjust the dates.
+                  </div>
+                </>
+              ) : <div className="text-fg">{error}</div>}
+            </div>
+          </div>
+  );
 
   const subj = subjects.find((s) => s.id === effectiveSubject);
   const description = topic
@@ -244,6 +278,8 @@ function TopicFormInner({ onClose, topic, subjectId, startDate, days, endDate }:
           )}
         </div>
 
+        {errorAt === "dates" && errorBox}
+
         <div>
           <div className="mb-1.5 flex items-baseline justify-between gap-2">
             <span className="text-[12.5px] font-medium text-muted">Time</span>
@@ -280,6 +316,7 @@ function TopicFormInner({ onClose, topic, subjectId, startDate, days, endDate }:
           )}
         </div>
         {timeError && <FieldError className="-mt-2">{timeError}</FieldError>}
+        {errorAt === "time" && errorBox}
 
         <Field label="Default note" help="Shown as the day's goal when you haven't set a specific one.">
           <Textarea
@@ -288,30 +325,7 @@ function TopicFormInner({ onClose, topic, subjectId, startDate, days, endDate }:
           />
         </Field>
 
-        {error && (
-          <div role="alert" className="flex gap-2.5 rounded-[10px] bg-[color-mix(in_srgb,var(--danger)_8%,transparent)] px-3.5 py-3 text-[13px] ring-1 ring-inset ring-[color-mix(in_srgb,var(--danger)_22%,transparent)]">
-            <CircleAlert size={16} strokeWidth={1.75} className="mt-px shrink-0 text-danger" />
-            <div className="min-w-0">
-              {conflict && conflict.subject_id !== effectiveSubject ? (
-                <>
-                  <div className="font-medium text-fg">Time clash with “{conflict.title}”</div>
-                  <div className="mt-0.5 text-[12.5px] leading-relaxed text-muted">
-                    {subjects.find((x) => x.id === conflict.subject_id)?.name ?? "Another subject"} is scheduled{" "}
-                    <span className="tabular-nums text-fg">{slotShort(conflict.start_time, conflict.end_time)}</span>
-                    {clashDate && <> on {fmtLong(clashDate)}</>}. Topics can't share a time slot on the same day — pick another time.
-                  </div>
-                </>
-              ) : conflict ? (
-                <>
-                  <div className="font-medium text-fg">Overlaps “{conflict.title}”</div>
-                  <div className="mt-0.5 text-[12.5px] text-muted">
-                    It runs {fmtLong(conflict.start_date)} → {fmtLong(conflict.end_date)} in the same subject. Topics in one subject can't overlap — adjust the dates.
-                  </div>
-                </>
-              ) : <div className="text-fg">{error}</div>}
-            </div>
-          </div>
-        )}
+        {errorAt === "other" && errorBox}
         {/* lets Enter submit the form */}
         <button type="submit" hidden />
       </form>

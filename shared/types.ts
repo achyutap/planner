@@ -90,6 +90,7 @@ export interface Settings {
   theme: "dark" | "light" | "system"; // default "dark"
   style: "mono" | "satin";  // visual style, default "satin"
   tourDone: boolean;       // finished or skipped the first-run tutorial
+  dragHintDone: boolean;   // dismissed the "drag subjects to reorder" tip (shown once there are 2+ subjects)
 }
 
 export interface Subject {
@@ -250,6 +251,7 @@ export const DEFAULT_SETTINGS: Settings = {
   theme: "dark",
   style: "satin",
   tourDone: false,
+  dragHintDone: false,
 };
 
 /** Refined, slightly desaturated palette that reads well on dark and light surfaces. */

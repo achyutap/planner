@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import {
-  AlertTriangle, Archive, ArchiveRestore, ChevronLeft, ChevronRight, Layers, MoreHorizontal, NotebookPen, Pencil, Plus, Search,
+  AlertTriangle, Archive, ArchiveRestore, ChevronLeft, ChevronRight, Clock, Layers, MoreHorizontal, NotebookPen, Pencil, Plus, Search,
   SearchX, Trash2, X,
 } from "lucide-react";
 import type { DayEntry, Subject, Topic } from "../../shared/types";
@@ -8,7 +8,7 @@ import { addDays, nowIn, time12 } from "../../shared/dates";
 import { mutate, useApi } from "../api";
 import { go, useMe, useRoute } from "../App";
 import {
-  Badge, Button, Card, Empty, IconButton, Input, Menu, PageHeader, SectionLabel, Spinner, SubjectTag, cx, useConfirm, useToast,
+  Badge, Button, Card, Empty, IconButton, Input, Menu, PageHeader, SectionLabel, Segmented, Spinner, SubjectTag, cx, useConfirm, useToast,
 } from "../ui";
 import { TopicFormModal } from "../components/TopicForm";
 import { DayEntryModal } from "../components/DayEntryModal";
@@ -117,12 +117,34 @@ export default function Subjects() {
 
 /* ───────────────────────── list ───────────────────────── */
 
+type SortBy = "time" | "name" | "topics";
+const SORT_KEY = "planner:subject-sort";
+const loadSort = (): SortBy => {
+  try { const v = localStorage.getItem(SORT_KEY); return v === "name" || v === "topics" ? v : "time"; } catch { return "time"; }
+};
+
+/** time: earliest default time first, subjects without one last; name: A–Z; topics: most topics first. Ties: A–Z. */
+function sortSubjects(list: Subject[], by: SortBy, stats: Map<number, TopicStat[]>): Subject[] {
+  const name = (a: Subject, b: Subject) => a.name.localeCompare(b.name, undefined, { sensitivity: "base", numeric: true });
+  return [...list].sort((a, b) => {
+    if (by === "time") {
+      if (a.default_start && b.default_start) return a.default_start.localeCompare(b.default_start) || name(a, b);
+      if (a.default_start || b.default_start) return a.default_start ? -1 : 1;
+      return name(a, b);
+    }
+    if (by === "topics") return (stats.get(b.id)?.length ?? 0) - (stats.get(a.id)?.length ?? 0) || name(a, b);
+    return name(a, b);
+  });
+}
+
 function SubjectList({ subjects, stats, today, onAdd }: {
   subjects: Subject[]; stats: Map<number, TopicStat[]>; today: string; onAdd: () => void;
 }) {
   const [showArchived, setShowArchived] = useState(false);
-  const active = subjects.filter((s) => !s.archived);
-  const archived = subjects.filter((s) => s.archived);
+  const [sortBy, setSortBy] = useState<SortBy>(loadSort);
+  const sort = (v: SortBy) => { setSortBy(v); try { localStorage.setItem(SORT_KEY, v); } catch { /* private mode */ } };
+  const active = sortSubjects(subjects.filter((s) => !s.archived), sortBy, stats);
+  const archived = sortSubjects(subjects.filter((s) => s.archived), sortBy, stats);
   return (
     <>
       {active.length === 0 ? (
@@ -133,9 +155,23 @@ function SubjectList({ subjects, stats, today, onAdd }: {
           </Empty>
         </Card>
       ) : (
+        <>
+        {active.length > 1 && (
+          <div className="mb-3.5 flex items-center justify-end gap-2.5">
+            <span className="text-[12px] font-medium text-subtle">Sort by</span>
+            <div className="w-[220px]">
+              <Segmented size="sm" value={sortBy} onChange={sort} options={[
+                { value: "time", label: "Time" },
+                { value: "name", label: "A–Z" },
+                { value: "topics", label: "Topics" },
+              ]} />
+            </div>
+          </div>
+        )}
         <div className="grid gap-3.5 sm:grid-cols-2">
           {active.map((s, i) => <SubjectCard key={s.id} subject={s} stats={stats.get(s.id) ?? []} today={today} delay={Math.min(i, 6) * 20} />)}
         </div>
+        </>
       )}
       {archived.length > 0 && (
         <div className="mt-8">
@@ -170,6 +206,11 @@ function SubjectCard({ subject, stats, today, delay = 0 }: { subject: Subject; s
         <SubjectIcon name={subject.name} color={subject.color} />
         <div className="min-w-0 flex-1">
           <div className="truncate text-[14px] font-medium tracking-tight">{subject.name}</div>
+          {subject.default_start && (
+            <div className="mt-0.5 flex items-center gap-1 text-[12px] text-muted tabular-nums">
+              <Clock size={11} strokeWidth={1.6} className="shrink-0" />{time12(subject.default_start)}–{time12(subject.default_end)}
+            </div>
+          )}
           <div className="mt-0.5 text-[12px] text-subtle tabular-nums">
             {plural(stats.length, "topic")}
             {elapsed > 0 && <> · {pct(score, elapsed)}% on track</>}

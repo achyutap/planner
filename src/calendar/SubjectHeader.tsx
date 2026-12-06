@@ -97,16 +97,15 @@ export function AddSubjectForm({ subjects, onDone, autoFocus = true }: { subject
   const [name, setName] = useState("");
   const [color, setColor] = useState(SUBJECT_COLORS.find((c) => !used.has(c)) ?? SUBJECT_COLORS[subjects.length % SUBJECT_COLORS.length]);
   const [busy, setBusy] = useState(false);
-  const [withTime, setWithTime] = useState(false);
   const [ds, setDs] = useState("");
   const [de, setDe] = useState("");
-  const timeErr = withTime ? slotError(ds, de) : null;
+  const timeErr = slotError(ds, de);
   async function add() {
     if (!name.trim() || busy || timeErr) return;
     setBusy(true);
     try {
-      await mutate("/subjects", "POST", { name: name.trim(), color, default_start: withTime && ds ? ds : null, default_end: withTime && de ? de : null });
-      setName(""); setDs(""); setDe(""); setWithTime(false);
+      await mutate("/subjects", "POST", { name: name.trim(), color, default_start: ds || null, default_end: de || null });
+      setName(""); setDs(""); setDe("");
       onDone?.();
     } catch (e) {
       toast(e instanceof Error ? e.message : "Could not add subject", "err");
@@ -121,18 +120,12 @@ export function AddSubjectForm({ subjects, onDone, autoFocus = true }: { subject
         <Input autoFocus={autoFocus} value={name} onChange={(e) => setName(e.target.value)} placeholder="Subject name, e.g. Physics" maxLength={60} className="pl-8" aria-label="Subject name" />
       </div>
       <ColorSwatches value={color} onChange={setColor} />
-      {withTime ? (
-        <div className="space-y-1.5">
-          <div className="text-[12px] font-medium text-muted">Default time</div>
-          <SlotInputs start={ds} end={de} onStart={setDs} onEnd={setDe} />
-          {timeErr && (ds || de) && <p className="text-[12px] text-danger">{timeErr}</p>}
-        </div>
-      ) : (
-        <button type="button" onClick={() => setWithTime(true)} className="flex items-center gap-1.5 text-[12.5px] font-medium text-muted transition hover:text-fg">
-          <Clock size={14} strokeWidth={1.75} />Add a default time
-        </button>
-      )}
-      <Button type="submit" className="w-full" disabled={!name.trim() || busy || (!!timeErr && withTime && !!(ds || de))}>{busy ? "Adding…" : "Add subject"}</Button>
+      <div className="space-y-1.5">
+        <div className="text-[12px] font-medium text-muted">Default time <span className="font-normal text-subtle">· optional</span></div>
+        <SlotInputs start={ds} end={de} onStart={setDs} onEnd={setDe} />
+        {timeErr && (ds || de) && <p className="text-[12px] text-danger">{timeErr}</p>}
+      </div>
+      <Button type="submit" className="w-full" disabled={!name.trim() || busy || !!timeErr}>{busy ? "Adding…" : "Add subject"}</Button>
     </form>
   );
 }
@@ -166,10 +159,14 @@ type HeaderProps = {
   topicCount: number;
   onResizeStart: (e: React.PointerEvent, id: number, cell: HTMLElement) => void;
   onResetWidth: (id: number) => void;
+  /** Hold-and-drag to reorder (see useColumnDrag). */
+  onDragStart?: (e: React.PointerEvent, id: number, name: string) => void;
+  dragFlags?: { justDragged: { current: boolean }; pressing: { current: boolean } };
+  dragging?: boolean;
 };
 
 /** Sticky column header: color square, name, "…" menu, and a resize handle on the right edge. */
-export const SubjectHeader = memo(function SubjectHeader({ subject, current, index, ordered, topicCount, onResizeStart, onResetWidth }: HeaderProps) {
+export const SubjectHeader = memo(function SubjectHeader({ subject, current, index, ordered, topicCount, onResizeStart, onResetWidth, onDragStart, dragFlags, dragging }: HeaderProps) {
   const toast = useToast();
   const confirm = useConfirm();
   const [cell, setCell] = useState<HTMLDivElement | null>(null);
@@ -217,17 +214,21 @@ export const SubjectHeader = memo(function SubjectHeader({ subject, current, ind
   };
 
   return (
-    <div ref={setCell} className="group/head relative flex h-full items-center gap-2 pl-3 pr-1.5"
-      onContextMenu={(e) => { e.preventDefault(); openAt(e.clientX, e.clientY); }}>
+    <div ref={setCell} data-subject-head={subject.id}
+      className={cx("group/head relative flex h-full items-center gap-2 pl-3 pr-1.5 transition-opacity", dragging && "opacity-40")}
+      onContextMenu={(e) => { e.preventDefault(); if (!dragFlags?.pressing.current) openAt(e.clientX, e.clientY); }}>
       <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: subject.color }} />
       <button
         type="button" onDoubleClick={() => { setName(subject.name); setPanel("rename"); }}
+        onPointerDown={(e) => onDragStart?.(e, subject.id, subject.name)}
         onClick={(e) => {
+          if (dragFlags?.justDragged.current) return; // that press was a drag
           if (panel) return setPanel(null);
           // Mouse/touch: open where you clicked. Keyboard (no pointer position): under the "…" button.
           if (e.detail === 0) { setAt(null); setPanel("menu"); } else openAt(e.clientX, e.clientY);
         }}
-        className="flex min-w-0 flex-1 cursor-pointer flex-col justify-center self-stretch text-left" title={current ? `${subject.name} · ${current}` : subject.name}
+        className="flex min-w-0 flex-1 cursor-pointer select-none flex-col justify-center self-stretch text-left [-webkit-touch-callout:none]"
+        title={current ? `${subject.name} · ${current} · hold and drag to move` : `${subject.name} · hold and drag to move`}
       >
         <span className="block truncate text-[13px] font-medium text-fg">{subject.name}</span>
         {current
